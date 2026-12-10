@@ -18,12 +18,15 @@ const draftReadiness = (t) => {
 const DraftsView = ({ onNav, onToast }) => {
   const [scope, setScope] = useStateD('all');
   const [sort, setSort] = useStateD('updated');
+  const [src, setSrc] = useStateD('all');
   const [removed, setRemoved] = useStateD([]);
   const [sent, setSent] = useStateD([]);
   const [, setBump] = useStateD(0);
 
   let drafts = UTMS_TASKS.filter(t => t.status === 'draft' && !t.deleted && !removed.includes(t.uid));
   if (scope === 'mine') drafts = drafts.filter(t => t.owner === 'u1' || t.curator === 'u1' || (t.stakeholders || []).includes('u1'));
+  const srcBase = drafts;
+  if (src !== 'all') drafts = drafts.filter(t => srcMatch(src, t));
   drafts = [...drafts].sort((a, b) => sort === 'ready'
     ? draftReadiness(b).pct - draftReadiness(a).pct
     : (b.draft?.updated || '').localeCompare(a.draft?.updated || ''));
@@ -58,6 +61,19 @@ const DraftsView = ({ onNav, onToast }) => {
       <div className="filter-bar">
         <button className={'f-btn'+(sort==='updated'?' has-value':'')} onClick={()=>setSort('updated')}><Icon n="clock" size={12}/> ბოლო ცვლილება</button>
         <button className={'f-btn'+(sort==='ready'?' has-value':'')} onClick={()=>setSort('ready')}><Icon n="check" size={12}/> მზადყოფნა</button>
+        <Dropdown icon="sparkle" active={src !== 'all'} width={240}
+          label={<span>წყარო: <b>{SRC_OPTS.find(o => o.k === src).label}</b></span>}>
+          {(close) => (<>
+            <div className="drop-h">ვინ შექმნა პროექტი</div>
+            {SRC_OPTS.map(o => (
+              <DropRow key={o.k} selected={src === o.k} onClick={() => { setSrc(o.k); close(); }}>
+                {o.k === 'ai' && <span className="ai-mark"><Icon n="sparkle" size={11}/><b>AI</b></span>}
+                <span>{o.label}</span>
+                <span className="mono" style={{ marginLeft: 'auto', fontSize: 11, color: 'var(--muted-2)' }}>{srcBase.filter(t => srcMatch(o.k, t)).length}</span>
+              </DropRow>
+            ))}
+          </>)}
+        </Dropdown>
         <div style={{ marginLeft:'auto', display:'flex', alignItems:'center', gap:10 }}>
           {ready.length > 0 && (
             <button className="dr-act primary" onClick={()=>{ ready.forEach(t=>setSent(s=>[...s,t.uid])); onToast(`${ready.length} დრაფტი გაიგზავნა დამტკიცებაზე`); }}>

@@ -32,6 +32,7 @@ const ICON_PATHS = {
   hash:    <><line x1="5" y1="9" x2="20" y2="9"/><line x1="4" y1="15" x2="19" y2="15"/><line x1="10" y1="4" x2="8" y2="20"/><line x1="16" y1="4" x2="14" y2="20"/></>,
   bell:    <><path d="M6.5 9a5.5 5.5 0 0111 0c0 4.2 1.6 5.4 2.3 6.4.3.4 0 1-.5 1H4.7c-.5 0-.8-.6-.5-1C4.9 14.4 6.5 13.2 6.5 9z"/><path d="M10 19.5a2.2 2.2 0 004 0"/></>,
   filter:  <><path d="M4 5.5h16l-6.2 7.4V19l-3.6 1.8v-7.9L4 5.5z"/></>,
+  bot:     <><rect x="4.5" y="8" width="15" height="11.5" rx="3.2"/><path d="M12 4.6V8"/><circle cx="12" cy="3.6" r="1"/><path d="M9.2 13v.8M14.8 13v.8"/><path d="M9.6 16.4h4.8"/><path d="M2.5 12.5v3M21.5 12.5v3"/></>,
   sort:    <><path d="M7.5 4.5v15"/><path d="M4 8l3.5-3.5L11 8"/><path d="M16.5 19.5v-15"/><path d="M13 16l3.5 3.5L20 16"/></>,
   user:    <><circle cx="12" cy="8" r="3.8"/><path d="M4.5 20.5c0-3.9 3.4-6.6 7.5-6.6s7.5 2.7 7.5 6.6"/></>,
   logout:  <><path d="M14.5 4.5H6.5a2 2 0 00-2 2v11a2 2 0 002 2h8"/><path d="M17 8.5l3.5 3.5L17 15.5"/><path d="M20 12H10"/></>,
@@ -408,6 +409,7 @@ const Sidebar = ({ route, onNav, open, onClose, hidden, onToast, role, onRole, w
         {item('dashboard', 'dash', 'დეშბორდი', null, route.view === 'dashboard', 'var(--nav-dash)')}
         {item('tasks', 'list', 'ამოცანები', activeTasks().filter(t => !t.parent && t.status !== 'draft').length, isTasksRoot, 'var(--nav-tasks)', true, 'აქტიური ამოცანა')}
         {item('drafts', 'draft', 'პროექტები', UTMS_TASKS.filter(t => t.status === 'draft' && !t.deleted).length, route.view === 'drafts', 'var(--nav-drafts)', false, 'დრაფტი ელოდება')}
+        {item('aitickets', 'bot', 'AI თიქეთები', activeTasks().filter(t => !t.parent && t.aiSource).length, route.view === 'aitickets', 'var(--nav-ai)', true, 'AI თიქეთი')}
         {item('calendar', 'cal', 'კალენდარი', null, route.view === 'calendar', 'var(--nav-cal)')}
         {item('archive', 'box', 'არქივი', archivedRoots().length, route.view === 'archive', 'var(--nav-arch)', true, 'დაარქივებული')}
 
@@ -474,6 +476,7 @@ const ROUTE_TITLES = {
   dashboard: ['დეშბორდი', 'შემოდგომის სემესტრი 2025/2026'],
   tasks: ['ამოცანები', 'ოპერაციული ნაკადი'],
   drafts: ['პროექტები', 'დრაფტები — დამტკიცებამდე'],
+  aitickets: ['AI თიქეთები', 'ჯეიმს ბონდის მიერ შექმნილი'],
   calendar: ['კალენდარი', 'ვადები და ეტაპები'],
   archive: ['არქივი', 'ავტომატურად დაარქივებული ჩანაწერები'],
   analytics: ['ანალიტიკა', 'მორგებადი ხედები'],

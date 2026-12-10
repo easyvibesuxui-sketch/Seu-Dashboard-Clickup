@@ -13,7 +13,7 @@ const readTheme = () => {
 };
 
 if (window.UTMS_DATASET === 'empty') { UTMS_TASKS.length = 0; if (window.NOTIFS) NOTIFS.length = 0; }
-const DS_DATA_VIEWS = ['dashboard', 'tasks', 'drafts', 'task', 'calendar', 'archive', 'analytics', 'search', 'notifs'];
+const DS_DATA_VIEWS = ['dashboard', 'tasks', 'aitickets', 'drafts', 'task', 'calendar', 'archive', 'analytics', 'search', 'notifs'];
 
 function App() {
   const [route, setRoute] = useStateA({ view: 'dashboard' });
@@ -127,7 +127,8 @@ function App() {
   const curView = route.view || 'dashboard';
   if (window.UTMS_DATASET === 'error' && DS_DATA_VIEWS.includes(curView)) body = <UtLoadFail key={curView} view={curView}/>;
   else if (route.view === 'task' && !(window.UTMS_TASKS || []).some(x => x.uid === route.taskId)) body = <UtTaskMissing id={route.taskId} onNav={nav}/>;
-  else if (route.view === 'tasks') body = <TasksView route={route} onNav={nav} role={role} onToast={showToast}/>;
+  else if (route.view === 'tasks') body = <TasksView key="tasks" route={route} onNav={nav} role={role} onToast={showToast}/>;
+  else if (route.view === 'aitickets') body = <TasksView key="aitickets" route={{ ...route, ai: true }} onNav={nav} role={role} onToast={showToast}/>;
   else if (route.view === 'drafts') body = <DraftsView onNav={nav} onToast={showToast}/>;
   else if (route.view === 'task') body = <TaskDetailView taskId={route.taskId} onNav={nav} onToast={(m) => { markDirty(); showToast(m); }} role={role} editOn={editOn} editDirty={editDirty} onDirty={markDirty}
     onEditStart={startEdit} onEditSave={saveEdit} onEditDiscard={discardEdit}/>;

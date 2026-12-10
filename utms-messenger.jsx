@@ -575,8 +575,16 @@ function MessengerPage({ onNav, onToast, role, onRole }) {
 
 const AI_SRC_KA = { voice: 'ვოის მესიჯიდან', chat: 'ჩატის საუბრიდან', call: 'ზარის ჩანაწერიდან' };
 function AiMark({ t }) {
-  if (!t || !t.aiSource || t.aiSource.edited) return null;
-  return <span className="ai-mark" title={'AI-ით შექმნილი · ' + MS_LABEL + ' — ჯერ არ რედაქტირებულა'} aria-label="AI-ით შექმნილი, არარედაქტირებული"><Icon n="sparkle" size={11}/></span>;
+  if (!t || !t.aiSource) return null;
+  const fresh = !t.aiSource.edited;
+  const how = AI_SRC_KA[t.aiSource.kind] || 'მესენჯერიდან';
+  return (
+    <span className={'ai-mark' + (fresh ? ' fresh' : '')}
+      title={'AI თიქეთი · ჯეიმს ბონდი, ' + how + (fresh ? ' — ჯერ არ შემოწმებულა' : '')}
+      aria-label={'AI თიქეთი' + (fresh ? ', არარედაქტირებული' : '')}>
+      <Icon n="sparkle" size={11}/><b>AI</b>
+    </span>
+  );
 }
 const AI_REC_TI = { voice: 'ვოის მესიჯი', chat: 'ჩატის მიმოწერა', call: 'ზარის ჩანაწერი' };
 const AI_PRI_KA = { high: 'მაღალი', med: 'საშუალო', low: 'დაბალი' };

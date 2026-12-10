@@ -143,7 +143,7 @@ const UtLoadFail = ({ view }) => {
     </div>
   );
 };
-const ROUTE_TITLES_DS = { dashboard: 'დეშბორდი', tasks: 'ამოცანები', drafts: 'პროექტები', task: 'ამოცანა', calendar: 'კალენდარი', archive: 'არქივი', analytics: 'ანალიტიკა', search: 'ძიება', notifs: 'შეტყობინებები' };
+const ROUTE_TITLES_DS = { dashboard: 'დეშბორდი', tasks: 'ამოცანები', drafts: 'პროექტები', aitickets: 'AI თიქეთები', task: 'ამოცანა', calendar: 'კალენდარი', archive: 'არქივი', analytics: 'ანალიტიკა', search: 'ძიება', notifs: 'შეტყობინებები' };
 
 // ამოცანა ვერ მოიძებნა (წაშლილი / არასწორი ბმული / ცარიელი რეჟიმი)
 const UtTaskMissing = ({ id, onNav }) => (

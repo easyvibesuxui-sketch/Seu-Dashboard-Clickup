@@ -236,16 +236,27 @@ const GROUP_OPTS = [
   { k:'priority', label:'პრიორიტეტი' },
 ];
 
+// ამოცანის წყარო — AI თიქეთი (ჯეიმს ბონდი, მესენჯერიდან) თუ ხელით შექმნილი
+const SRC_OPTS = [
+  { k: 'all', label: 'ყველა' },
+  { k: 'ai', label: 'AI თიქეთები' },
+  { k: 'manual', label: 'ხელით შექმნილი' },
+];
+const srcMatch = (src, t) => src === 'all' || (src === 'ai' ? !!t.aiSource : !t.aiSource);
+
 const TasksView = ({ route, onNav, role = 'Administrator', onToast }) => {
+  const isAi = !!route.ai;
   const [tab, setTab] = useStateV('list');
+  const [src, setSrc] = useStateV('all');
   const [scope, setScope] = useStateV(route.scope || 'all');
   const [filterStatuses, setFilterStatuses] = useStateV([]);
   const [groupBy, setGroupBy] = useStateV('status');
-  const [kanCols, setKanCols] = useStateV(KAN_DEFAULT);
+  const [kanCols, setKanCols] = useStateV(isAi ? Object.keys(UTMS_STATUS) : KAN_DEFAULT);
   const [, setVer] = useStateV(0);
   const [editSp, setEditSp] = useStateV(false);
 
-  let tasks = activeTasks().filter(t => !t.parent && t.status !== 'draft');
+  // AI თიქეთების გვერდზე დრაფტებიც ჩანს — თიქეთი დრაფტად იქმნება
+  let tasks = activeTasks().filter(t => !t.parent && (isAi ? !!t.aiSource : t.status !== 'draft'));
   if (route.space) tasks = tasks.filter(t => t.space === route.space);
   if (route.statuses) tasks = tasks.filter(t => route.statuses.includes(t.status));
   if (route.owner) tasks = tasks.filter(t => involves(t, route.owner));
@@ -253,26 +264,31 @@ const TasksView = ({ route, onNav, role = 'Administrator', onToast }) => {
   if (scope === 'mine') {
     tasks = tasks.filter(t => involves(t, CURRENT_USER));
   }
+  const srcBase = tasks;
+  if (!isAi && src !== 'all') tasks = tasks.filter(t => srcMatch(src, t));
   const base = tasks;
   const statusFilterOn = tab !== 'kanban' && filterStatuses.length > 0;
   if (statusFilterOn) tasks = tasks.filter(t => filterStatuses.includes(t.status));
 
   const statusCounts = {};
   base.forEach(t => { statusCounts[t.status] = (statusCounts[t.status]||0)+1; });
-  const statusKeys = Object.keys(UTMS_STATUS).filter(k => k !== 'draft');
+  const statusKeys = Object.keys(UTMS_STATUS).filter(k => isAi || k !== 'draft');
   const overdueN = base.filter(WK_TEST.overdue).length;
 
-  const title = route.space ? spaceById(route.space).name
+  const title = isAi ? 'AI თიქეთები'
+    : route.space ? spaceById(route.space).name
     : route.owner ? ((userById(route.owner) || {}).name || 'ამოცანები')
     : route.tag ? '#' + route.tag
     : 'ამოცანები';
-  const subParts = [tasks.length + ' ამოცანა'];
-  if (!route.space && !route.owner && !route.tag) subParts.push(scope === 'mine' ? 'სადაც მე ვარ owner, curator ან stakeholder' : 'ყველა სამუშაო სივრცე');
+  const subParts = [tasks.length + (isAi ? ' თიქეთი' : ' ამოცანა')];
+  if (isAi) subParts.push('ჯეიმს ბონდმა შექმნა მესენჯერის საუბრებიდან, ვოის მესიჯებიდან და ზარებიდან');
+  else if (!route.space && !route.owner && !route.tag) subParts.push(scope === 'mine' ? 'სადაც მე ვარ owner, curator ან stakeholder' : 'ყველა სამუშაო სივრცე');
+  if (!isAi && src !== 'all') subParts.push(SRC_OPTS.find(o => o.k === src).label);
   if (statusFilterOn) subParts.push(filterStatuses.length <= 2
     ? filterStatuses.map(k => UTMS_STATUS[k].label).join(', ')
     : filterStatuses.length + ' სტატუსი');
 
-  const clearAll = () => setFilterStatuses([]);
+  const clearAll = () => { setFilterStatuses([]); setSrc('all'); };
   // list filter (dropdown): multi-select — toggle one status in/out, keep the bar's order
   const toggleStatus = (k) => setFilterStatuses(cur => cur.includes(k)
     ? cur.filter(x => x !== k)
@@ -331,6 +347,21 @@ const TasksView = ({ route, onNav, role = 'Administrator', onToast }) => {
       </div>
       {tab !== 'gantt' ? (
       <div className="filter-bar">
+        {!isAi && (
+          <Dropdown icon="sparkle" active={src !== 'all'} width={240}
+            label={<span>წყარო: <b>{SRC_OPTS.find(o => o.k === src).label}</b></span>}>
+            {(close) => (<>
+              <div className="drop-h">ვინ შექმნა ამოცანა</div>
+              {SRC_OPTS.map(o => (
+                <DropRow key={o.k} selected={src === o.k} onClick={() => { setSrc(o.k); close(); }}>
+                  {o.k === 'ai' && <span className="ai-mark"><Icon n="sparkle" size={11}/><b>AI</b></span>}
+                  <span>{o.label}</span>
+                  <span className="mono" style={{ marginLeft: 'auto', fontSize: 11, color: 'var(--muted-2)' }}>{srcBase.filter(t => srcMatch(o.k, t)).length}</span>
+                </DropRow>
+              ))}
+            </>)}
+          </Dropdown>
+        )}
         {tab === 'kanban' && (
           <Dropdown icon="cog" active width={280}
             label={<span>სვეტები: <b>{kanCols.length}</b> / {statusKeys.length}</span>}>
@@ -394,6 +425,14 @@ const TasksView = ({ route, onNav, role = 'Administrator', onToast }) => {
       {base.length === 0
         ? (UTMS_TASKS.length === 0
             ? <UtFirstRun onNew={() => window.dispatchEvent(new CustomEvent('utms:newtask'))}/>
+            : isAi ? <UtStateBox icon="st-inbox" title={scope === 'mine' ? 'შენთან დაკავშირებული AI თიქეთი ჯერ არ არის' : 'AI თიქეთი ჯერ არ არის'}
+                text="ჯეიმს ბონდი თიქეთს ქმნის მესენჯერის ვოის მესიჯიდან, ჩატის საუბრიდან ან ზარის ჩანაწერიდან — შექმნილი აქ გამოჩნდება.">
+                <button className="tb-btn outline" onClick={() => onNav({ view: 'ai' })}><Icon n="sparkle" size={13}/> AI ასისტენტი</button>
+              </UtStateBox>
+            : src !== 'all' && srcBase.length > 0 ? <UtStateBox icon="st-inbox" title="ამ წყაროთი ამოცანა არ არის"
+                text="შეცვალე „წყარო“ ფილტრში ან დააბრუნე ყველა ამოცანა.">
+                <button className="tb-btn outline" onClick={() => setSrc('all')}>ყველა ამოცანა</button>
+              </UtStateBox>
             : <UtStateBox icon="st-inbox" title={scope === 'mine' ? 'შენ ჯერ არცერთ ამოცანაში არ ხარ ჩართული' : route.space ? 'ამ სივრცეში აქტიური ამოცანა არ არის' : 'აქტიური ამოცანა არ არის'}
                 text={scope === 'mine' ? 'აქ გამოჩნდება ამოცანები, სადაც შემსრულებელი, კურატორი ან ჩართული მხარე ხარ.' : 'დრაფტები ჩანს „პროექტებში“, დასრულებული — „არქივში“.'}>
                 {scope === 'mine' && !route.space && !route.owner && !route.tag && <button className="tb-btn outline" onClick={() => setScope('all')}><Icon n="users" size={13}/> გუნდის ამოცანები</button>}
@@ -431,7 +470,8 @@ function buildGroups(tasks, groupBy){
   if (groupBy === 'priority') {
     return ['high','med','low'].map(p => ({ key:p, label:PRIORITY_META[p].label, sub:'პრიორიტეტი', color:PRIORITY_META[p].color, tasks: tasks.filter(t=>t.priority===p) })).filter(g=>g.tasks.length);
   }
-  return Object.keys(UTMS_STATUS).filter(k=>k!=='draft').map(k => ({ key:k, label:UTMS_STATUS[k].label, sub:UTMS_STATUS[k].en, color:UTMS_STATUS[k].dot, tasks: tasks.filter(t=>t.status===k) })).filter(g=>g.tasks.length);
+  // drafts never reach here from the main list; the AI tickets page passes them on purpose
+  return Object.keys(UTMS_STATUS).map(k => ({ key:k, label:UTMS_STATUS[k].label, sub:UTMS_STATUS[k].en, color:UTMS_STATUS[k].dot, tasks: tasks.filter(t=>t.status===k) })).filter(g=>g.tasks.length);
 }
 function isoAdd(days){ const d = new Date(GANTT_TODAY); d.setDate(d.getDate()+days); return d.toISOString().slice(0,10); }
 function makeTask(group, groupBy, title){
@@ -667,7 +707,7 @@ const GanttView = ({ tasks, onNav }) => {
           <div className="gantt-row" key={t.uid}>
             <div className={'lbl' + (isChild ? ' sub' : '')}>
               <span className="id">{t.uid}</span>
-              <span className="nm">{isChild ? '↳ ' : ''}{t.title}</span>
+              <span className="nm">{isChild ? '↳ ' : ''}<AiMark t={t}/>{t.title}</span>
             </div>
             <div className="track" style={{ minHeight: 52 }}>
               <span className="cell"/><span className="cell"/><span className="cell"/>
@@ -1408,5 +1448,5 @@ function CreateTaskModal({ open, onClose, onCreate, role }) {
 Object.assign(window, {
   TasksView, TaskDetailView, CalendarView, AIPanel,
   ListView, KanbanView, GanttView, CreateTaskModal,
-  CrossSpaceChip, CrossSpaceApproval, CuratorDecision, Dropdown, DropRow, GE_MON, GE_MON_FULL,
+  CrossSpaceChip, CrossSpaceApproval, CuratorDecision, Dropdown, DropRow, GE_MON, GE_MON_FULL, SRC_OPTS, srcMatch,
 });

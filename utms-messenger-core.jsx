@@ -87,6 +87,13 @@ const MS_GENERIC_SCRIPT = (uid) => [
   { who: uid, t: 'ორი დამტკიცება და ბიუჯეტის საბოლოო ციფრი.' },
   { who: MS_ME, t: 'გავაკეთოთ თიქეთი, ვადა — ერთი კვირა.' },
 ];
+// the messenger history says Bond made FAC-2025-0203 from the call with u4 — mark it as an AI ticket
+(function seedAiTickets() {
+  const t203 = (window.UTMS_TASKS || []).find(t => t.uid === 'FAC-2025-0203');
+  if (t203 && !t203.aiSource) t203.aiSource = { via: 'messenger', kind: 'call', thread: 'u4', label: MS_LABEL, at: 'გუშინ',
+    record: msSnapRecord({ kind: 'call', thread: 'u4' }), edited: true,
+    extracted: { title: t203.title, owner: t203.owner, end: t203.end, priority: t203.priority, budget: t203.budget || 0, desc: t203.desc || '' } };
+})();
 
 function msNewThread(members, title) {
   if (members.length === 1) {
