@@ -121,20 +121,22 @@ function msSnapRecord(src) {
   if (src.kind === 'call') { const c = [...th.msgs].reverse().find(m => m.call); return { at: c ? c.at : msNow(), dur: c ? c.call.dur : 0, lines: (th.callScript || MS_GENERIC_SCRIPT(th.user)).map(l => ({ from: l.who, text: l.t })) }; }
   return { msgs: th.msgs.filter(m => m.text && !m.sys && m.from !== 'jb').slice(-8).map(m => ({ from: m.from, at: m.at, text: m.text })) };
 }
-function msCreateTask(d, src) {
+// mode 'draft' (default): lands in პროექტები; mode 'ticket': goes straight into the flow — შესრულების მოლოდინში
+function msCreateTask(d, src, mode) {
+  const asTicket = mode === 'ticket';
   const today = msToday();
   const end = typeof d.due === 'number' ? msPlus(today, d.due) : (d.due || msPlus(today, 7));
   const t = {
-    uid: msNextUid(d.space), title: d.title, space: d.space || 'ADM', status: 'draft', priority: d.priority || 'med',
+    uid: msNextUid(d.space), title: d.title, space: d.space || 'ADM', status: asTicket ? 'pending' : 'draft', priority: d.priority || 'med',
     owner: d.owner || src.user || MS_ME, curator: MS_ME, stakeholders: d.stakeholders || [],
     start: today < end ? today : end, end, budget: d.budget || 0, spent: 0,
     kpi: d.kpi || { label: 'შედეგი', base: 0, target: 1, current: 0 },
     tags: [MS_LABEL], progress: 0, parent: null, hasChildren: false, desc: d.desc || '',
-    draft: { updated: today, author: MS_ME, missing: [] },
+    draft: asTicket ? undefined : { updated: today, author: MS_ME, missing: [] },
     aiSource: { via: 'messenger', kind: src.kind, thread: src.thread, label: MS_LABEL, at: msNow(), record: msSnapRecord(src), extracted: { title: d.title, owner: d.owner || src.user || MS_ME, end, priority: d.priority || 'med', budget: d.budget || 0, desc: d.desc || '' } },
   };
   UTMS_TASKS.unshift(t);
-  try { seedTask(t); logAdd(t, 'ai', 'შექმნა ჯეიმს ბონდმა — ' + ({ voice: 'ვოის მესიჯიდან', chat: 'ჩატის საუბრიდან', call: 'ზარის ჩანაწერიდან' }[src.kind] || 'მესენჯერიდან')); } catch (e) {}
+  try { seedTask(t); logAdd(t, 'ai', (asTicket ? 'თიქეთი' : 'დრაფტი') + ' შექმნა ჯეიმს ბონდმა — ' + ({ voice: 'ვოის მესიჯიდან', chat: 'ჩატის საუბრიდან', call: 'ზარის ჩანაწერიდან' }[src.kind] || 'მესენჯერიდან')); } catch (e) {}
   MS.created.unshift({ uid: t.uid, thread: src.thread, kind: src.kind, at: msNow() });
   return t;
 }
@@ -143,8 +145,9 @@ const MS_SRC = { voice: 'ვოის მესიჯიდან', chat: 'ჩ�
 function msAnnounce(t, tid, kind, fromBondThread) {
   const th0 = MS.threads[tid];
   const who = th0.kind === 'group' ? '„' + th0.title + '“-' : msFirst(th0.user) + 'ს';
-  msPush(tid, { from: 'jb', text: 'შევქმენი თიქეთი ' + MS_SRC[kind] + ' და შევავსე დეტალები.', task: t.uid });
-  if (!fromBondThread) msPush('jb', { from: 'jb', log: true, text: 'შევქმენი თიქეთი ' + who + 'თან ' + MS_SRC[kind] + '.', task: t.uid });
+  const what = t.status === 'draft' ? 'დრაფტი' : 'თიქეთი';
+  msPush(tid, { from: 'jb', text: 'შევქმენი ' + what + ' ' + MS_SRC[kind] + ' და შევავსე დეტალები.', task: t.uid });
+  if (!fromBondThread) msPush('jb', { from: 'jb', log: true, text: 'შევქმენი ' + what + ' ' + who + 'თან ' + MS_SRC[kind] + '.', task: t.uid });
 }
 
 // ---------------------------------------------------------------- Bond brain
@@ -260,15 +263,15 @@ function msSend(tid, text, extra) {
     setTimeout(() => { th.typing = null; msPush(tid, { from: rp, text: ['მივიღე, მადლობა.', 'გასაგებია, მივხედავ.', 'კარგი, დღესვე გავაკეთებ.'][MS.seq % 3] }); }, 2200);
   }
 }
-function msVoiceToTask(tid, msg) {
-  const t = msCreateTask(msg.draft || { title: (msg.voice.transcript || 'ვოის მესიჯი').slice(0, 60), owner: MS.threads[tid].user, desc: msg.voice.transcript }, { kind: 'voice', thread: tid, user: MS.threads[tid].user, msg });
+function msVoiceToTask(tid, msg, mode) {
+  const t = msCreateTask(msg.draft || { title: (msg.voice.transcript || 'ვოის მესიჯი').slice(0, 60), owner: MS.threads[tid].user, desc: msg.voice.transcript }, { kind: 'voice', thread: tid, user: MS.threads[tid].user, msg }, mode);
   msAnnounce(t, tid, 'voice');
   return t;
 }
-function msCallToTask(tid, lines) {
+function msCallToTask(tid, lines, mode) {
   const th = MS.threads[tid];
   const d = th.callDraft || { title: 'ზარის შედეგები — ' + userById(th.user).name, priority: 'med', due: 7, space: 'ADM', owner: th.user, desc: 'ზარიდან: ' + lines.map(l => l.t).join(' ') };
-  const t = msCreateTask(d, { kind: 'call', thread: tid, user: th.user });
+  const t = msCreateTask(d, { kind: 'call', thread: tid, user: th.user }, mode);
   msAnnounce(t, tid, 'call');
   return t;
 }

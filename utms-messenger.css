@@ -272,3 +272,13 @@ button.ai-badge:hover .go{text-decoration-color:var(--accent-deep);}
 .ai-src-b{padding:16px 20px 18px;display:flex;flex-direction:column;gap:12px;}
 .ai-src-f{display:flex;justify-content:flex-end;}
 @media (prefers-reduced-motion:reduce){.ai-src .ai-src-h .chev{transition:none;}}
+
+/* Bond: draft or ticket — voice bubble + call */
+.ms-voice-ac .ms-mk2{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:12px;}
+.ms-voice-ac .ms-mk2 .lb{display:inline-flex;align-items:center;gap:4px;color:var(--accent-deep);font-weight:600;}
+.ms-voice-ac .ms-mk2 .sep{color:var(--muted-2);}
+.ms-voice-ac .ms-mk2 .ai{text-decoration:underline;text-underline-offset:3px;text-decoration-color:color-mix(in oklab,var(--accent-deep) 40%,transparent);}
+.ms-voice-ac .ms-mk2 .ai:hover{color:var(--ink);text-decoration-color:currentColor;}
+.ms-mk-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.ms-mk-row .ms-mk{cursor:pointer;color:#E6ECF7;border-style:solid;}
+.ms-mk-row .ms-mk:not(.go):hover{background:rgba(255,255,255,.08);}
