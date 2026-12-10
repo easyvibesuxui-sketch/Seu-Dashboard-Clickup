@@ -270,7 +270,7 @@ button.ai-badge:hover .go{text-decoration-color:var(--accent-deep);}
 .ai-src .ai-src-h .chev{margin-left:auto;display:inline-flex;color:var(--muted);transition:transform .2s;}
 .ai-src.open .ai-src-h .chev{transform:rotate(180deg);}
 .ai-src-b{padding:16px 20px 18px;display:flex;flex-direction:column;gap:12px;}
-.ai-src-f{display:flex;justify-content:flex-end;}
+.ai-src-f{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;}
 @media (prefers-reduced-motion:reduce){.ai-src .ai-src-h .chev{transition:none;}}
 
 /* Bond: draft or ticket — voice bubble + call */
@@ -287,3 +287,20 @@ button.ai-badge:hover .go{text-decoration-color:var(--accent-deep);}
 .ms-deny{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;color:var(--muted);cursor:help;}
 .ms-deny-box{display:flex;gap:8px;align-items:flex-start;font-size:12.5px;line-height:1.45;color:#E6ECF7;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:12px;padding:10px 12px;text-align:left;}
 .ms-deny-box svg{flex:none;margin-top:2px;color:#F2AE1F;}
+
+/* თიქეთის დეტალურიდან ახალი AI თიქეთი */
+.ai-fd{display:flex;flex-direction:column;gap:8px;min-width:0;flex:1 1 320px;}
+.ai-fd > .tb-btn{align-self:flex-start;}
+.ai-fd-form{display:flex;flex-direction:column;gap:8px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--panel-2);}
+.ai-fd-l{font-size:11px;font-weight:600;color:var(--muted);letter-spacing:.02em;}
+.ai-fd-l small{font-weight:400;}
+.ai-fd-p{cursor:pointer;background:var(--panel);}
+.ai-fd-p:hover{border-color:var(--muted-2);}
+.ai-fd-p.on{background:color-mix(in srgb,#F2AE1F 16%,var(--panel));border-color:#F2AE1F;font-weight:600;}
+.ai-fd-in{height:34px;padding:0 10px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);font:inherit;font-size:13px;}
+.ai-fd-in:focus{outline:2px solid color-mix(in srgb,#F2AE1F 60%,transparent);outline-offset:1px;}
+.ai-fd-acts{display:flex;gap:8px;flex-wrap:wrap;}
+.ai-fd-ok{display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--green-ink,#0E7A57);}
+.ai-fd-ok a{font-weight:600;color:var(--ink);}
+.ai-fd-deny{display:flex;gap:7px;align-items:flex-start;font-size:12px;color:var(--muted);line-height:1.45;flex:1 1 320px;}
+.ai-fd-deny svg{flex:none;margin-top:2px;}

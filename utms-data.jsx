@@ -437,12 +437,19 @@ function editDenyReason(role, userId, t){
 }
 
 // --- AI თიქეთების უფლებები -------------------------------------------------
-// ვის შეუძლია ბონდის მეშვეობით AI თიქეთის შექმნა და ვისთვის. მართავს მხოლოდ Administrator
-// (პარამეტრები › მომხმარებლები › AI თიქეთები). ადრესატი: 'u:<id>' პირი · 'g:<id>' ჯგუფი ·
-// 'd:<ერთეული>' დეპარტამენტი · '*' ყველა. Administrator-ს ყოველთვის სრული უფლება აქვს — აქ არ ინახება.
+// ადმინი ნიშნავს მენეჯერს და უწერს: საიდან შეუძლია ბონდით AI თიქეთის შექმნა (src) და ვისთვის (to).
+// მართავს მხოლოდ Administrator (პარამეტრები › მომხმარებლები › AI თიქეთები).
+// to: 'u:<id>' პირი · 'g:<id>' ჯგუფი · 'd:<ერთეული>' დეპარტამენტი · '*' ყველა.
+// Administrator-ს ყოველთვის სრული უფლება აქვს — აქ არ ინახება.
+const AI_SOURCES = [
+  { k: 'chat',   label: 'ჩატი',              icon: 'msg' },
+  { k: 'voice',  label: 'ვოისი',             icon: 'play' },
+  { k: 'call',   label: 'ზარი',              icon: 'clock' },
+  { k: 'detail', label: 'თიქეთის დეტალური', icon: 'list' },
+];
 const AI_POLICY = {
-  u4: ['d:კომპ. მეცნ. ფაკულტეტი', 'u:u5'],
-  u6: ['d:კვლევითი ცენტრი'],
+  u4: { src: ['chat', 'voice', 'call', 'detail'], to: ['d:კომპ. მეცნ. ფაკულტეტი', 'u:u5'] },
+  u6: { src: ['voice', 'detail'], to: ['d:კვლევითი ცენტრი'] },
 };
 const aiPeople = () => [...USERS.map(u => ({ ...u, ...((window.UTMS_USER_META || {})[u.id] || {}) })), ...(window.UTMS_ORG_STAFF || [])];
 function deptOf(uid){ const u = aiPeople().find(x => x.id === uid); return u ? u.dept : undefined; }
@@ -451,12 +458,14 @@ function aiIsCreator(uid){ return aiIsAdmin(uid) || !!AI_POLICY[uid]; }
 // which rule lets `creator` create for `target` (null → not allowed)
 function aiRuleFor(creator, target){
   if (aiIsAdmin(creator)) return '*';
-  const rules = AI_POLICY[creator]; if (!rules) return null;
+  const rules = (AI_POLICY[creator] || {}).to; if (!rules) return null;
   if (creator === target) return 'self';
   return rules.find(r => r === '*' || r === 'u:' + target
     || (r.startsWith('g:') && groupMembers(groupById(r.slice(2)) || { members: [] }).includes(target))
     || (r.startsWith('d:') && deptOf(target) === r.slice(2))) || null;
 }
+// may `creator` create AI tickets from this source ('chat'|'voice'|'call'|'detail')?
+function aiCanSrc(creator, src){ return aiIsAdmin(creator) || ((AI_POLICY[creator] || {}).src || []).includes(src); }
 function aiCanCreate(creator, targets){ return [].concat(targets).filter(Boolean).every(t => !!aiRuleFor(creator, t)); }
 function aiRuleLabel(r){
   if (r === '*') return 'ყველა თანამშრომელი';
@@ -479,6 +488,6 @@ Object.assign(window, {
   parentOf, isCrossSpace,
   GANTT_START, GANTT_END, GANTT_TODAY,
   UTMS_ROLE_PERMS: ROLE_PERMS, UTMS_ROLE_ORDER: ROLE_ORDER, permsOf, canEditTask, editDenyReason,
-  UTMS_AI_POLICY: AI_POLICY, deptOf, aiIsAdmin, aiIsCreator, aiRuleFor, aiCanCreate, aiRuleLabel, aiReach,
+  UTMS_AI_POLICY: AI_POLICY, UTMS_AI_SOURCES: AI_SOURCES, deptOf, aiIsAdmin, aiIsCreator, aiCanSrc, aiRuleFor, aiCanCreate, aiRuleLabel, aiReach,
   UTMS_STD_PREFS: USER_STD_PREFS, UTMS_ROLE_DEFAULTS: ROLE_DEFAULTS, UTMS_SCOPE_META: SCOPE_META, roleDefaultsOf, defaultPrefsFor,
 });

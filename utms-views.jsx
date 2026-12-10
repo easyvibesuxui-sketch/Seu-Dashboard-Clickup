@@ -967,7 +967,7 @@ const TaskDetailView = ({ taskId, onNav, onToast, role = 'Administrator', editOn
             </div>
           </div>
 
-          <AiSourceSection t={t}/>
+          <AiSourceSection t={t} role={role}/>
 
           <div className={'td-fields' + (ed ? ' editing' : '')}>
             <div className="td-field">

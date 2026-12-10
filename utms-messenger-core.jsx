@@ -124,11 +124,17 @@ function msSnapRecord(src) {
 // AI თიქეთის უფლება — ადმინის წესები (პარამეტრები › მომხმარებლები › AI თიქეთები).
 // DM-ში ადრესატი თანამოსაუბრეა, ჯგუფურ ჩატში — ყველა წევრი.
 function msAiTargets(tid) { const th = MS.threads[tid]; if (!th || th.kind === 'agent') return []; return th.kind === 'group' ? th.members : [th.user]; }
-function msAiDeny(tid) {
-  if (!aiIsCreator(MS_ME)) return 'AI თიქეთის შექმნის უფლება არ გაქვს — ადმინისტრატორს შემქმნელად არ მოუნიშნიხარ.';
-  const miss = msAiTargets(tid).filter(u => !aiRuleFor(MS_ME, u));
+const MS_SRC_FROM = { chat: 'ჩატიდან', voice: 'ვოისიდან', call: 'ზარიდან', detail: 'თიქეთის დეტალურიდან' };
+// why `who` may not create an AI ticket from `src` for `targets` (null → allowed)
+function aiDenyFor(who, src, targets) {
+  if (!aiIsCreator(who)) return 'AI თიქეთის შექმნის უფლება არ გაქვს — ადმინისტრატორს მენეჯერად არ მოუნიშნიხარ.';
+  if (src && !aiCanSrc(who, src)) return MS_SRC_FROM[src] + ' AI თიქეთის შექმნის უფლება არ გაქვს. წყაროებს ანიჭებს ადმინისტრატორი.';
+  const miss = (targets || []).filter(u => !aiRuleFor(who, u));
   if (!miss.length) return null;
   return (miss.length > 1 ? 'ამ ადრესატებისთვის' : 'ამ ადრესატისთვის') + ' AI თიქეთის შექმნის უფლება არ გაქვს: ' + miss.map(u => (userById(u) || {}).name || u).join(', ') + '. უფლებას ანიჭებს ადმინისტრატორი.';
+}
+function msAiDeny(tid, src) {
+  return aiDenyFor(MS_ME, src, msAiTargets(tid));
 }
 // mode 'draft' (default): lands in პროექტები; mode 'ticket': goes straight into the flow — შესრულების მოლოდინში
 function msCreateTask(d, src, mode) {
@@ -137,15 +143,15 @@ function msCreateTask(d, src, mode) {
   const end = typeof d.due === 'number' ? msPlus(today, d.due) : (d.due || msPlus(today, 7));
   const t = {
     uid: msNextUid(d.space), title: d.title, space: d.space || 'ADM', status: asTicket ? 'pending' : 'draft', priority: d.priority || 'med',
-    owner: d.owner || src.user || MS_ME, curator: MS_ME, stakeholders: d.stakeholders || [],
+    owner: d.owner || src.user || MS_ME, curator: src.by || MS_ME, stakeholders: d.stakeholders || [],
     start: today < end ? today : end, end, budget: d.budget || 0, spent: 0,
     kpi: d.kpi || { label: 'შედეგი', base: 0, target: 1, current: 0 },
     tags: [MS_LABEL], progress: 0, parent: null, hasChildren: false, desc: d.desc || '',
-    draft: asTicket ? undefined : { updated: today, author: MS_ME, missing: [] },
-    aiSource: { via: 'messenger', kind: src.kind, thread: src.thread, label: MS_LABEL, at: msNow(), record: msSnapRecord(src), extracted: { title: d.title, owner: d.owner || src.user || MS_ME, end, priority: d.priority || 'med', budget: d.budget || 0, desc: d.desc || '' } },
+    draft: asTicket ? undefined : { updated: today, author: src.by || MS_ME, missing: [] },
+    aiSource: { via: src.via || 'messenger', from: src.from, by: src.by, kind: src.kind, thread: src.thread, label: MS_LABEL, at: msNow(), record: src.record || msSnapRecord(src), extracted: { title: d.title, owner: d.owner || src.user || MS_ME, end, priority: d.priority || 'med', budget: d.budget || 0, desc: d.desc || '' } },
   };
   UTMS_TASKS.unshift(t);
-  try { seedTask(t); logAdd(t, 'ai', (asTicket ? 'თიქეთი' : 'დრაფტი') + ' შექმნა ჯეიმს ბონდმა — ' + ({ voice: 'ვოის მესიჯიდან', chat: 'ჩატის საუბრიდან', call: 'ზარის ჩანაწერიდან' }[src.kind] || 'მესენჯერიდან')); } catch (e) {}
+  try { seedTask(t); logAdd(t, 'ai', (asTicket ? 'თიქეთი' : 'დრაფტი') + ' შექმნა ჯეიმს ბონდმა — ' + (src.from ? 'თიქეთის დეტალურიდან (' + src.from + ') · ' : '') + ({ voice: 'ვოის მესიჯიდან', chat: 'ჩატის საუბრიდან', call: 'ზარის ჩანაწერიდან' }[src.kind] || 'მესენჯერიდან')); } catch (e) {}
   MS.created.unshift({ uid: t.uid, thread: src.thread, kind: src.kind, at: msNow() });
   return t;
 }
@@ -200,7 +206,7 @@ function msBond(raw, ctx) {
 
   if (wantsTask && msHas(low, ['ვოის', 'ხმოვან', 'მოუსმინ', 'აუდიო'])) {
     if (!who) return { text: 'რომლის ვოისი მოვისმინო? დამიწერე სახელი — მაგ. „მოუსმინე გიორგის ვოისს“.' };
-    const dv = msAiDeny(who); if (dv) return { text: dv };
+    const dv = msAiDeny(who, 'voice'); if (dv) return { text: dv };
     const v = msFromVoice(who);
     if (!v) return { text: msFirst(who) + 'სთან ჩატში ვოის მესიჯი ვერ ვიპოვე.' };
     const t = msCreateTask(v.draft || { title: v.voice.transcript.slice(0, 60), owner: who, desc: v.voice.transcript }, { kind: 'voice', thread: who, user: who, msg: v });
@@ -208,7 +214,7 @@ function msBond(raw, ctx) {
     return { text: 'მოვისმინე ' + msFirst(who) + 'ს ვოისი (' + v.voice.dur + ' წმ). თიქეთი შექმნილია და ბმული გავუგზავნე ჩატში.', task: t.uid };
   }
   if (wantsTask && cth.kind === 'group') {
-    const dg = msAiDeny(ctx.tid); if (dg) return { text: dg };
+    const dg = msAiDeny(ctx.tid, 'chat'); if (dg) return { text: dg };
     const gd = msChatDraft(ctx.tid);
     if (!gd) return { text: 'ჩატში ჯერ სათქმელი არაფერია — ჯერ ისაუბრეთ და მერე შევადგენ თიქეთს.' };
     const t = msCreateTask(gd, { kind: 'chat', thread: ctx.tid, user: cth.members[0] });
@@ -218,7 +224,7 @@ function msBond(raw, ctx) {
   if (wantsTask && (msHas(low, ['ვილაპარაკ', 'ჩატ', 'საუბრ', 'მიმოწერ', 'ეხლა', 'ახლა']) || !inBond)) {
     if (!who) return { text: 'რომელი ჩატიდან შევადგინო? მაგ. „ნინოსთან რაც ვილაპარაკეთ, შეადგინე თასქი“.' };
     if (!MS.threads[who]) return { text: msFirst(who) + 'სთან ჩატი ჯერ არ გაქვს.' };
-    const dc = msAiDeny(who); if (dc) return { text: dc };
+    const dc = msAiDeny(who, 'chat'); if (dc) return { text: dc };
     const cd = msChatDraft(who);
     if (!cd) return { text: 'ჩატში ჯერ სათქმელი არაფერია — ჯერ ისაუბრეთ და მერე შევადგენ თიქეთს.' };
     const t = msCreateTask(cd, { kind: 'chat', thread: who, user: who });
@@ -275,14 +281,24 @@ function msSend(tid, text, extra) {
     setTimeout(() => { th.typing = null; msPush(tid, { from: rp, text: ['მივიღე, მადლობა.', 'გასაგებია, მივხედავ.', 'კარგი, დღესვე გავაკეთებ.'][MS.seq % 3] }); }, 2200);
   }
 }
+// თიქეთის დეტალურიდან: ბონდი AI თიქეთის იმავე წყაროდან ქმნის ახალს არჩეული ადრესატისთვის.
+function msDetailToTask(t, d, by, mode) {
+  const s = t.aiSource || {};
+  if (aiDenyFor(by, 'detail', [d.owner])) return null;
+  const nt = msCreateTask({ title: d.title, owner: d.owner, space: t.space, priority: t.priority, due: 7, desc: d.desc || ('თიქეთიდან ' + t.uid + ': ' + (t.desc || t.title)) },
+    { kind: s.kind || 'chat', thread: s.thread, user: d.owner, record: s.record, by, via: 'detail', from: t.uid }, mode);
+  try { logAdd(t, 'ai', 'ამ თიქეთიდან ბონდმა შექმნა ' + (mode === 'ticket' ? 'თიქეთი ' : 'დრაფტი ') + nt.uid + ' — ' + ((userById(d.owner) || {}).name || '')); } catch (e) {}
+  if (s.thread && MS.threads[s.thread]) msPush('jb', { from: 'jb', log: true, text: 'შევქმენი ' + (mode === 'ticket' ? 'თიქეთი' : 'დრაფტი') + ' თიქეთის დეტალურიდან (' + t.uid + ').', task: nt.uid });
+  return nt;
+}
 function msVoiceToTask(tid, msg, mode) {
-  if (msAiDeny(tid)) return null;
+  if (msAiDeny(tid, 'voice')) return null;
   const t = msCreateTask(msg.draft || { title: (msg.voice.transcript || 'ვოის მესიჯი').slice(0, 60), owner: MS.threads[tid].user, desc: msg.voice.transcript }, { kind: 'voice', thread: tid, user: MS.threads[tid].user, msg }, mode);
   msAnnounce(t, tid, 'voice');
   return t;
 }
 function msCallToTask(tid, lines, mode) {
-  if (msAiDeny(tid)) return null;
+  if (msAiDeny(tid, 'call')) return null;
   const th = MS.threads[tid];
   const d = th.callDraft || { title: 'ზარის შედეგები — ' + userById(th.user).name, priority: 'med', due: 7, space: 'ADM', owner: th.user, desc: 'ზარიდან: ' + lines.map(l => l.t).join(' ') };
   const t = msCreateTask(d, { kind: 'call', thread: tid, user: th.user }, mode);
@@ -290,4 +306,4 @@ function msCallToTask(tid, lines, mode) {
   return t;
 }
 
-Object.assign(window, { msNewThread, MS, MS_ME, MS_JB, MS_LABEL, useMS, msPush, msRead, msUnread, msSend, msVoiceToTask, msCallToTask, msAiDeny, msFmtD, msFirst, MS_GENERIC_SCRIPT, MS_SRC, msStats });
+Object.assign(window, { msNewThread, MS, MS_ME, MS_JB, MS_LABEL, useMS, msPush, msRead, msUnread, msSend, msVoiceToTask, msCallToTask, msAiDeny, aiDenyFor, msDetailToTask, MS_SRC_FROM, msFmtD, msFirst, MS_GENERIC_SCRIPT, MS_SRC, msStats });

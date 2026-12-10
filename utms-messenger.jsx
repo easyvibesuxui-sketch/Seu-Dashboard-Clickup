@@ -77,7 +77,7 @@ function VoiceBubble({ m, tid, mine, onNav }) {
     return () => clearInterval(iv);
   }, [play]);
   const done = MS.created.find(c => c.voiceOf === m.id);
-  const deny = msAiDeny(tid);
+  const deny = msAiDeny(tid, 'voice');
   return (
     <div className="ms-voice-w">
       <div className={'ms-voice' + (mine ? ' me' : '')}>
@@ -150,7 +150,7 @@ function CallOverlay({ th, onEnd, onNav }) {
   }, [rec]);
   useEfM(() => { const el = box.current; if (el) el.scrollTop = el.scrollHeight; }, [lines]);
   const u = userById(th.user);
-  const deny = msAiDeny(th.id);
+  const deny = msAiDeny(th.id, 'call');
   const create = (mode) => { const tk = msCallToTask(th.id, lines, mode); if (!tk) return; setMade({ uid: tk.uid, mode }); setRec(false); };
   const end = () => { msPush(th.id, { from: MS_ME, call: { dur: t, recorded: lines.length > 0 } }); onEnd(); };
   return (
@@ -683,8 +683,51 @@ function AiSourceContent({ t }) {
 }
 
 // task card: the source as its own collapsible section (chevron), instead of a link above the title
-function AiSourceSection({ t }) {
+// თიქეთის დეტალურიდან ახალი AI თიქეთი — თუ ადმინს მენეჯერისთვის „თიქეთის დეტალური“ აქვს მიწერილი.
+function AiFromDetail({ t, by }) {
+  const [form, setForm] = useStM(false);
+  const [who, setWho] = useStM(null);
+  const [title, setTitle] = useStM('');
+  const [made, setMade] = useStM(null);
+  const deny = aiDenyFor(by, 'detail', []);
+  const me = userById(by) || {};
+  if (deny) return <div className="ai-fd-deny" role="note"><Icon n="ban" size={13}/><span><b>{me.name}:</b> {deny}</span></div>;
+  const reach = [by, ...aiReach(by)].map(userById).filter(Boolean);
+  const open = () => { setForm(true); setMade(null); setWho(null); setTitle(t.title + ' — შემდეგი ნაბიჯი'); };
+  const go = (mode) => {
+    const nt = msDetailToTask(t, { title: title.trim() || t.title, owner: who }, by, mode);
+    if (nt) { setMade({ uid: nt.uid, mode }); setForm(false); }
+  };
+  return (
+    <div className="ai-fd">
+      {made ? <div className="ai-fd-ok" role="status"><Icon n="checkc" size={14}/>{made.mode === 'ticket' ? 'თიქეთი შეიქმნა' : 'დრაფტი შეიქმნა'} · <a href="#" onClick={e => { e.preventDefault(); window.UTMS_NAV({ view: 'task', taskId: made.uid }); }}>{made.uid}</a></div> : null}
+      {!form ? (
+        <button className="tb-btn outline sm" onClick={open}><Icon n="sparkle" size={13}/> ახალი AI თიქეთი ამ წყაროდან</button>
+      ) : (
+        <div className="ai-fd-form">
+          <div className="ai-fd-l">ვისთვის <small>— ადმინის მიწერილი ადამიანები · {me.name}</small></div>
+          <div className="grp-chips" role="radiogroup" aria-label="ადრესატი">
+            {reach.map(u => (
+              <button key={u.id} type="button" role="radio" aria-checked={who === u.id} className={'grp-chip person ai-fd-p' + (who === u.id ? ' on' : '')} onClick={() => setWho(u.id)}>
+                <Avatar user={u}/>{u.id === by ? 'მე' : u.name}
+              </button>
+            ))}
+          </div>
+          <label className="ai-fd-l" htmlFor={'aifd-' + t.uid}>სათაური</label>
+          <input id={'aifd-' + t.uid} className="ai-fd-in" value={title} onChange={e => setTitle(e.target.value)}/>
+          <div className="ai-fd-acts">
+            <button className="tb-btn outline sm" disabled={!who} onClick={() => go('draft')} title="დრაფტი — „პროექტებში“, დამტკიცებამდე"><Icon n="draft" size={13}/> დრაფტის შექმნა</button>
+            <button className="tb-btn primary sm" disabled={!who} onClick={() => go('ticket')} title="თიქეთი — პირდაპირ ნაკადში, „შესრულების მოლოდინში“"><Icon n="sparkle" size={13}/> თიქეთის შექმნა</button>
+            <button className="tb-btn sm" onClick={() => setForm(false)}>გაუქმება</button>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+function AiSourceSection({ t, role }) {
   const [open, setOpen] = useStM(false);
+  const by = (roleDefaultsOf(role || 'Administrator') || {}).persona || MS_ME;
   if (!t || !t.aiSource) return null;
   const s = t.aiSource, th = MS.threads[s.thread];
   const where = th ? (th.kind === 'group' ? th.title : (userById(th.user) || {}).name) : '';
@@ -695,14 +738,17 @@ function AiSourceSection({ t }) {
         title={open ? 'წყაროს ჩაკეცვა' : 'წყაროს გაშლა'}>
         <h4>წყარო</h4>
         <span className="ms-ailbl"><Icon n="sparkle" size={12}/>AI-ით შექმნილი · {MS_LABEL}</span>
-        <span className="src">ჯეიმს ბონდი · {AI_SRC_KA[s.kind] || 'მესენჯერიდან'}{where ? ' · ' + where : ''}</span>
+        <span className="src">ჯეიმს ბონდი · {AI_SRC_KA[s.kind] || 'მესენჯერიდან'}{where ? ' · ' + where : ''}{s.from ? ' · დეტალურიდან ' + s.from : ''}</span>
         {s.edited ? <span className="ed"><Icon n="check" size={11}/>შემოწმებული / რედაქტირებული</span> : <span className="nw">ელოდება პირველ რედაქტირებას</span>}
         <span className="chev" aria-hidden="true"><Icon n="chevDown" size={16}/></span>
       </button>
       {open && (
         <div className="ai-src-b">
           <AiSourceContent t={t}/>
-          {th ? <div className="ai-src-f"><button className="tb-btn outline sm" onClick={goMs}><Icon n="msg" size={13}/> საუბრის გახსნა მესენჯერში</button></div> : null}
+          <div className="ai-src-f">
+            <AiFromDetail t={t} by={by}/>
+            {th ? <button className="tb-btn outline sm" onClick={goMs}><Icon n="msg" size={13}/> საუბრის გახსნა მესენჯერში</button> : null}
+          </div>
         </div>
       )}
     </section>
