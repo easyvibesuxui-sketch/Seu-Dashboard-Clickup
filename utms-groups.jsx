@@ -340,4 +340,180 @@ const GroupsPanel = ({ people, role, onToast, onChange }) => {
   );
 };
 
-Object.assign(window, { StakeholderChips, StakeholderPicker, GroupsPanel, GroupModal });
+// ---------- AI თიქეთების უფლებები (პარამეტრები › მომხმარებლები › AI თიქეთები) ----------
+// ადმინი ნიშნავს, ვის შეუძლია ბონდით AI თიქეთის შექმნა და ვისთვის: პირი · ჯგუფი · დეპარტამენტი.
+const usePop = () => {
+  const [open, setOpen] = useStateG(false);
+  const ref = useRefG(null);
+  useEffectG(() => {
+    if (!open) return;
+    const down = e => { if (ref.current && !ref.current.contains(e.target)) setOpen(false); };
+    const key = e => { if (e.key === 'Escape') { e.stopPropagation(); setOpen(false); } };
+    document.addEventListener('mousedown', down);
+    document.addEventListener('keydown', key, true);
+    return () => { document.removeEventListener('mousedown', down); document.removeEventListener('keydown', key, true); };
+  }, [open]);
+  return [open, setOpen, ref];
+};
+const aiDepts = () => [...new Set(allPeople().map(u => u.dept).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'ka'));
+const aiDeptCount = (d) => allPeople().filter(u => u.dept === d).length;
+
+const AiRuleChip = ({ r, onRemove }) => {
+  const rm = onRemove && <button type="button" className="rm" aria-label={'მოხსნა: ' + aiRuleLabel(r)} onClick={() => onRemove(r)}><Icon n="x" size={11}/></button>;
+  if (r === '*') return <span className="grp-chip" style={{ '--gc': '#F2AE1F' }}><span className="gi"><Icon n="users" size={12}/></span>ყველა თანამშრომელი{rm}</span>;
+  if (r.startsWith('u:')) { const u = userById(r.slice(2)); return u ? <span className="grp-chip person"><Avatar user={u}/>{u.name}{rm}</span> : null; }
+  if (r.startsWith('g:')) { const g = groupById(r.slice(2)); return g ? <span className="grp-chip" style={{ '--gc': g.color }} title={'ჯგუფი — ' + groupMembers(g).length + ' წევრი'}><span className="gi"><Icon n="users" size={12}/></span>{g.name}<em>{groupMembers(g).length}</em>{rm}</span> : null; }
+  const d = r.slice(2);
+  return <span className="grp-chip ai-dept" title={'დეპარტამენტი — ' + aiDeptCount(d) + ' თანამშრომელი'}><span className="gi"><Icon n="folder" size={12}/></span>{d}<em>{aiDeptCount(d)}</em>{rm}</span>;
+};
+
+const AiTargetPicker = ({ value, onChange, self, disabled }) => {
+  const [open, setOpen, ref] = usePop();
+  const [q, setQ] = useStateG('');
+  const sel = value || [];
+  const has = x => sel.includes(x);
+  const flip = x => onChange(has(x) ? sel.filter(v => v !== x) : [...sel, x]);
+  const ql = q.trim().toLowerCase();
+  const hit = (...xs) => !ql || xs.some(x => (x || '').toLowerCase().includes(ql));
+  const byName = (x, y) => x.name.localeCompare(y.name, 'ka');
+  const depts = aiDepts().filter(d => hit(d));
+  const groups = UTMS_GROUPS.filter(g => !g.dynamic && hit(g.name)).sort(byName);
+  const people = allPeople().filter(u => u.id !== self && !u.pending && hit(u.name, u.title, u.dept)).sort(byName);
+  const covered = (uid) => { const r = sel.find(x => x !== 'u:' + uid && (x === '*' || (x.startsWith('g:') && groupMembers(groupById(x.slice(2)) || { members: [] }).includes(uid)) || (x.startsWith('d:') && x.slice(2) === deptOf(uid)))); return r ? aiRuleLabel(r) : null; };
+  const opt = (k, icon, title, sub, style) => (
+    <button key={k} type="button" role="option" aria-selected={has(k)} className="shp-opt" onClick={() => flip(k)}>
+      {icon}
+      <span className="tx"><b>{title}</b><small>{sub}</small></span>
+      <span className="ck">{has(k) && <Icon n="check" size={12}/>}</span>
+    </button>
+  );
+  return (
+    <div className="shp ai-tp" ref={ref}>
+      <div className="shp-box">
+        {sel.length ? <span className="grp-chips">{sel.map(r => <AiRuleChip key={r} r={r} onRemove={disabled ? null : flip}/>)}</span>
+          : <span className="ai-none">ადრესატი არ არის — თიქეთს ვერავისთვის შექმნის</span>}
+        {!disabled && <button type="button" className="shp-add" aria-expanded={open} aria-haspopup="listbox" onClick={() => setOpen(o => !o)}>
+          <Icon n="plus" size={12}/>{sel.length ? 'დამატება' : 'პირი, ჯგუფი ან დეპარტამენტი'}
+        </button>}
+        {open && (
+          <div className="shp-pop">
+            <div className="shp-srch">
+              <Icon n="search" size={13}/>
+              <input autoFocus value={q} onChange={e => setQ(e.target.value)} aria-label="ძებნა" placeholder="პირი, დეპარტამენტი ან ჯგუფი…"/>
+            </div>
+            <div className="shp-list" role="listbox" aria-multiselectable="true" aria-label="ვისთვის შეუძლია AI თიქეთის შექმნა">
+              {!ql && opt('*', <span className="gi" style={{ '--gc': '#F2AE1F' }}><Icon n="users" size={13}/></span>, 'ყველა თანამშრომელი', 'შეზღუდვის გარეშე — ' + allPeople().length + ' ადამიანი')}
+              {depts.length > 0 && <div className="shp-sec">დეპარტამენტები</div>}
+              {depts.map(d => opt('d:' + d, <span className="gi" style={{ '--gc': '#64748B' }}><Icon n="folder" size={13}/></span>, d, aiDeptCount(d) + ' თანამშრომელი'))}
+              {groups.length > 0 && <div className="shp-sec">ჯგუფები</div>}
+              {groups.map(g => opt('g:' + g.id, <span className="gi" style={{ '--gc': g.color }}><Icon n="users" size={13}/></span>, g.name, groupMembers(g).length + ' წევრი'))}
+              {people.length > 0 && <div className="shp-sec">პირები</div>}
+              {people.map(u => { const c = !has('u:' + u.id) && covered(u.id); return opt('u:' + u.id, <Avatar user={u}/>, u.name, c ? 'უკვე მოიცავს — ' + c : [u.title, u.dept].filter(Boolean).join(' · ') || '—'); })}
+              {!depts.length && !groups.length && !people.length && <div className="shp-empty">შედეგი ვერ მოიძებნა</div>}
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+};
+
+const AiAccessPanel = ({ role, onToast }) => {
+  const admin = !role || role === 'Administrator';
+  const [, setV] = useStateG(0);
+  const bump = () => setV(v => v + 1);
+  const toast = (m) => onToast && onToast(m);
+  const [q, setQ] = useStateG('');
+  const [addOpen, setAddOpen, addRef] = usePop();
+  const [aq, setAq] = useStateG('');
+  const [del, setDel] = useStateG(null);
+  const P = UTMS_AI_POLICY;
+  const people = allPeople().filter(u => !u.pending);
+  const byId = id => people.find(u => u.id === id) || userById(id);
+  const ql = q.trim().toLowerCase();
+  const creators = Object.keys(P).map(byId).filter(Boolean)
+    .filter(u => !ql || u.name.toLowerCase().includes(ql) || (u.dept || '').toLowerCase().includes(ql) || P[u.id].some(r => aiRuleLabel(r).toLowerCase().includes(ql)));
+  const candidates = people.filter(u => !P[u.id] && (!aq.trim() || (u.name + ' ' + (u.title || '') + ' ' + (u.dept || '')).toLowerCase().includes(aq.trim().toLowerCase())))
+    .sort((a, b) => a.name.localeCompare(b.name, 'ka'));
+  const addCreator = (u) => { P[u.id] = []; setAddOpen(false); setAq(''); bump(); toast(u.name + ' — მოინიშნა AI თიქეთების შემქმნელად. მიუთითე, ვისთვის შეუძლია.'); };
+  const setRules = (uid, rules) => { P[uid] = rules; bump(); };
+  const remove = (u) => { delete P[u.id]; setDel(null); bump(); toast(u.name + ' — AI თიქეთის შექმნის უფლება მოიხსნა'); };
+  const roleLbl = (u) => (permsOf(u.role) || {}).label;
+
+  return (
+    <div className="card">
+      <SecHead title="AI თიქეთების უფლებები" sub={`${Object.keys(P).length} შემქმნელი · მართავს ადმინისტრატორი`}/>
+      <div className="grp-info">
+        <Icon n="bot" size={15}/>
+        <span>ბონდი AI თიქეთს (ვოისიდან, ჩატიდან ან ზარიდან) ქმნის <b>მხოლოდ მონიშნული შემქმნელისთვის</b> და მხოლოდ იმ ადრესატებთან, რომლებიც აქ მიუთითე — <b>პირი, ჯგუფი ან დეპარტამენტი</b>. ჯგუფურ ჩატში უფლება საჭიროა ყველა წევრზე. ცვლილება მაშინვე აისახება მესენჯერში.</span>
+      </div>
+      {!admin && (
+        <div className="grp-lock" role="note">
+          <Icon n="ban" size={15}/>
+          <span><b>მხოლოდ ნახვა.</b> AI თიქეთების შემქმნელებს და მათ ადრესატებს ნიშნავს მხოლოდ ადმინისტრატორი. მიმდინარე როლი — {permsOf(role).label}.</span>
+        </div>
+      )}
+      <div className="grp-tools">
+        <div className="search-inp">
+          <span className="si"><Icon n="search" size={14}/></span>
+          <input value={q} type="search" aria-label="შემქმნელის ძებნა" onChange={e => setQ(e.target.value)} placeholder="ძებნა სახელით ან დეპარტამენტით…"/>
+        </div>
+        <div className="shp ai-add" ref={addRef}>
+          <button className="tb-btn primary" disabled={!admin} aria-expanded={addOpen} aria-haspopup="listbox" onClick={() => setAddOpen(o => !o)}
+            title={admin ? undefined : 'მხოლოდ ადმინისტრატორი'}><Icon n="plus" size={13}/> შემქმნელის მონიშვნა</button>
+          {addOpen && (
+            <div className="shp-pop">
+              <div className="shp-srch">
+                <Icon n="search" size={13}/>
+                <input autoFocus value={aq} onChange={e => setAq(e.target.value)} aria-label="მომხმარებლის ძებნა" placeholder="სახელი, თანამდებობა, დეპარტამენტი…"/>
+              </div>
+              <div className="shp-list" role="listbox" aria-label="AI თიქეთების შემქმნელი">
+                {candidates.map(u => (
+                  <button key={u.id} type="button" role="option" aria-selected="false" className="shp-opt" onClick={() => addCreator(u)}>
+                    <Avatar user={u}/>
+                    <span className="tx"><b>{u.name}</b><small>{[u.title, u.dept].filter(Boolean).join(' · ') || '—'}</small></span>
+                    <span className="ck"/>
+                  </button>
+                ))}
+                {!candidates.length && <div className="shp-empty">ყველა მომხმარებელი უკვე შემქმნელია</div>}
+              </div>
+            </div>
+          )}
+        </div>
+      </div>
+
+      <div className="ai-acc-hd" aria-hidden="true"><span>შემქმნელი</span><span>ვისთვის შეუძლია AI თიქეთის შექმნა</span><span>მოცვა</span><span/></div>
+      <div role="list">
+        {creators.map(u => {
+          const reach = aiReach(u.id).length;
+          return (
+            <div key={u.id} className="ai-acc-row" role="listitem">
+              <div className="who">
+                <Avatar user={u}/>
+                <span className="tx"><b>{u.name}</b><small>{[roleLbl(u), u.dept].filter(Boolean).join(' · ')}</small></span>
+              </div>
+              <AiTargetPicker value={P[u.id]} self={u.id} disabled={!admin} onChange={(r) => setRules(u.id, r)}/>
+              <div className="reach"><b>{reach}</b> ადამიანი</div>
+              <div className="acts">
+                {del === u.id ? (
+                  <>
+                    <button className="tb-btn outline sm grp-danger" onClick={() => remove(u)}>მოხსნა</button>
+                    <button className="tb-btn outline sm" onClick={() => setDel(null)}>არა</button>
+                  </>
+                ) : (
+                  <button className="tb-btn icon" disabled={!admin} onClick={() => setDel(u.id)} aria-label={'უფლების მოხსნა: ' + u.name} title="შემქმნელის უფლების მოხსნა"><Icon n="trash" size={14}/></button>
+                )}
+              </div>
+            </div>
+          );
+        })}
+        {!creators.length && <div className="shp-empty" style={{ padding: 24 }}>{ql ? 'შედეგი ვერ მოიძებნა' : 'AI თიქეთების შემქმნელი ჯერ არავინაა მონიშნული'}</div>}
+      </div>
+      <div style={{ padding: '14px 20px', fontSize: 12, color: 'var(--muted)' }}>
+        ვინც აქ არ არის, ბონდთან ვოისიდან, ჩატიდან ან ზარიდან AI თიქეთს ვერ შექმნის. ჯგუფისა და დეპარტამენტის წევრობის ცვლილება ავტომატურად აისახება. ცვლილება ფიქსირდება Audit Log-ში.
+      </div>
+    </div>
+  );
+};
+
+Object.assign(window, { StakeholderChips, StakeholderPicker, GroupsPanel, GroupModal, AiAccessPanel });

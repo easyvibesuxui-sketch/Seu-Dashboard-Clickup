@@ -121,6 +121,15 @@ function msSnapRecord(src) {
   if (src.kind === 'call') { const c = [...th.msgs].reverse().find(m => m.call); return { at: c ? c.at : msNow(), dur: c ? c.call.dur : 0, lines: (th.callScript || MS_GENERIC_SCRIPT(th.user)).map(l => ({ from: l.who, text: l.t })) }; }
   return { msgs: th.msgs.filter(m => m.text && !m.sys && m.from !== 'jb').slice(-8).map(m => ({ from: m.from, at: m.at, text: m.text })) };
 }
+// AI თიქეთის უფლება — ადმინის წესები (პარამეტრები › მომხმარებლები › AI თიქეთები).
+// DM-ში ადრესატი თანამოსაუბრეა, ჯგუფურ ჩატში — ყველა წევრი.
+function msAiTargets(tid) { const th = MS.threads[tid]; if (!th || th.kind === 'agent') return []; return th.kind === 'group' ? th.members : [th.user]; }
+function msAiDeny(tid) {
+  if (!aiIsCreator(MS_ME)) return 'AI თიქეთის შექმნის უფლება არ გაქვს — ადმინისტრატორს შემქმნელად არ მოუნიშნიხარ.';
+  const miss = msAiTargets(tid).filter(u => !aiRuleFor(MS_ME, u));
+  if (!miss.length) return null;
+  return (miss.length > 1 ? 'ამ ადრესატებისთვის' : 'ამ ადრესატისთვის') + ' AI თიქეთის შექმნის უფლება არ გაქვს: ' + miss.map(u => (userById(u) || {}).name || u).join(', ') + '. უფლებას ანიჭებს ადმინისტრატორი.';
+}
 // mode 'draft' (default): lands in პროექტები; mode 'ticket': goes straight into the flow — შესრულების მოლოდინში
 function msCreateTask(d, src, mode) {
   const asTicket = mode === 'ticket';
@@ -191,6 +200,7 @@ function msBond(raw, ctx) {
 
   if (wantsTask && msHas(low, ['ვოის', 'ხმოვან', 'მოუსმინ', 'აუდიო'])) {
     if (!who) return { text: 'რომლის ვოისი მოვისმინო? დამიწერე სახელი — მაგ. „მოუსმინე გიორგის ვოისს“.' };
+    const dv = msAiDeny(who); if (dv) return { text: dv };
     const v = msFromVoice(who);
     if (!v) return { text: msFirst(who) + 'სთან ჩატში ვოის მესიჯი ვერ ვიპოვე.' };
     const t = msCreateTask(v.draft || { title: v.voice.transcript.slice(0, 60), owner: who, desc: v.voice.transcript }, { kind: 'voice', thread: who, user: who, msg: v });
@@ -198,6 +208,7 @@ function msBond(raw, ctx) {
     return { text: 'მოვისმინე ' + msFirst(who) + 'ს ვოისი (' + v.voice.dur + ' წმ). თიქეთი შექმნილია და ბმული გავუგზავნე ჩატში.', task: t.uid };
   }
   if (wantsTask && cth.kind === 'group') {
+    const dg = msAiDeny(ctx.tid); if (dg) return { text: dg };
     const gd = msChatDraft(ctx.tid);
     if (!gd) return { text: 'ჩატში ჯერ სათქმელი არაფერია — ჯერ ისაუბრეთ და მერე შევადგენ თიქეთს.' };
     const t = msCreateTask(gd, { kind: 'chat', thread: ctx.tid, user: cth.members[0] });
@@ -207,6 +218,7 @@ function msBond(raw, ctx) {
   if (wantsTask && (msHas(low, ['ვილაპარაკ', 'ჩატ', 'საუბრ', 'მიმოწერ', 'ეხლა', 'ახლა']) || !inBond)) {
     if (!who) return { text: 'რომელი ჩატიდან შევადგინო? მაგ. „ნინოსთან რაც ვილაპარაკეთ, შეადგინე თასქი“.' };
     if (!MS.threads[who]) return { text: msFirst(who) + 'სთან ჩატი ჯერ არ გაქვს.' };
+    const dc = msAiDeny(who); if (dc) return { text: dc };
     const cd = msChatDraft(who);
     if (!cd) return { text: 'ჩატში ჯერ სათქმელი არაფერია — ჯერ ისაუბრეთ და მერე შევადგენ თიქეთს.' };
     const t = msCreateTask(cd, { kind: 'chat', thread: who, user: who });
@@ -264,11 +276,13 @@ function msSend(tid, text, extra) {
   }
 }
 function msVoiceToTask(tid, msg, mode) {
+  if (msAiDeny(tid)) return null;
   const t = msCreateTask(msg.draft || { title: (msg.voice.transcript || 'ვოის მესიჯი').slice(0, 60), owner: MS.threads[tid].user, desc: msg.voice.transcript }, { kind: 'voice', thread: tid, user: MS.threads[tid].user, msg }, mode);
   msAnnounce(t, tid, 'voice');
   return t;
 }
 function msCallToTask(tid, lines, mode) {
+  if (msAiDeny(tid)) return null;
   const th = MS.threads[tid];
   const d = th.callDraft || { title: 'ზარის შედეგები — ' + userById(th.user).name, priority: 'med', due: 7, space: 'ADM', owner: th.user, desc: 'ზარიდან: ' + lines.map(l => l.t).join(' ') };
   const t = msCreateTask(d, { kind: 'call', thread: tid, user: th.user }, mode);
@@ -276,4 +290,4 @@ function msCallToTask(tid, lines, mode) {
   return t;
 }
 
-Object.assign(window, { msNewThread, MS, MS_ME, MS_JB, MS_LABEL, useMS, msPush, msRead, msUnread, msSend, msVoiceToTask, msCallToTask, msFmtD, msFirst, MS_GENERIC_SCRIPT, MS_SRC, msStats });
+Object.assign(window, { msNewThread, MS, MS_ME, MS_JB, MS_LABEL, useMS, msPush, msRead, msUnread, msSend, msVoiceToTask, msCallToTask, msAiDeny, msFmtD, msFirst, MS_GENERIC_SCRIPT, MS_SRC, msStats });

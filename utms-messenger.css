@@ -282,3 +282,8 @@ button.ai-badge:hover .go{text-decoration-color:var(--accent-deep);}
 .ms-mk-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
 .ms-mk-row .ms-mk{cursor:pointer;color:#E6ECF7;border-style:solid;}
 .ms-mk-row .ms-mk:not(.go):hover{background:rgba(255,255,255,.08);}
+
+/* AI თიქეთის უფლება არ არის — ადმინის წესები */
+.ms-deny{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;color:var(--muted);cursor:help;}
+.ms-deny-box{display:flex;gap:8px;align-items:flex-start;font-size:12.5px;line-height:1.45;color:#E6ECF7;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:12px;padding:10px 12px;text-align:left;}
+.ms-deny-box svg{flex:none;margin-top:2px;color:#F2AE1F;}

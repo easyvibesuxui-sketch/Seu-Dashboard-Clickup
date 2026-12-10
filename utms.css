@@ -2773,3 +2773,22 @@ body:has(.modal-overlay.show) .content,body:has(.ai-panel.open) .content,body:ha
 .pill.st-btn:hover,.pill.st-btn[aria-expanded="true"]{box-shadow:inset 0 0 0 1px currentColor;}
 .pill.st-btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
 .pill.st-btn svg{opacity:.7;margin-left:-1px;}
+
+/* AI თიქეთების უფლებები — პარამეტრები › მომხმარებლები */
+.ai-acc-hd,.ai-acc-row{display:grid;grid-template-columns:minmax(200px,260px) minmax(0,1fr) 96px 120px;gap:16px;align-items:center;padding:12px 20px;}
+.ai-acc-hd{padding-top:10px;padding-bottom:10px;background:var(--panel-2);border-bottom:1px solid var(--line);font-size:9.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);}
+.ai-acc-row{border-bottom:1px solid var(--line-2);align-items:start;}
+.ai-acc-row .who{display:flex;gap:10px;align-items:center;min-width:0;padding-top:4px;}
+.ai-acc-row .who .tx{display:flex;flex-direction:column;min-width:0;}
+.ai-acc-row .who b{font-size:13px;font-weight:600;}
+.ai-acc-row .who small{font-size:11.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.ai-acc-row .reach{font-size:12px;color:var(--muted);padding-top:9px;white-space:nowrap;}
+.ai-acc-row .reach b{color:var(--ink);font-weight:600;}
+.ai-acc-row .acts{display:flex;gap:6px;justify-content:flex-end;padding-top:3px;}
+.ai-tp .shp-box{min-height:38px;}
+.ai-tp .ai-none{font-size:12px;color:var(--muted);}
+.grp-chip.ai-dept{--gc:#64748B;}
+.ai-add{position:relative;width:auto;}
+.ai-add .shp-pop{left:auto;right:0;width:320px;}
+.grp-tools .ai-add{flex:none;}
+@media (max-width:900px){.ai-acc-hd{display:none;}.ai-acc-row{grid-template-columns:1fr;}}

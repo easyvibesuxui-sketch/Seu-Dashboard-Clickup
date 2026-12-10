@@ -77,6 +77,7 @@ function VoiceBubble({ m, tid, mine, onNav }) {
     return () => clearInterval(iv);
   }, [play]);
   const done = MS.created.find(c => c.voiceOf === m.id);
+  const deny = msAiDeny(tid);
   return (
     <div className="ms-voice-w">
       <div className={'ms-voice' + (mine ? ' me' : '')}>
@@ -86,7 +87,8 @@ function VoiceBubble({ m, tid, mine, onNav }) {
       </div>
       <div className="ms-voice-ac">
         <button onClick={() => setTr(!tr)}>{tr ? 'ტრანსკრიპტის დამალვა' : 'ტრანსკრიპტი'}</button>
-        {!mine ? (done ? <span className="ok"><Icon n="check" size={12}/>{done.mode === 'ticket' ? 'თიქეთი შექმნილია' : 'დრაფტი შექმნილია'}</span>
+        {!mine && !done && deny ? <span className="ms-deny" title={deny}><Icon n="ban" size={12}/>AI თიქეთი — უფლება არ გაქვს</span>
+          : !mine ? (done ? <span className="ok"><Icon n="check" size={12}/>{done.mode === 'ticket' ? 'თიქეთი შექმნილია' : 'დრაფტი შექმნილია'}</span>
           : <span className="ms-mk2" role="group" aria-label="ბონდი: ვოისიდან შექმნა">
               <span className="lb"><Icon n="sparkle" size={12}/>ბონდი:</span>
               <button className="ai" title="დრაფტი — „პროექტებში“, დამტკიცებამდე" onClick={() => { msVoiceToTask(tid, m, 'draft'); Object.assign(MS.created[0], { voiceOf: m.id, mode: 'draft' }); }}>დრაფტის შექმნა</button>
@@ -148,7 +150,8 @@ function CallOverlay({ th, onEnd, onNav }) {
   }, [rec]);
   useEfM(() => { const el = box.current; if (el) el.scrollTop = el.scrollHeight; }, [lines]);
   const u = userById(th.user);
-  const create = (mode) => { const tk = msCallToTask(th.id, lines, mode); setMade({ uid: tk.uid, mode }); setRec(false); };
+  const deny = msAiDeny(th.id);
+  const create = (mode) => { const tk = msCallToTask(th.id, lines, mode); if (!tk) return; setMade({ uid: tk.uid, mode }); setRec(false); };
   const end = () => { msPush(th.id, { from: MS_ME, call: { dur: t, recorded: lines.length > 0 } }); onEnd(); };
   return (
     <div className="ms-call" role="dialog" aria-label={'ზარი — ' + u.name}>
@@ -167,7 +170,8 @@ function CallOverlay({ th, onEnd, onNav }) {
             </div>
           ) : <p className="ms-call-hint">დააჭირე „ჩაწერის დაწყება“ — ბონდი მოისმენს საუბარს და ნალაპარაკევიდან შექმნის დრაფტს ან პირდაპირ თიქეთს, შევსებული დეტალებით.</p>}
           {made ? <div className="ms-made"><Icon n="checkc" size={15}/>{made.mode === 'ticket' ? 'თიქეთი შეიქმნა' : 'დრაფტი შეიქმნა'} · <a href="#" onClick={e => { e.preventDefault(); onNav({ view: 'task', taskId: made.uid }); }}>{made.uid}</a></div> : null}
-          {!made ? (lines.length >= 2 ? (
+          {!made && deny ? <div className="ms-deny-box" role="note"><Icon n="ban" size={14}/><span>{deny}</span></div>
+          : !made ? (lines.length >= 2 ? (
             <div className="ms-mk-row" role="group" aria-label="ნალაპარაკევით შექმნა">
               <button className="ms-mk" onClick={() => create('draft')} title="დრაფტი — „პროექტებში“, დამტკიცებამდე"><Icon n="draft" size={14}/>დრაფტის შექმნა</button>
               <button className="ms-mk go" onClick={() => create('ticket')} title="თიქეთი — პირდაპირ ნაკადში, „შესრულების მოლოდინში“"><Icon n="sparkle" size={14}/>თიქეთის შექმნა</button>
