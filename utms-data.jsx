@@ -439,17 +439,18 @@ function editDenyReason(role, userId, t){
 // --- AI თიქეთების უფლებები -------------------------------------------------
 // ვის შეუძლია ბონდის მეშვეობით AI თიქეთის შექმნა და ვისთვის. მართავს მხოლოდ Administrator
 // (პარამეტრები › მომხმარებლები › AI თიქეთები). ადრესატი: 'u:<id>' პირი · 'g:<id>' ჯგუფი ·
-// 'd:<ერთეული>' დეპარტამენტი · '*' ყველა.
+// 'd:<ერთეული>' დეპარტამენტი · '*' ყველა. Administrator-ს ყოველთვის სრული უფლება აქვს — აქ არ ინახება.
 const AI_POLICY = {
-  u1: ['u:u2', 'd:კომპ. მეცნ. ფაკულტეტი', 'g:g-acad'],
   u4: ['d:კომპ. მეცნ. ფაკულტეტი', 'u:u5'],
   u6: ['d:კვლევითი ცენტრი'],
 };
 const aiPeople = () => [...USERS.map(u => ({ ...u, ...((window.UTMS_USER_META || {})[u.id] || {}) })), ...(window.UTMS_ORG_STAFF || [])];
 function deptOf(uid){ const u = aiPeople().find(x => x.id === uid); return u ? u.dept : undefined; }
-function aiIsCreator(uid){ return !!AI_POLICY[uid]; }
+function aiIsAdmin(uid){ const u = aiPeople().find(x => x.id === uid); return !!u && u.role === 'Administrator'; }
+function aiIsCreator(uid){ return aiIsAdmin(uid) || !!AI_POLICY[uid]; }
 // which rule lets `creator` create for `target` (null → not allowed)
 function aiRuleFor(creator, target){
+  if (aiIsAdmin(creator)) return '*';
   const rules = AI_POLICY[creator]; if (!rules) return null;
   if (creator === target) return 'self';
   return rules.find(r => r === '*' || r === 'u:' + target
@@ -465,7 +466,7 @@ function aiRuleLabel(r){
 }
 // everyone a creator may target (expanded)
 function aiReach(creator){
-  const rules = AI_POLICY[creator]; if (!rules) return [];
+  if (!aiIsCreator(creator)) return [];
   return aiPeople().filter(u => u.id !== creator && aiRuleFor(creator, u.id)).map(u => u.id);
 }
 
@@ -478,6 +479,6 @@ Object.assign(window, {
   parentOf, isCrossSpace,
   GANTT_START, GANTT_END, GANTT_TODAY,
   UTMS_ROLE_PERMS: ROLE_PERMS, UTMS_ROLE_ORDER: ROLE_ORDER, permsOf, canEditTask, editDenyReason,
-  UTMS_AI_POLICY: AI_POLICY, deptOf, aiIsCreator, aiRuleFor, aiCanCreate, aiRuleLabel, aiReach,
+  UTMS_AI_POLICY: AI_POLICY, deptOf, aiIsAdmin, aiIsCreator, aiRuleFor, aiCanCreate, aiRuleLabel, aiReach,
   UTMS_STD_PREFS: USER_STD_PREFS, UTMS_ROLE_DEFAULTS: ROLE_DEFAULTS, UTMS_SCOPE_META: SCOPE_META, roleDefaultsOf, defaultPrefsFor,
 });

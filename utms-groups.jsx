@@ -431,9 +431,10 @@ const AiAccessPanel = ({ role, onToast }) => {
   const people = allPeople().filter(u => !u.pending);
   const byId = id => people.find(u => u.id === id) || userById(id);
   const ql = q.trim().toLowerCase();
-  const creators = Object.keys(P).map(byId).filter(Boolean)
-    .filter(u => !ql || u.name.toLowerCase().includes(ql) || (u.dept || '').toLowerCase().includes(ql) || P[u.id].some(r => aiRuleLabel(r).toLowerCase().includes(ql)));
-  const candidates = people.filter(u => !P[u.id] && (!aq.trim() || (u.name + ' ' + (u.title || '') + ' ' + (u.dept || '')).toLowerCase().includes(aq.trim().toLowerCase())))
+  const admins = people.filter(u => aiIsAdmin(u.id));
+  const creators = [...admins, ...Object.keys(P).filter(id => !aiIsAdmin(id)).map(byId).filter(Boolean)]
+    .filter(u => !ql || (aiIsAdmin(u.id) && 'ყველა თანამშრომელი'.includes(ql)) || u.name.toLowerCase().includes(ql) || (u.dept || '').toLowerCase().includes(ql) || (P[u.id] || []).some(r => aiRuleLabel(r).toLowerCase().includes(ql)));
+  const candidates = people.filter(u => !aiIsCreator(u.id) && (!aq.trim() || (u.name + ' ' + (u.title || '') + ' ' + (u.dept || '')).toLowerCase().includes(aq.trim().toLowerCase())))
     .sort((a, b) => a.name.localeCompare(b.name, 'ka'));
   const addCreator = (u) => { P[u.id] = []; setAddOpen(false); setAq(''); bump(); toast(u.name + ' — მოინიშნა AI თიქეთების შემქმნელად. მიუთითე, ვისთვის შეუძლია.'); };
   const setRules = (uid, rules) => { P[uid] = rules; bump(); };
@@ -442,10 +443,10 @@ const AiAccessPanel = ({ role, onToast }) => {
 
   return (
     <div className="card">
-      <SecHead title="AI თიქეთების უფლებები" sub={`${Object.keys(P).length} შემქმნელი · მართავს ადმინისტრატორი`}/>
+      <SecHead title="AI თიქეთების უფლებები" sub={`${admins.length + Object.keys(P).filter(id => !aiIsAdmin(id)).length} შემქმნელი · მართავს ადმინისტრატორი`}/>
       <div className="grp-info">
         <Icon n="bot" size={15}/>
-        <span>ბონდი AI თიქეთს (ვოისიდან, ჩატიდან ან ზარიდან) ქმნის <b>მხოლოდ მონიშნული შემქმნელისთვის</b> და მხოლოდ იმ ადრესატებთან, რომლებიც აქ მიუთითე — <b>პირი, ჯგუფი ან დეპარტამენტი</b>. ჯგუფურ ჩატში უფლება საჭიროა ყველა წევრზე. ცვლილება მაშინვე აისახება მესენჯერში.</span>
+        <span>ბონდი AI თიქეთს (ვოისიდან, ჩატიდან ან ზარიდან) ქმნის <b>მხოლოდ მონიშნული შემქმნელისთვის</b> და მხოლოდ იმ ადრესატებთან, რომლებიც აქ მიუთითე — <b>პირი, ჯგუფი ან დეპარტამენტი</b>. ადმინისტრატორს სრული უფლება აქვს ყოველთვის. ჯგუფურ ჩატში უფლება საჭიროა ყველა წევრზე. ცვლილება მაშინვე აისახება მესენჯერში.</span>
       </div>
       {!admin && (
         <div className="grp-lock" role="note">
@@ -492,7 +493,9 @@ const AiAccessPanel = ({ role, onToast }) => {
                 <Avatar user={u}/>
                 <span className="tx"><b>{u.name}</b><small>{[roleLbl(u), u.dept].filter(Boolean).join(' · ')}</small></span>
               </div>
-              <AiTargetPicker value={P[u.id]} self={u.id} disabled={!admin} onChange={(r) => setRules(u.id, r)}/>
+              {aiIsAdmin(u.id)
+                ? <div className="ai-full"><AiRuleChip r="*"/><span className="pill gray" style={{ fontSize: 9.5 }}><span className="pdot"/>ადმინისტრატორი — ყოველთვის სრული უფლება</span></div>
+                : <AiTargetPicker value={P[u.id]} self={u.id} disabled={!admin} onChange={(r) => setRules(u.id, r)}/>}
               <div className="reach"><b>{reach}</b> ადამიანი</div>
               <div className="acts">
                 {del === u.id ? (
@@ -501,7 +504,7 @@ const AiAccessPanel = ({ role, onToast }) => {
                     <button className="tb-btn outline sm" onClick={() => setDel(null)}>არა</button>
                   </>
                 ) : (
-                  <button className="tb-btn icon" disabled={!admin} onClick={() => setDel(u.id)} aria-label={'უფლების მოხსნა: ' + u.name} title="შემქმნელის უფლების მოხსნა"><Icon n="trash" size={14}/></button>
+                  <button className="tb-btn icon" disabled={!admin || aiIsAdmin(u.id)} onClick={() => setDel(u.id)} aria-label={'უფლების მოხსნა: ' + u.name} title={aiIsAdmin(u.id) ? 'ადმინისტრატორის უფლება არ იხსნება' : 'შემქმნელის უფლების მოხსნა'}><Icon n="trash" size={14}/></button>
                 )}
               </div>
             </div>

@@ -699,7 +699,7 @@ const UsersPanel = ({ role, onToast }) => {
     <div className="tabs grp-tabs" role="tablist" aria-label="მომხმარებლები და ჯგუფები">
       <button role="tab" className="tab" aria-selected={tab === 'users'} onClick={() => setTab('users')}><Icon n="user" size={14}/>მომხმარებლები<span className="n">{users.length}</span></button>
       <button role="tab" className="tab" aria-selected={tab === 'groups'} onClick={() => setTab('groups')}><Icon n="users" size={14}/>ჯგუფები<span className="n">{UTMS_GROUPS.length}</span></button>
-      <button role="tab" className="tab" aria-selected={tab === 'ai'} onClick={() => setTab('ai')}><Icon n="bot" size={14}/>AI თიქეთები<span className="n">{Object.keys(UTMS_AI_POLICY).length}</span></button>
+      <button role="tab" className="tab" aria-selected={tab === 'ai'} onClick={() => setTab('ai')}><Icon n="bot" size={14}/>AI თიქეთები<span className="n">{users.filter(u => !u.pending && aiIsCreator(u.id)).length}</span></button>
     </div>
   );
   if (tab === 'groups') return <>{tabs}<GroupsPanel people={users} role={role} onToast={onToast} onChange={() => setGv(v => v + 1)}/></>;

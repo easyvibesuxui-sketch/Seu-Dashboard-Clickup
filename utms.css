@@ -2792,3 +2792,4 @@ body:has(.modal-overlay.show) .content,body:has(.ai-panel.open) .content,body:ha
 .ai-add .shp-pop{left:auto;right:0;width:320px;}
 .grp-tools .ai-add{flex:none;}
 @media (max-width:900px){.ai-acc-hd{display:none;}.ai-acc-row{grid-template-columns:1fr;}}
+.ai-acc-row .ai-full{display:flex;flex-wrap:wrap;gap:8px;align-items:center;min-height:38px;}
