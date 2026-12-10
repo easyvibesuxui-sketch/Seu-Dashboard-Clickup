@@ -239,7 +239,7 @@ const GROUP_OPTS = [
 const TasksView = ({ route, onNav, role = 'Administrator', onToast }) => {
   const [tab, setTab] = useStateV('list');
   const [scope, setScope] = useStateV(route.scope || 'all');
-  const [filterStatus, setFilterStatus] = useStateV(null);
+  const [filterStatuses, setFilterStatuses] = useStateV([]);
   const [groupBy, setGroupBy] = useStateV('status');
   const [kanCols, setKanCols] = useStateV(KAN_DEFAULT);
   const [, setVer] = useStateV(0);
@@ -254,8 +254,8 @@ const TasksView = ({ route, onNav, role = 'Administrator', onToast }) => {
     tasks = tasks.filter(t => involves(t, CURRENT_USER));
   }
   const base = tasks;
-  const statusFilterOn = tab !== 'kanban' && !!filterStatus;
-  if (statusFilterOn) tasks = tasks.filter(t => t.status === filterStatus);
+  const statusFilterOn = tab !== 'kanban' && filterStatuses.length > 0;
+  if (statusFilterOn) tasks = tasks.filter(t => filterStatuses.includes(t.status));
 
   const statusCounts = {};
   base.forEach(t => { statusCounts[t.status] = (statusCounts[t.status]||0)+1; });
@@ -268,9 +268,15 @@ const TasksView = ({ route, onNav, role = 'Administrator', onToast }) => {
     : 'ამოცანები';
   const subParts = [tasks.length + ' ამოცანა'];
   if (!route.space && !route.owner && !route.tag) subParts.push(scope === 'mine' ? 'სადაც მე ვარ owner, curator ან stakeholder' : 'ყველა სამუშაო სივრცე');
-  if (statusFilterOn) subParts.push(UTMS_STATUS[filterStatus].label);
+  if (statusFilterOn) subParts.push(filterStatuses.length <= 2
+    ? filterStatuses.map(k => UTMS_STATUS[k].label).join(', ')
+    : filterStatuses.length + ' სტატუსი');
 
-  const clearAll = () => setFilterStatus(null);
+  const clearAll = () => setFilterStatuses([]);
+  // multi-select: toggle one status in/out, keep the bar's order
+  const toggleStatus = (k) => setFilterStatuses(cur => cur.includes(k)
+    ? cur.filter(x => x !== k)
+    : statusKeys.filter(x => x === k || cur.includes(x)));
 
   return (
     <div>
@@ -299,18 +305,18 @@ const TasksView = ({ route, onNav, role = 'Administrator', onToast }) => {
         </div>
       </div>
 
-      <div className="st-panels" role="group" aria-label="სტატუსის ფილტრი">
-        <button className={'st-panel all' + (filterStatus ? '' : ' act')} aria-pressed={!filterStatus}
-          title="სრული სია — ფილტრის გარეშე" onClick={() => setFilterStatus(null)}>
+      <div className="st-panels" role="group" aria-label="სტატუსის ფილტრი — შეგიძლიათ რამდენიმე აირჩიოთ">
+        <button className={'st-panel all' + (filterStatuses.length ? '' : ' act')} aria-pressed={!filterStatuses.length}
+          title="სრული სია — ფილტრის გარეშე" onClick={clearAll}>
           <span className="lbl">ყველა</span>
           <span className="n">{base.length}</span>
         </button>
         {statusKeys.map(k => {
-          const on = filterStatus === k;
+          const on = filterStatuses.includes(k);
           return (
             <button key={k} className={'st-panel' + (on ? ' act' : '')} aria-pressed={on} style={{ '--sc': UTMS_STATUS[k].dot }}
-              title={on ? 'ფილტრი აქტიურია — კიდევ ერთხელ დაჭერით გაუქმდება' : UTMS_STATUS[k].label}
-              onClick={() => setFilterStatus(on ? null : k)}>
+              title={on ? 'არჩეულია — დაჭერით მოიხსნება' : UTMS_STATUS[k].label + ' — დაამატეთ ფილტრს (შეგიძლიათ რამდენიმე)'}
+              onClick={() => toggleStatus(k)}>
               <i className="dot"/>
               <span className="lbl">{UTMS_STATUS[k].label}</span>
               <span className="n">{statusCounts[k] || 0}</span>
