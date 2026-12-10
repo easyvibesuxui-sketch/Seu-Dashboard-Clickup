@@ -91,9 +91,8 @@ function VoiceBubble({ m, tid, mine, onNav }) {
           : !mine ? (done ? <span className="ok"><Icon n="check" size={12}/>{done.mode === 'ticket' ? 'თიქეთი შექმნილია' : 'დრაფტი შექმნილია'}</span>
           : <span className="ms-mk2" role="group" aria-label="ბონდი: ვოისიდან შექმნა">
               <span className="lb"><Icon n="sparkle" size={12}/>ბონდი:</span>
-              <button className="ai" title="დრაფტი — „პროექტებში“, დამტკიცებამდე" onClick={() => { msVoiceToTask(tid, m, 'draft'); Object.assign(MS.created[0], { voiceOf: m.id, mode: 'draft' }); }}>დრაფტის შექმნა</button>
-              <span className="sep" aria-hidden="true">·</span>
-              <button className="ai" title="თიქეთი — პირდაპირ ნაკადში, „შესრულების მოლოდინში“" onClick={() => { msVoiceToTask(tid, m, 'ticket'); Object.assign(MS.created[0], { voiceOf: m.id, mode: 'ticket' }); }}>თიქეთის შექმნა</button>
+              <button className="ai d" title="დრაფტი — „პროექტებში“, დამტკიცებამდე" onClick={() => { msVoiceToTask(tid, m, 'draft'); Object.assign(MS.created[0], { voiceOf: m.id, mode: 'draft' }); }}>დრაფტის შექმნა</button>
+              <button className="ai t" title="თიქეთი — პირდაპირ ნაკადში, „შესრულების მოლოდინში“" onClick={() => { msVoiceToTask(tid, m, 'ticket'); Object.assign(MS.created[0], { voiceOf: m.id, mode: 'ticket' }); }}>თიქეთის შექმნა</button>
             </span>) : null}
       </div>
       {tr ? <p className="ms-tr">{m.voice.transcript || m.text}</p> : null}
