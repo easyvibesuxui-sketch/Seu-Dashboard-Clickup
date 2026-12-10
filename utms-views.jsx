@@ -273,10 +273,15 @@ const TasksView = ({ route, onNav, role = 'Administrator', onToast }) => {
     : filterStatuses.length + ' სტატუსი');
 
   const clearAll = () => setFilterStatuses([]);
-  // multi-select: toggle one status in/out, keep the bar's order
+  // list filter (dropdown): multi-select — toggle one status in/out, keep the bar's order
   const toggleStatus = (k) => setFilterStatuses(cur => cur.includes(k)
     ? cur.filter(x => x !== k)
     : statusKeys.filter(x => x === k || cur.includes(x)));
+  // summary panels: one status per click, as before; clicking the only active one clears
+  const pickStatus = (k) => setFilterStatuses(cur => (cur.length === 1 && cur[0] === k) ? [] : [k]);
+  const statusLabel = !filterStatuses.length ? 'ყველა'
+    : filterStatuses.length === 1 ? UTMS_STATUS[filterStatuses[0]].label
+    : filterStatuses.length + ' არჩეული';
 
   return (
     <div>
@@ -305,7 +310,7 @@ const TasksView = ({ route, onNav, role = 'Administrator', onToast }) => {
         </div>
       </div>
 
-      <div className="st-panels" role="group" aria-label="სტატუსის ფილტრი — შეგიძლიათ რამდენიმე აირჩიოთ">
+      <div className="st-panels" role="group" aria-label="სტატუსის ფილტრი">
         <button className={'st-panel all' + (filterStatuses.length ? '' : ' act')} aria-pressed={!filterStatuses.length}
           title="სრული სია — ფილტრის გარეშე" onClick={clearAll}>
           <span className="lbl">ყველა</span>
@@ -315,8 +320,8 @@ const TasksView = ({ route, onNav, role = 'Administrator', onToast }) => {
           const on = filterStatuses.includes(k);
           return (
             <button key={k} className={'st-panel' + (on ? ' act' : '')} aria-pressed={on} style={{ '--sc': UTMS_STATUS[k].dot }}
-              title={on ? 'არჩეულია — დაჭერით მოიხსნება' : UTMS_STATUS[k].label + ' — დაამატეთ ფილტრს (შეგიძლიათ რამდენიმე)'}
-              onClick={() => toggleStatus(k)}>
+              title={on ? 'ფილტრი აქტიურია — კიდევ ერთხელ დაჭერით გაუქმდება' : UTMS_STATUS[k].label}
+              onClick={() => pickStatus(k)}>
               <i className="dot"/>
               <span className="lbl">{UTMS_STATUS[k].label}</span>
               <span className="n">{statusCounts[k] || 0}</span>
@@ -346,6 +351,28 @@ const TasksView = ({ route, onNav, role = 'Administrator', onToast }) => {
               <div style={{ display: 'flex', gap: 8, padding: '2px 4px 4px' }}>
                 <button className="f-btn" style={{ flex: 1, justifyContent: 'center' }} onClick={() => setKanCols(statusKeys)}>ყველა</button>
                 <button className="f-btn" style={{ flex: 1, justifyContent: 'center' }} onClick={() => setKanCols(KAN_DEFAULT)}>ნაგულისხმევი</button>
+              </div>
+            </>)}
+          </Dropdown>
+        )}
+        {tab === 'list' && (
+          <Dropdown icon="filter" active={filterStatuses.length > 0} width={280}
+            label={<span>სტატუსი: <b>{statusLabel}</b></span>}>
+            {() => (<>
+              <div className="drop-h">აირჩიე ერთი ან რამდენიმე</div>
+              {statusKeys.map(k => {
+                const on = filterStatuses.includes(k);
+                return (
+                  <DropRow key={k} selected={on} onClick={() => toggleStatus(k)}>
+                    <span className="sp-dot" style={{ background: UTMS_STATUS[k].dot, borderRadius: '50%' }}/>
+                    <span>{UTMS_STATUS[k].label}</span>
+                    <span className="mono" style={{ marginLeft: 'auto', fontSize: 11, color: 'var(--muted-2)' }}>{statusCounts[k] || 0}</span>
+                  </DropRow>
+                );
+              })}
+              <div style={{ height: 1, background: 'var(--line-2)', margin: '6px 4px' }}/>
+              <div style={{ display: 'flex', gap: 8, padding: '2px 4px 4px' }}>
+                <button className="f-btn" style={{ flex: 1, justifyContent: 'center' }} onClick={clearAll} disabled={!filterStatuses.length}>ფილტრის გასუფთავება</button>
               </div>
             </>)}
           </Dropdown>
