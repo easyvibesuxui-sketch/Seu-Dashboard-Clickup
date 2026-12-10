@@ -34,7 +34,7 @@ python3 -m http.server 8000
 
 ### ფონტები
 
-Helvetica Neue LT GEO და Helvetica World ფასიანი (Monotype / Linotype) ფონტებია, ამიტომ რეპოში განზრახ არ არის და `.gitignore`-შია. ლოკალურად ჩადე `uploads/`-ში ამ სახელებით: `HelveticaNeueLTGEO-45Light.otf`, `HelveticaNeueLTGEO-55Roman.otf`, `HelveticaNeueLTGEO-75Bold.otf`, `HelveticaWorld-Regular.ttf`, `HelveticaWorld-Bold.ttf`. მათ გარეშე გვერდები სისტემურ ფონტზე გადადის.
+Helvetica Neue LT GEO და Helvetica World ფასიანი (Monotype / Linotype) ფონტებია, ამიტომ რეპოში განზრახ არ არის და `.gitignore`-შია. ლოკალურად ჩადე `uploads/`-ში ამ სახელებით: `HelveticaNeueLTGEO-45Light.otf`, `HelveticaNeueLTGEO-55Roman.ttf`, `HelveticaNeueLTGEO-75Bold.otf`, `HelveticaWorld-Regular.ttf`, `HelveticaWorld-Bold.ttf`. მათ გარეშე გვერდები სისტემურ ფონტზე გადადის.
 
 ## დიზაინის წესები
 
