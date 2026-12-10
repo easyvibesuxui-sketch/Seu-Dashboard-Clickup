@@ -1406,7 +1406,7 @@ select.auto-f{cursor:pointer;}
 @media (min-width:1025px){
   .app-root{transition:grid-template-columns .24s var(--ease);}
   /* კოლაფსირებულ რეჟიმში ღილაკი ლოგოს მარჯვნივ — ნახევრად რელსის გარეთ */
-  .app-side:not(.wide){overflow:visible;z-index:6;}
+  .app-side:not(.wide){overflow:visible;z-index:60;}
   .app-side:not(.wide) .brand{overflow:visible;}
   .app-side:not(.wide) .side-toggle{position:absolute;top:50%;right:-13px;transform:translateY(-50%);margin-top:-9px;z-index:30;border-radius:50%;
     background:var(--sidebar-2);border-color:var(--side-line);box-shadow:0 2px 8px rgba(4,10,22,.28);}
