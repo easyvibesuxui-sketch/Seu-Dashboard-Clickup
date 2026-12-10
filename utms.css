@@ -2846,3 +2846,10 @@ body:has(.modal-overlay.show) .content,body:has(.ai-panel.open) .content,body:ha
 [data-theme="dark"] .dt-bh .ic{color:#F2AE1F;}
 @media (max-width:560px){.dt-row{grid-template-columns:1fr;}.dt-bh{flex-wrap:wrap;}.dt-bh .dr-act{width:100%;}}
 .dt-acts .dr-act:first-child{flex:0 0 auto;padding-left:14px;padding-right:14px;}
+/* ამოცანები — „+ ახალი ამოცანა“ ფილტრების ზოლში */
+.fb-add{flex:none;height:36px;padding:0 14px;gap:6px;border-radius:10px;}
+.filter-bar .fb-add{margin-left:12px;}
+.fb-gantt{display:flex;align-items:center;gap:12px;margin:0 0 14px;}
+.fb-gantt .wk-cap{margin:0 auto 0 0;}
+@media (max-width:900px){.filter-bar .fb-add{margin-left:auto;}}
+@media (max-width:700px){.fb-add{display:none;}.fb-gantt .wk-cap{margin:0;}}

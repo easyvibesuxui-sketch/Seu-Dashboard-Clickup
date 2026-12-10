@@ -419,8 +419,14 @@ const TasksView = ({ route, onNav, role = 'Administrator', onToast }) => {
           </Dropdown>
         )}
         <span className="wk-cap inline">მიმდინარე კვირა {WK.wkLabel} · ვადაგადაცილებული: {overdueN}</span>
+        <button className="tb-btn primary fb-add" onClick={() => window.dispatchEvent(new CustomEvent('utms:newtask'))}><Icon n="plus" size={13}/> ახალი ამოცანა</button>
       </div>
-      ) : <p className="wk-cap">მიმდინარე კვირა {WK.wkLabel} · ვადაგადაცილებული: {overdueN}</p>}
+      ) : (
+        <div className="fb-gantt">
+          <p className="wk-cap">მიმდინარე კვირა {WK.wkLabel} · ვადაგადაცილებული: {overdueN}</p>
+          <button className="tb-btn primary fb-add" onClick={() => window.dispatchEvent(new CustomEvent('utms:newtask'))}><Icon n="plus" size={13}/> ახალი ამოცანა</button>
+        </div>
+      )}
 
       {base.length === 0
         ? (UTMS_TASKS.length === 0
