@@ -2806,3 +2806,5 @@ body:has(.modal-overlay.show) .content,body:has(.ai-panel.open) .content,body:ha
 .ai-srcb.on svg{color:#B57A00;}
 .ai-srcb.fixed{cursor:default;}
 .ai-srcb:disabled{cursor:default;}
+.shp-pop.up{top:auto;bottom:calc(100% + 6px);box-shadow:0 -14px 36px rgba(15,23,42,.16);}
+.shp-pop .shp-list{min-height:0;}

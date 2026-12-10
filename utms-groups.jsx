@@ -342,9 +342,18 @@ const GroupsPanel = ({ people, role, onToast, onChange }) => {
 
 // ---------- AI თიქეთების უფლებები (პარამეტრები › მომხმარებლები › AI თიქეთები) ----------
 // ადმინი ნიშნავს, ვის შეუძლია ბონდით AI თიქეთის შექმნა და ვისთვის: პირი · ჯგუფი · დეპარტამენტი.
+// opens below, or above when the window has no room below; height is capped to the free space
 const usePop = () => {
   const [open, setOpen] = useStateG(false);
+  const [place, setPlace] = useStateG(null);
   const ref = useRefG(null);
+  React.useLayoutEffect(() => {
+    if (!open || !ref.current) { setPlace(null); return; }
+    const r = ref.current.getBoundingClientRect();
+    const below = window.innerHeight - r.bottom - 12, above = r.top - 12;
+    const up = below < 300 && above > below;
+    setPlace({ up, max: Math.max(180, Math.min(340, up ? above : below)) });
+  }, [open]);
   useEffectG(() => {
     if (!open) return;
     const down = e => { if (ref.current && !ref.current.contains(e.target)) setOpen(false); };
@@ -353,7 +362,7 @@ const usePop = () => {
     document.addEventListener('keydown', key, true);
     return () => { document.removeEventListener('mousedown', down); document.removeEventListener('keydown', key, true); };
   }, [open]);
-  return [open, setOpen, ref];
+  return [open, setOpen, ref, place];
 };
 const aiDepts = () => [...new Set(allPeople().map(u => u.dept).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'ka'));
 const aiDeptCount = (d) => allPeople().filter(u => u.dept === d).length;
@@ -368,7 +377,7 @@ const AiRuleChip = ({ r, onRemove }) => {
 };
 
 const AiTargetPicker = ({ value, onChange, self, disabled }) => {
-  const [open, setOpen, ref] = usePop();
+  const [open, setOpen, ref, place] = usePop();
   const [q, setQ] = useStateG('');
   const sel = value || [];
   const has = x => sel.includes(x);
@@ -396,7 +405,7 @@ const AiTargetPicker = ({ value, onChange, self, disabled }) => {
           <Icon n="plus" size={12}/>{sel.length ? 'დამატება' : 'პირი, ჯგუფი ან დეპარტამენტი'}
         </button>}
         {open && (
-          <div className="shp-pop">
+          <div className={'shp-pop' + (place && place.up ? ' up' : '')} style={place ? { maxHeight: place.max } : { visibility: 'hidden' }}>
             <div className="shp-srch">
               <Icon n="search" size={13}/>
               <input autoFocus value={q} onChange={e => setQ(e.target.value)} aria-label="ძებნა" placeholder="პირი, დეპარტამენტი ან ჯგუფი…"/>
@@ -424,7 +433,7 @@ const AiAccessPanel = ({ role, onToast }) => {
   const bump = () => setV(v => v + 1);
   const toast = (m) => onToast && onToast(m);
   const [q, setQ] = useStateG('');
-  const [addOpen, setAddOpen, addRef] = usePop();
+  const [addOpen, setAddOpen, addRef, addPlace] = usePop();
   const [aq, setAq] = useStateG('');
   const [del, setDel] = useStateG(null);
   const P = UTMS_AI_POLICY;
@@ -468,7 +477,7 @@ const AiAccessPanel = ({ role, onToast }) => {
           <button className="tb-btn primary" disabled={!admin} aria-expanded={addOpen} aria-haspopup="listbox" onClick={() => setAddOpen(o => !o)}
             title={admin ? undefined : 'მხოლოდ ადმინისტრატორი'}><Icon n="plus" size={13}/> მენეჯერის მონიშვნა</button>
           {addOpen && (
-            <div className="shp-pop">
+            <div className={'shp-pop' + (addPlace && addPlace.up ? ' up' : '')} style={addPlace ? { maxHeight: addPlace.max } : { visibility: 'hidden' }}>
               <div className="shp-srch">
                 <Icon n="search" size={13}/>
                 <input autoFocus value={aq} onChange={e => setAq(e.target.value)} aria-label="მომხმარებლის ძებნა" placeholder="სახელი, თანამდებობა, დეპარტამენტი…"/>
