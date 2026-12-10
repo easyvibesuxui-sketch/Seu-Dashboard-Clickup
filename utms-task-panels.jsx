@@ -156,21 +156,21 @@ const AutoField = ({ value, type = 'text', label, min, options, rows, mono, wide
 
 const TitleEdit = ({ t, onChange, onToast, edit }) => {
   if (edit) return (
-    <><AiBadge t={t}/><div className="td-title-auto">
+    <><div className="td-title-auto">
       <AutoField value={t.title} rows={2} wide label="სათაური" onSave={(nv) => {
         const val = String(nv).trim(); if (!val) return;
         t.title = val; logAdd(t, ME, 'განაახლა სათაური'); onChange();
       }}/>
     </div></>
   );
-  return <><AiBadge t={t}/><h1 className="td-title"><span>{t.title}</span></h1></>;
+  return <><h1 className="td-title"><span>{t.title}</span></h1></>;
 };
 
 const LegacyTitleEdit = ({ t, onChange, onToast }) => {
   const [edit, setEdit] = useStateT(false);
   const [v, setV] = useStateT(t.title);
   if (!edit) return (
-    <><AiBadge t={t}/><h1 className="td-title">
+    <><h1 className="td-title">
       <span onDoubleClick={() => { setV(t.title); setEdit(true); }}>{t.title}</span>
       <button className="td-title-btn" onClick={() => { setV(t.title); setEdit(true); }} title="სათაური — რედაქტირება" aria-label="სათაურის რედაქტირება"><Icon n="pencil" size={13}/></button>
     </h1></>

@@ -259,3 +259,16 @@ button.ai-badge:hover .go{text-decoration-color:var(--accent-deep);}
 .aisd-tx{font-size:13.5px;line-height:1.5;margin-top:2px;text-wrap:pretty;}
 .aisd-empty{margin:0;color:var(--muted);font-size:13px;}
 @media (max-width:560px){.aisd-meta{grid-template-columns:1fr;}}
+
+/* task card: AI source as its own collapsible section */
+.ai-src .ai-src-h{width:100%;background:none;border:0;font:inherit;color:inherit;cursor:pointer;text-align:left;justify-content:flex-start;gap:8px 12px;font-size:12px;color:var(--muted);}
+.ai-src:not(.open) .ai-src-h{border-bottom:0;}
+.ai-src .ai-src-h:hover{background:var(--panel-2);}
+.ai-src .ai-src-h:focus-visible{outline:2px solid var(--accent);outline-offset:-2px;}
+.ai-src .ai-src-h .ed{display:inline-flex;align-items:center;gap:4px;color:var(--green);font-weight:600;}
+.ai-src .ai-src-h .nw{color:var(--accent-deep);font-weight:600;}
+.ai-src .ai-src-h .chev{margin-left:auto;display:inline-flex;color:var(--muted);transition:transform .2s;}
+.ai-src.open .ai-src-h .chev{transform:rotate(180deg);}
+.ai-src-b{padding:16px 20px 18px;display:flex;flex-direction:column;gap:12px;}
+.ai-src-f{display:flex;justify-content:flex-end;}
+@media (prefers-reduced-motion:reduce){.ai-src .ai-src-h .chev{transition:none;}}

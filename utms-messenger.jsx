@@ -598,14 +598,7 @@ function AiSourceDrawer({ t, open, onClose }) {
   }, [open]);
   const s = t.aiSource, th = MS.threads[s.thread];
   const where = th ? (th.kind === 'group' ? th.title : aiWho(th.user)) : '—';
-  const rec = s.record, x = s.extracted;
   const goMs = () => { onClose(); MS.pageTid = s.thread; window.UTMS_NAV && window.UTMS_NAV({ view: 'ai', k: Date.now() }); };
-  const Line = ({ from, at, text }) => (
-    <div className={'aisd-ln' + (from === MS_ME ? ' me' : '')}>
-      <Avatar user={from === MS_ME ? MS_ME : from} size={26}/>
-      <div className="aisd-bb"><div className="aisd-who">{aiWho(from)}{at ? <span>{at}</span> : null}</div><div className="aisd-tx">{text}</div></div>
-    </div>
-  );
   return ReactDOM.createPortal(
     <div className={'modal-overlay' + (open ? ' show' : '')} {...(open ? {} : { inert: '', 'aria-hidden': 'true' })}
       onClick={e => { if (e.target.classList.contains('modal-overlay')) onClose(); }}>
@@ -618,41 +611,7 @@ function AiSourceDrawer({ t, open, onClose }) {
           <button className="x" onClick={onClose} aria-label="დახურვა"><Icon n="x" size={18}/></button>
         </div>
         <div className="modal-b nt-body">
-          <section className="nt-sec">
-            <div className="aisd-meta">
-              <div><dt>წყაროს ტიპი</dt><dd>{AI_REC_TI[s.kind] || 'მესენჯერი'}</dd></div>
-              <div><dt>{th && th.kind === 'group' ? 'ჯგუფი' : 'საუბარი'}</dt><dd>{where}</dd></div>
-              <div><dt>არხი</dt><dd>{MS_LABEL}</dd></div>
-              <div><dt>სტატუსი</dt><dd>{s.edited ? <span className="aisd-ok"><Icon n="check" size={12}/>შემოწმებული</span> : 'ელოდება რედაქტირებას'}</dd></div>
-            </div>
-          </section>
-          <section className="nt-sec">
-            <div className="aisd-sh">{AI_REC_TI[s.kind] || 'ჩანაწერი'}{rec && rec.dur ? <span>{aiDur(rec.dur)} წთ</span> : null}</div>
-            <div className="aisd-rec">
-              {!rec ? <p className="aisd-empty">ორიგინალი ჩანაწერი აღარ არის ხელმისაწვდომი.</p>
-                : s.kind === 'voice' ? <>
-                  <div className="aisd-play"><span className="pb"><Icon n="play" size={18}/></span><span className="wv" aria-hidden="true">{Array.from({ length: 36 }, (_, i) => <i key={i} style={{ height: 4 + ((i * 7) % 13) + 'px' }}></i>)}</span><span className="d">{aiDur(rec.dur)}</span></div>
-                  <div className="aisd-lbl">ტრანსკრიპტი · {aiWho(rec.from)} · {rec.at}</div>
-                  <blockquote className="aisd-q">{rec.transcript}</blockquote>
-                </>
-                : s.kind === 'call' ? <>
-                  <div className="aisd-lbl">ზარი · {rec.at} · ჩაწერილი · ტრანსკრიპტი</div>
-                  {rec.lines.map((l, i) => <Line key={i} from={l.from} text={l.text}/>)}
-                </>
-                : rec.msgs.map((l, i) => <Line key={i} {...l}/>)}
-            </div>
-          </section>
-          {x ? <section className="nt-sec">
-            <div className="aisd-sh">რა ამოიღო AI-მ ჩანაწერიდან</div>
-            <div className="aisd-meta">
-              <div className="full"><dt>სათაური</dt><dd>{x.title}</dd></div>
-              <div><dt>შემსრულებელი</dt><dd>{aiWho(x.owner)}</dd></div>
-              <div><dt>ვადა</dt><dd>{msFmtD(x.end)}</dd></div>
-              <div><dt>პრიორიტეტი</dt><dd>{AI_PRI_KA[x.priority] || x.priority}</dd></div>
-              <div><dt>ბიუჯეტი</dt><dd>{x.budget ? x.budget.toLocaleString('ka-GE') + ' ₾' : '—'}</dd></div>
-              {x.desc ? <div className="full"><dt>აღწერა</dt><dd>{x.desc}</dd></div> : null}
-            </div>
-          </section> : null}
+          <AiSourceContent t={t}/>
         </div>
         <div className="modal-f">
           <button className="tb-btn outline" onClick={onClose}>დახურვა</button>
@@ -660,6 +619,82 @@ function AiSourceDrawer({ t, open, onClose }) {
         </div>
       </div>
     </div>, document.body);
+}
+// the source record of an AI ticket: where it came from, the original recording / chat, what AI extracted
+function AiSourceContent({ t }) {
+  const s = t.aiSource, th = MS.threads[s.thread];
+  const where = th ? (th.kind === 'group' ? th.title : aiWho(th.user)) : '—';
+  const rec = s.record, x = s.extracted;
+  const Line = ({ from, at, text }) => (
+    <div className={'aisd-ln' + (from === MS_ME ? ' me' : '')}>
+      <Avatar user={from === MS_ME ? MS_ME : from} size={26}/>
+      <div className="aisd-bb"><div className="aisd-who">{aiWho(from)}{at ? <span>{at}</span> : null}</div><div className="aisd-tx">{text}</div></div>
+    </div>
+  );
+  return (<>
+      <section className="nt-sec">
+        <div className="aisd-meta">
+          <div><dt>წყაროს ტიპი</dt><dd>{AI_REC_TI[s.kind] || 'მესენჯერი'}</dd></div>
+          <div><dt>{th && th.kind === 'group' ? 'ჯგუფი' : 'საუბარი'}</dt><dd>{where}</dd></div>
+          <div><dt>არხი</dt><dd>{MS_LABEL}</dd></div>
+          <div><dt>სტატუსი</dt><dd>{s.edited ? <span className="aisd-ok"><Icon n="check" size={12}/>შემოწმებული</span> : 'ელოდება რედაქტირებას'}</dd></div>
+        </div>
+      </section>
+      <section className="nt-sec">
+        <div className="aisd-sh">{AI_REC_TI[s.kind] || 'ჩანაწერი'}{rec && rec.dur ? <span>{aiDur(rec.dur)} წთ</span> : null}</div>
+        <div className="aisd-rec">
+          {!rec ? <p className="aisd-empty">ორიგინალი ჩანაწერი აღარ არის ხელმისაწვდომი.</p>
+            : s.kind === 'voice' ? <>
+              <div className="aisd-play"><span className="pb"><Icon n="play" size={18}/></span><span className="wv" aria-hidden="true">{Array.from({ length: 36 }, (_, i) => <i key={i} style={{ height: 4 + ((i * 7) % 13) + 'px' }}></i>)}</span><span className="d">{aiDur(rec.dur)}</span></div>
+              <div className="aisd-lbl">ტრანსკრიპტი · {aiWho(rec.from)} · {rec.at}</div>
+              <blockquote className="aisd-q">{rec.transcript}</blockquote>
+            </>
+            : s.kind === 'call' ? <>
+              <div className="aisd-lbl">ზარი · {rec.at} · ჩაწერილი · ტრანსკრიპტი</div>
+              {rec.lines.map((l, i) => <Line key={i} from={l.from} text={l.text}/>)}
+            </>
+            : rec.msgs.map((l, i) => <Line key={i} {...l}/>)}
+        </div>
+      </section>
+      {x ? <section className="nt-sec">
+        <div className="aisd-sh">რა ამოიღო AI-მ ჩანაწერიდან</div>
+        <div className="aisd-meta">
+          <div className="full"><dt>სათაური</dt><dd>{x.title}</dd></div>
+          <div><dt>შემსრულებელი</dt><dd>{aiWho(x.owner)}</dd></div>
+          <div><dt>ვადა</dt><dd>{msFmtD(x.end)}</dd></div>
+          <div><dt>პრიორიტეტი</dt><dd>{AI_PRI_KA[x.priority] || x.priority}</dd></div>
+          <div><dt>ბიუჯეტი</dt><dd>{x.budget ? x.budget.toLocaleString('ka-GE') + ' ₾' : '—'}</dd></div>
+          {x.desc ? <div className="full"><dt>აღწერა</dt><dd>{x.desc}</dd></div> : null}
+        </div>
+      </section> : null}
+  </>);
+}
+
+// task card: the source as its own collapsible section (chevron), instead of a link above the title
+function AiSourceSection({ t }) {
+  const [open, setOpen] = useStM(false);
+  if (!t || !t.aiSource) return null;
+  const s = t.aiSource, th = MS.threads[s.thread];
+  const where = th ? (th.kind === 'group' ? th.title : (userById(th.user) || {}).name) : '';
+  const goMs = () => { MS.pageTid = s.thread; window.UTMS_NAV && window.UTMS_NAV({ view: 'ai', k: Date.now() }); };
+  return (
+    <section className={'td-sub ai-src' + (open ? ' open' : '')}>
+      <button type="button" className="sh ai-src-h" aria-expanded={open} onClick={() => setOpen(!open)}
+        title={open ? 'წყაროს ჩაკეცვა' : 'წყაროს გაშლა'}>
+        <h4>წყარო</h4>
+        <span className="ms-ailbl"><Icon n="sparkle" size={12}/>AI-ით შექმნილი · {MS_LABEL}</span>
+        <span className="src">ჯეიმს ბონდი · {AI_SRC_KA[s.kind] || 'მესენჯერიდან'}{where ? ' · ' + where : ''}</span>
+        {s.edited ? <span className="ed"><Icon n="check" size={11}/>შემოწმებული / რედაქტირებული</span> : <span className="nw">ელოდება პირველ რედაქტირებას</span>}
+        <span className="chev" aria-hidden="true"><Icon n="chevDown" size={16}/></span>
+      </button>
+      {open && (
+        <div className="ai-src-b">
+          <AiSourceContent t={t}/>
+          {th ? <div className="ai-src-f"><button className="tb-btn outline sm" onClick={goMs}><Icon n="msg" size={13}/> საუბრის გახსნა მესენჯერში</button></div> : null}
+        </div>
+      )}
+    </section>
+  );
 }
 function AiBadge({ t }) {
   const [open, setOpen] = useStM(false);
@@ -679,4 +714,4 @@ function AiBadge({ t }) {
   );
 }
 
-Object.assign(window, { AiMark, AiBadge, MessengerPanel, MessengerPage, MessengerTrigger });
+Object.assign(window, { AiMark, AiBadge, AiSourceSection, MessengerPanel, MessengerPage, MessengerTrigger });
