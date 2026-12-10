@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="ka"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>C · მუქი რელსი</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+@font-face{font-family:"GEO";src:url("uploads/HelveticaNeueLTGEO-45Light.otf") format("opentype");font-weight:300}
+@font-face{font-family:"GEO";src:url("uploads/HelveticaNeueLTGEO-55Roman.otf") format("opentype");font-weight:400}
+@font-face{font-family:"GEO";src:url("uploads/HelveticaNeueLTGEO-75Bold.otf") format("opentype");font-weight:700}
+*{box-sizing:border-box;margin:0}
+:root{--nav:#111827;--nav2:#1B2434;--nav-ink:#E8EBF1;--nav-mut:#8A94A8;--nav-line:#2A3444;
+--bg:#FAFAF9;--card:#fff;--line:#E4E4E1;--line2:#EFEFEC;--ink:#18181B;--ink2:#46474D;--mut:#5F6169;
+--acc:#B3271C;--acc-s:#FBEDEB;--grn:#0E7A55;--amb:#96620A}
+body{font-family:"GEO",system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.5;-webkit-font-smoothing:antialiased}
+.m{font-family:"JetBrains Mono",monospace;font-variant-numeric:tabular-nums}
+.app{display:grid;grid-template-columns:196px 1fr;min-height:100vh}
+/* dark rail */
+.sb{background:var(--nav);padding:18px 10px;display:flex;flex-direction:column;gap:1px}
+.brand{display:flex;align-items:center;gap:9px;padding:4px 10px 20px}
+.brand i{width:26px;height:26px;border-radius:7px;background:var(--acc);display:grid;place-items:center;color:#fff;font-weight:700;font-size:11.5px;flex:none}
+.brand b{font-size:14px;color:#fff;letter-spacing:-.01em}
+.nv{display:flex;align-items:center;gap:9px;padding:9px 11px;border-radius:8px;font-size:13px;color:var(--nav-mut);cursor:pointer}
+.nv:hover{background:var(--nav2);color:var(--nav-ink)}
+.nv.on{background:var(--nav2);color:#fff;font-weight:700;box-shadow:inset 2px 0 0 var(--acc)}
+.nv .d{width:5px;height:5px;border-radius:50%;background:currentColor;opacity:.5;flex:none}
+.nv.on .d{opacity:1;background:var(--acc)}
+.nv .b{margin-left:auto;font-family:"JetBrains Mono",monospace;font-size:10.5px}
+.nv .b.hot{background:var(--acc);color:#fff;padding:1px 6px;border-radius:99px;font-weight:700}
+.lbl{font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;color:#5E6779;padding:16px 11px 7px}
+.sb .foot{margin-top:auto;padding-top:10px;border-top:1px solid var(--nav-line)}
+/* main — editorial */
+.mn{padding:26px 30px 46px;min-width:0}
+.top{display:grid;grid-template-columns:1fr auto;gap:16px;align-items:end;padding-bottom:12px;border-bottom:1.5px solid var(--ink)}
+.top .k{font-size:10.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--mut)}
+.top h1{font-size:32px;font-weight:300;letter-spacing:-.035em;line-height:1.05;margin-top:7px}
+.top h1 b{font-weight:700}
+.top .acts{display:flex;gap:7px}
+.bt{height:34px;padding:0 13px;border-radius:7px;border:1px solid var(--line);background:var(--card);font:inherit;font-size:12.5px;color:var(--ink2);cursor:pointer}
+.bt.pri{background:var(--ink);border-color:var(--ink);color:#fff;font-weight:700}
+/* metric row — rules, no cards */
+.mets{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-bottom:1px solid var(--line);margin-bottom:20px}
+.met{padding:15px 18px 15px 0;border-right:1px solid var(--line2)}
+.met:last-child{border-right:0}
+.met .k{font-size:11.5px;color:var(--mut);margin-bottom:8px}
+.met .v{display:flex;align-items:baseline;gap:6px}
+.met .v em{font-style:normal;font-family:"JetBrains Mono",monospace;font-size:26px;font-weight:700;letter-spacing:-.045em;line-height:1}
+.met .v u{text-decoration:none;font-family:"JetBrains Mono",monospace;font-size:15px;font-weight:600;color:var(--ink2)}
+.met .c{margin-top:6px;font-size:11px;color:var(--mut)}
+.met .c b{font-family:"JetBrains Mono",monospace;color:var(--grn)}
+.met .c b.dn{color:var(--acc)}
+/* filter row */
+.fl{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:2px;padding-bottom:12px}
+.ch{display:inline-flex;align-items:center;gap:8px;height:34px;padding:0 13px;border-radius:7px;border:1px solid var(--line);background:var(--card);font-size:12.5px;color:var(--ink2);cursor:pointer}
+.ch i{width:7px;height:7px;border-radius:2px;flex:none}
+.ch b{font-family:"JetBrains Mono",monospace;font-size:13px;font-weight:700;color:var(--ink)}
+.ch.on{background:var(--ink);border-color:var(--ink);color:#fff;font-weight:700}.ch.on b{color:#fff}
+.fl .sp{margin-left:auto;font-size:11.5px;color:var(--mut)}
+/* table — dept colour as left edge */
+.th{display:grid;grid-template-columns:3px minmax(0,1fr) 116px 128px 118px;gap:0 14px;padding:0 14px 8px;font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--mut);border-bottom:1.5px solid var(--ink)}
+.tr{display:grid;grid-template-columns:3px minmax(0,1fr) 116px 128px 118px;gap:0 14px;align-items:center;padding:0 14px;min-height:62px;border-bottom:1px solid var(--line2);background:var(--card);cursor:pointer;position:relative}
+.tr:hover{background:#FCFCFB}
+.tr .edge{position:absolute;left:0;top:0;bottom:0;width:3px}
+.nm{min-width:0}
+.nm b{display:block;font-size:14px;font-weight:700;letter-spacing:-.013em;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nm .sub{display:flex;align-items:center;gap:7px;margin-top:3px}
+.nm .dep{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:700}
+.nm .dep i{width:6px;height:6px;border-radius:50%;background:currentColor;flex:none}
+.nm .uid{font-family:"JetBrains Mono",monospace;font-size:10px;color:var(--mut)}
+.due em{font-style:normal;display:block;font-size:12.5px;font-weight:700;color:var(--ink2)}
+.due span{font-family:"JetBrains Mono",monospace;font-size:10px;color:var(--mut)}
+.due.late em{display:inline-flex;align-items:center;gap:4px;font-size:11px;padding:3px 7px;border-radius:5px;background:var(--acc-s);color:var(--acc);box-shadow:inset 0 0 0 1px rgba(179,39,28,.2)}
+.stt{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--ink2)}
+.stt i{width:6px;height:6px;border-radius:50%;flex:none}
+.pg{display:flex;align-items:center;gap:8px}
+.bar{flex:1;height:5px;border-radius:99px;background:#EBEBE8;overflow:hidden}
+.bar u{display:block;height:100%;text-decoration:none}
+.bar.z{background:repeating-linear-gradient(135deg,#E2E2DE 0 4px,#EDEDEA 4px 8px)}
+.pg b{font-family:"JetBrains Mono",monospace;font-size:11.5px;min-width:30px;text-align:right}
+</style></head><body>
+<div class="app">
+<aside class="sb">
+<div class="brand"><i>S</i><b>SEU · UTMS</b></div>
+<div class="nv"><span class="d"></span>დეშბორდი</div>
+<div class="nv on"><span class="d"></span>ამოცანები<span class="b">21</span></div>
+<div class="nv"><span class="d"></span>პროექტები<span class="b hot">4</span></div>
+<div class="nv"><span class="d"></span>კალენდარი</div>
+<div class="nv"><span class="d"></span>არქივი<span class="b">4</span></div>
+<div class="nv"><span class="d"></span>ანალიტიკა</div>
+<div class="lbl">სივრცეები</div>
+<div class="nv"><span class="d" style="background:#7C6BF0;opacity:1"></span>FAC.CS<span class="b">6</span></div>
+<div class="nv"><span class="d" style="background:#2FB88A;opacity:1"></span>FAC.BIZ<span class="b">4</span></div>
+<div class="nv"><span class="d" style="background:#E8A33D;opacity:1"></span>ADM<span class="b">7</span></div>
+<div class="foot"><div class="nv"><span class="d"></span>პარამეტრები</div></div>
+</aside>
+<main class="mn">
+<div class="top">
+<div><div class="k">ყველა სამუშაო სივრცე</div><h1>ამოცანები <b>21</b></h1></div>
+<div class="acts"><button class="bt">დაჯგუფება: სტატუსი</button><button class="bt">ექსპორტი</button><button class="bt pri">ახალი</button></div>
+</div>
+<div class="mets">
+<div class="met"><div class="k">აქტიური ამოცანა</div><div class="v"><em>3</em><u>/ 25</u></div><div class="c"><b>+3</b> წინა კვირასთან</div></div>
+<div class="met"><div class="k">ვადაგადაცილებული</div><div class="v"><em>1</em></div><div class="c"><b class="dn">+1</b> ADM · ბიუჯეტის რევიზია</div></div>
+<div class="met"><div class="k">ბიუჯეტის ათვისება</div><div class="v"><em>24</em><u>%</u></div><div class="c">₾ 91,430 / ₾ 380,600</div></div>
+<div class="met"><div class="k">დამტკიცების მოლოდინში</div><div class="v"><em>4</em></div><div class="c">საშუალო ლოდინი 6 დღე</div></div>
+</div>
+<div class="fl">
+<span class="ch on">ყველა <b>21</b></span>
+<span class="ch"><i style="background:#0A7EA8"></i>შესრულების მოლოდინში <b>3</b></span>
+<span class="ch"><i style="background:#2D6BD4"></i>მიმდინარე <b>3</b></span>
+<span class="ch"><i style="background:#E8A33D"></i>ცვლილების მოლოდინში <b>4</b></span>
+<span class="sp">მიმდინარე კვირა 12–18 იან. · ვადაგადაცილებული: 1</span>
+</div>
+<div class="th"><span></span><span>ამოცანა</span><span>ვადა</span><span>სტატუსი</span><span>პროგრესი</span></div>
+<div class="tr"><span class="edge" style="background:#7C6BF0"></span><span></span>
+<div class="nm"><b>საერთაშორისო კონფერენცია — AI განათლებაში</b><div class="sub"><span class="dep" style="color:#5B4BD8"><i></i>FAC.CS</span><span class="uid">FAC-2025-0184</span></div></div>
+<div class="due"><em>32 დღეში</em><span>2026-02-15</span></div>
+<div><span class="stt"><i style="background:#2D6BD4"></i>მიმდინარე</span></div>
+<div class="pg"><span class="bar"><u style="width:60%;background:#0E7A55"></u></span><b>60%</b></div></div>
+<div class="tr"><span class="edge" style="background:#7C6BF0"></span><span></span>
+<div class="nm"><b>ლაბორატორიის აღჭურვილობის შესყიდვა</b><div class="sub"><span class="dep" style="color:#5B4BD8"><i></i>FAC.CS</span><span class="uid">FAC-2025-0203</span></div></div>
+<div class="due"><em>60 დღეში</em><span>2026-03-15</span></div>
+<div><span class="stt"><i style="background:#2D6BD4"></i>მიმდინარე</span></div>
+<div class="pg"><span class="bar"><u style="width:17%;background:#B3271C"></u></span><b>17%</b></div></div>
+<div class="tr"><span class="edge" style="background:#E8A33D"></span><span></span>
+<div class="nm"><b>წლიური ბიუჯეტის რევიზია</b><div class="sub"><span class="dep" style="color:#96620A"><i></i>ADM</span><span class="uid">ADM-2025-0091</span></div></div>
+<div class="due late"><em><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="12" cy="12" r="8.5"/><polyline points="12 7 12 12 15.2 14"/></svg>25 დღე</em><span>2025-12-20</span></div>
+<div><span class="stt"><i style="background:#E8A33D"></i>ცვლილების მოლოდინში</span></div>
+<div class="pg"><span class="bar"><u style="width:42%;background:#96620A"></u></span><b>42%</b></div></div>
+<div class="tr"><span class="edge" style="background:#9B6BF0"></span><span></span>
+<div class="nm"><b>კვლევითი ლაბორატორიის დაფუძნება — HCI</b><div class="sub"><span class="dep" style="color:#7141C8"><i></i>RES</span><span class="uid">RES-2026-0019</span></div></div>
+<div class="due"><em>213 დღეში</em><span>2026-08-15</span></div>
+<div><span class="stt"><i style="background:#0A7EA8"></i>შესრულების მოლოდინში</span></div>
+<div class="pg"><span class="bar z"></span><b style="color:var(--mut);font-size:10px">არ დაწყ.</b></div></div>
+</main>
+</div>
+</body></html>

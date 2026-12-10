@@ -1,0 +1,37 @@
+# Seu — UTMS Dashboard
+
+UTMS (University Task Management System) dashboard-ის პროტოტიპი — React 18 + in-browser Babel, build ნაბიჯის გარეშე.
+
+## გაშვება
+
+```bash
+python3 -m http.server 8000
+```
+
+შემდეგ გახსენი <http://localhost:8000/> — `index.html` გადაგიყვანს `UTMS Dashboard.html`-ზე.
+გვერდებს ინტერნეტი სჭირდება: React, Babel და lottie-web იტვირთება unpkg.com-დან.
+`UTMS Dashboard (standalone).html` ერთი ფაილია და სერვერის გარეშეც იხსნება.
+
+## გვერდები
+
+| ფაილი | რა არის |
+| --- | --- |
+| `UTMS Dashboard.html` | მთავარი აპლიკაცია (იტვირთავს `utms-*.jsx` / `utms-*.css`) |
+| `UTMS Dashboard (standalone).html` | იგივე, ერთ ფაილში შეკრული |
+| `UTMS Deck.html`, `UTMS Deck v2.html`, `UTMS Deck v3.html` | პრეზენტაციები (`deck-stage.js`) |
+| `UTMS UX Audit.html`, `UTMS Before-After.html` | UX აუდიტი და before/after შედარება (`doc-page.js`) |
+| `direction-A-light.html`, `direction-B-nested.html`, `direction-C-dark-rail.html` | ვიზუალური მიმართულებები |
+| `screenshots/*.html` | desktop / mobile ტესტ-ჩარჩოები |
+
+## რა აკლია ექსპორტს
+
+ექსპორტისას ნაწილი ფაილი არ ჩამოიტვირთა, ამიტომ რეპოში არ არის:
+
+- `uploads/` — Helvetica Neue LT GEO / Helvetica World ფონტები (გვერდები სისტემურ ფონტზე გადადის) და ატვირთული სურათები;
+- `screenshots/audit/crops/`, `screenshots/audit/oct/` და სხვა რამდენიმე სქრინშოტი, რომლებსაც `UTMS UX Audit.html` და `UTMS Before-After.html` იყენებენ.
+
+ამ ფაილების დამატების შემდეგ გვერდები სრულად გამოჩნდება.
+
+## დიზაინის წესები
+
+იხ. `CLAUDE.md`: იასამნისფერი / იისფერი / ინდიგო ფერები აკრძალულია; აქცენტი — SEU-ს ყვითელი `#F2AE1F`, მეორადი — ნავი `#021B50`.

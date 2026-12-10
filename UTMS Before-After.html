@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="ka">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UTMS — მდე და შემდეგ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+@font-face{font-family:"HelveticaNeueGEO";src:url("uploads/HelveticaNeueLTGEO-45Light.otf") format("opentype");font-weight:300;font-display:swap}
+@font-face{font-family:"HelveticaNeueGEO";src:url("uploads/HelveticaNeueLTGEO-55Roman.otf") format("opentype");font-weight:400;font-display:swap}
+@font-face{font-family:"HelveticaNeueGEO";src:url("uploads/HelveticaNeueLTGEO-75Bold.otf") format("opentype");font-weight:700;font-display:swap}
+*{box-sizing:border-box;margin:0}
+:root{--ink:#16181C;--ink-2:#43474F;--muted:#5F646D;--rule:#D9D7D2;--rule-2:#EAE8E4;--paper:#FBFAF8;--red:#B3271C}
+html{background:var(--paper)}
+body{font-family:"HelveticaNeueGEO",system-ui,sans-serif;color:var(--ink);line-height:1.6;-webkit-font-smoothing:antialiased}
+.m{font-family:"JetBrains Mono",ui-monospace,monospace;font-variant-numeric:tabular-nums;font-size:.89em}
+em{font-style:normal;color:var(--red)}
+.wrap{max-width:1336px;margin:0 auto;padding:44px 24px 90px}
+
+/* masthead */
+.mast{padding-bottom:26px;border-bottom:2px solid var(--ink);margin-bottom:12px}
+.mast .k{font-size:10.5px;letter-spacing:.22em;text-transform:uppercase;color:var(--muted)}
+.mast h1{font-size:clamp(34px,5.2vw,60px);font-weight:300;line-height:.96;letter-spacing:-.035em;margin:14px 0 0}
+.mast h1 b{font-weight:700}
+.mast .std{margin-top:20px;display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:0 44px;align-items:end}
+.mast p{font-size:15px;line-height:1.55;color:var(--ink-2);max-width:60ch;text-wrap:pretty}
+.mast p b{color:var(--ink);font-weight:700}
+.mast dl{display:grid;grid-template-columns:auto 1fr;gap:5px 16px;font-size:13px;align-content:end}
+.mast dt{color:var(--muted);white-space:nowrap}
+.mast dd{margin:0;font-weight:700}
+.scale{margin-top:11px;font-size:11.5px;color:var(--muted)}
+@media (max-width:760px){.mast .std{grid-template-columns:1fr;gap:22px}}
+
+/* section */
+section{margin-top:52px}
+.sh{display:grid;grid-template-columns:74px 1fr;gap:0 22px;align-items:baseline;padding-bottom:9px;border-bottom:1px solid var(--ink)}
+.sh .p{font-family:"JetBrains Mono",monospace;font-size:11px;letter-spacing:.1em;color:var(--muted);padding-top:5px}
+.sh h2{font-size:clamp(20px,2.6vw,28px);font-weight:300;letter-spacing:-.028em;line-height:1.1}
+.sh h2 b{font-weight:700}
+.sh .fids{grid-column:2;font-family:"JetBrains Mono",monospace;font-size:11px;color:var(--muted);letter-spacing:.06em;margin-top:5px}
+.note{display:grid;grid-template-columns:74px 1fr;gap:0 22px;margin:16px 0 16px}
+.note p{grid-column:2;font-size:14.5px;color:var(--ink-2);max-width:70ch;text-wrap:pretty}
+.note p b{color:var(--ink);font-weight:700}
+@media (max-width:760px){.sh,.note{grid-template-columns:1fr}.sh .p{padding-top:0}.sh h2,.sh .fids,.note p{grid-column:1}}
+
+/* evidence — stacked strips hold full scale */
+.ev{border:1px solid var(--rule);background:#fff}
+.ev+.ev{margin-top:16px}
+.frame+.frame{border-top:1px solid var(--rule)}
+.tab{display:flex;align-items:baseline;gap:10px;padding:8px 13px;font-size:10.5px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;border-bottom:1px solid var(--rule-2);background:var(--paper)}
+.tab.a{color:var(--ink)}
+.tab.b{color:var(--red)}
+.tab .w{margin-left:auto;font-family:"JetBrains Mono",monospace;font-size:10px;font-weight:400;letter-spacing:.02em;text-transform:none;color:var(--muted)}
+.frame img{display:block;width:100%;height:auto;background:var(--paper)}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.duo .ev{display:flex;flex-direction:column}
+.duo .frame{display:flex;flex-direction:column;flex:1}
+.duo .frame img{flex:none;width:auto;max-width:100%;height:auto;margin:0 auto}
+.duo.tight{grid-template-columns:repeat(auto-fit,minmax(min(100%,124px),max-content));justify-content:start;max-width:520px}
+.duo.tight .ev{width:max-content;max-width:100%}
+@media (max-width:700px){.duo{grid-template-columns:1fr}}
+figcaption{display:grid;grid-template-columns:74px 1fr;gap:0 22px;margin-top:9px}
+figcaption span{grid-column:2;font-size:12px;color:var(--muted);max-width:64ch;line-height:1.55;text-wrap:pretty}
+figcaption b{color:var(--ink-2);font-weight:700}
+@media (max-width:760px){figcaption{grid-template-columns:1fr}figcaption span{grid-column:1}}
+
+/* compact rows */
+.rows{margin-top:6px}
+.r{display:grid;grid-template-columns:74px 1fr 84px;gap:0 22px;padding:16px 0;border-bottom:1px solid var(--rule-2);align-items:baseline}
+.r .n{font-family:"JetBrains Mono",monospace;font-size:12px;font-weight:700}
+.r .n span{display:block;font-weight:400;font-size:10px;color:var(--muted);letter-spacing:.1em;text-transform:uppercase;margin-top:3px}
+.r h4{font-size:15px;font-weight:700;letter-spacing:-.015em;line-height:1.3}
+.r p{font-size:13.5px;color:var(--ink-2);margin-top:4px;max-width:68ch;text-wrap:pretty}
+.r p b{color:var(--ink);font-weight:700}
+.r .st{font-family:"JetBrains Mono",monospace;font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);text-align:right;font-weight:700}
+.r .st.ok{color:var(--ink)}
+@media (max-width:760px){.r{grid-template-columns:1fr;gap:8px}.r .st{text-align:left}}
+
+/* contrast */
+.cx{border:1px solid var(--rule);background:#fff;margin-top:4px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{text-align:left;font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);padding:12px 14px 9px;border-bottom:1px solid var(--ink)}
+td{padding:11px 14px;border-bottom:1px solid var(--rule-2)}
+tr:last-child td{border-bottom:0}
+.sw{display:inline-block;padding:5px 11px;font-family:"JetBrains Mono",monospace;font-size:12px}
+td.rt{font-family:"JetBrains Mono",monospace;font-weight:700}
+td.rt.bad{color:var(--red)}
+
+/* open */
+.open{margin-top:52px;padding-top:18px;border-top:2px solid var(--ink)}
+.open h2{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);margin-bottom:14px}
+.open .q{display:grid;grid-template-columns:74px 1fr;gap:0 22px;padding:13px 0;border-bottom:1px solid var(--rule-2)}
+.open .i{font-family:"JetBrains Mono",monospace;font-size:12px;font-weight:700;color:var(--red)}
+.open .q div:last-child{max-width:74ch}
+.open b{font-weight:700;color:var(--ink)}
+.open p{font-size:13.5px;color:var(--ink-2);text-wrap:pretty}
+.open .tail{margin-top:16px;font-size:12.5px;color:var(--muted);max-width:70ch}
+@media (max-width:760px){.open .q{grid-template-columns:1fr;gap:6px}}
+a{color:var(--ink);text-decoration-color:var(--red);text-underline-offset:2px}a:hover{color:var(--red)}
+.tab.c{color:var(--red);background:#fff}
+.r .st.reg{color:var(--red)}
+.upd{display:grid;grid-template-columns:74px 1fr;gap:0 22px;margin:14px 0 0}
+.upd p{grid-column:2;font-size:13.5px;color:var(--ink-2);max-width:70ch;padding-top:10px;border-top:1px dashed var(--rule);text-wrap:pretty}
+.upd .d{font-family:"JetBrains Mono",monospace;font-size:10.5px;font-weight:700;letter-spacing:.06em;color:var(--red);margin-right:8px}
+.upd b{color:var(--ink);font-weight:700}
+@media (max-width:760px){.upd{grid-template-columns:1fr}.upd p{grid-column:1}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<div class="mast">
+<div class="k">გამოსწორებული · პროტოტიპი v15 → v16 · განახლდა 20.10.2026</div>
+<h1>მდე და <b>შემდეგ</b></h1>
+<div class="std">
+<p>ყველა კადრი ქვემოთ <b>ნაჭერია რეალური ეკრანიდან</b> — მდე და შემდეგ ერთი და იმავე გეომეტრიით, რომ განსხვავება გადამოწმებადი იყოს და არა დასაჯერებელი. გადახატული მაკეტი აქ არ არის. დასაბუთება: <a href="UTMS UX Audit.html">UX აუდიტი</a>.<br><b>20.10:</b> ორი გამოსწორება უკან დაბრუნდა — ქვემოთ „ახლა“ კადრით, იმავე გეომეტრიით. ბოლო სექცია მეორე გავლის ახალ დასკვნებს აჩვენებს.</p>
+<dl>
+<dt>სრულად</dt><dd>13 დასკვნა</dd>
+<dt>ნაწილობრივ</dt><dd>4 — F13 F15 F18 F21</dd>
+<dt>რეგრესია</dt><dd>2 — F01 F07</dd>
+<dt>ღია</dt><dd>2 — F10 F17 · + 6 ახალი</dd>
+</dl>
+</div>
+<div class="scale">კადრები არასოდეს იზრდება საკუთარ ზომაზე მეტად — 1:1 მასშტაბშია 1336px-ზე ფართო ეკრანზე, ვიწროზე მხოლოდ მცირდება.</div>
+</div>
+
+<section>
+<div class="sh"><div class="p">01</div><div><h2>სტატუსის <b>ზედაპირი</b></h2></div><div class="fids">F01 · ამოცანები · .st-panels</div></div>
+<div class="note"><p>შვიდი მთვლელი ბარათი, 94px სიმაღლის, იკავებდა ეკრანის თავს — და იმავე შვიდ რიცხვს ჯგუფის სათაურები 130px-ში ქვემოთ ისევ იმეორებდნენ. ბარათის ფორმა მთავარ კონტენტს გვპირდებოდა; სინამდვილეში ეს ფილტრია. ზოლი შემცირდა, მაგრამ არ გაქრა — 52px ინახავს რიცხვების წაკითხვადობას და ფილტრის აფორდანსს.</p></div>
+<div class="ev">
+<div class="frame"><div class="tab b">მდე<span class="w">crop 1288×148</span></div><img src="screenshots/audit/crops/status-before.png" alt="სტატუსის ბარათები — მდე"></div>
+<div class="frame"><div class="tab a">შემდეგ · 05.09<span class="w">crop 1288×148</span></div><img src="screenshots/audit/crops/status-after.png" alt="სტატუსის chip ზოლი — შემდეგ"></div>
+<div class="frame"><div class="tab c">ახლა · 20.10 — რეგრესია<span class="w">crop 1258×96 · მხოლოდ ზოლი</span></div><img src="screenshots/audit/oct/status.png" alt="სტატუსის ზოლი — 20.10"></div>
+</div>
+<figcaption><span><b>ერთი და იმავე კადრი.</b> ზემოთ შვიდი ბარათი მთელ არეს ავსებს. შუაში იმავე სივრცეში ჩაჯდა chip-ის ზოლი, დაჯგუფების კონტროლი, კვირის სტატისტიკა და ცხრილის სათაურის დასაწყისი — <b>94px გახდა 52px</b>. ქვემოთ მიმდინარე ვერსია: ახალმა ვიზუალურმა მიმართულებამ chip-ები შეერთებულ სეგმენტებად აქცია, ლეიბლი რიცხვის ზემოთ ავიდა და ოთხი მათგანი ორ სტრიქონად იშლება — <b>ზოლი ისევ ~88px-ია</b>.</span></figcaption>
+</section>
+
+<section>
+<div class="sh"><div class="p">02</div><div><h2>მწკრივის <b>იერარქია</b></h2></div><div class="fids">F02 · F03 · F16 · ამოცანები · .cu-row</div></div>
+<div class="note"><p>მწკრივი ექვს მნიშვნელობას აჩვენებდა ერთი და იმავე წონით, ფერით და ზომით — თვალს დასაყრდენი არ ჰქონდა და ცხრილი ცხრილივით არ სკანირდებოდა. ცარიელი პროგრესის ტრეკი კი ვების კონვენციით „მონაცემი არ ჩამოვიდა“-ს ნიშნავს, აქ კი ლეგიტიმური მდგომარეობა იყო.</p></div>
+<div class="ev">
+<div class="frame"><div class="tab b">მდე<span class="w">„Pending Impl.“ · ცარიელი ტრეკი · ISO თარიღი</span></div><img src="screenshots/audit/crops/rows-before.png" alt="სიის მწკრივები — მდე"></div>
+<div class="frame"><div class="tab a">შემდეგ<span class="w">ერთი სახელი · dashed ტრეკი · „არ დაწყებულა“</span></div><img src="screenshots/audit/crops/rows-after.png" alt="სიის მწკრივები — შემდეგ"></div>
+</div>
+<figcaption><span><b>სათაური გახდა დასაყრდენი</b> (14px/700), KPI და ბიუჯეტი დაასუსტდა 11.5px muted-ზე, ხოლო ვადა გახდა ერთადერთი ხაზგასმული მეტრიკა. ჯგუფის სათაურიდან ამოღებულია schema-ს შიდა კოდი.<br><b>შენიშვნა:</b> ქვემოთ მოცემული „შემდეგ“ კადრები ამ ეტაპს ასახავს. ამის მერე ამოცანების ეკრანმა ახალი ვიზუალური მიმართულება მიიღო — თარიღის ბლოკი მწკრივის თავში, ბარათებად დაყოფილი მწკრივები და დეპარტამენტის ფერი მარცხენა კიდეზე. ISO თარიღის ხაზი მაშინ წაიშალა, რადგან თარიღის ბლოკი იმავე ფაქტს ატარებს.</span></figcaption>
+<div class="note" style="margin-top:26px"><p>ვადაგადაცილებული მწკრივი ცვლილებას ყველაზე მკაფიოდ აჩვენებს: <span class="m">2025-12-20</span> არაფერს ამბობდა მდგომარეობაზე, ხოლო <span class="m">₾ 0</span> ვერ განასხვავებდა „ბიუჯეტი არ აქვს“-ს „მონაცემი აკლია“-სგან.</p></div>
+<div class="ev">
+<div class="frame"><div class="tab b">მდე<span class="w">2025-12-20 · ₾ 0 · 42%</span></div><img src="screenshots/audit/crops/overdue-before.png" alt="ვადაგადაცილებული მწკრივი — მდე"></div>
+<div class="frame"><div class="tab a">შემდეგ<span class="w">25 დღე ვადის შემდეგ · —</span></div><img src="screenshots/audit/crops/overdue-after.png" alt="ვადაგადაცილებული მწკრივი — შემდეგ"></div>
+</div>
+</section>
+
+<section>
+<div class="sh"><div class="p">03</div><div><h2>ფერადი <b>ზოლი</b></h2></div><div class="fids">F05 · ამოცანის ბარათი · .td-*</div></div>
+<div class="note"><p>ერთი და იმავე 3px ზოლი შვიდ ფერში იყო, თითოეული სხვა მნიშვნელობით და ლეგენდის გარეშე. სტრუქტურულ პანელებს ნეიტრალური საზღვარი დაუბრუნდა; ფერი დარჩა მხოლოდ მდგომარეობისთვის.</p></div>
+<div class="ev">
+<div class="frame"><div class="tab b">მდე<span class="w">იისფერი = ქვეამოცანები · ფირუზი = აწერა</span></div><img src="screenshots/audit/crops/rails-before.png" alt="პანელების ზოლები — მდე"></div>
+<div class="frame"><div class="tab a">შემდეგ<span class="w">ნეიტრალური — განსხვავებას სათაური ატარებს</span></div><img src="screenshots/audit/crops/rails-after.png" alt="პანელების ზოლები — შემდეგ"></div>
+</div>
+<div class="note" style="margin-top:26px"><p>ყველაზე მწვავე შემთხვევა: amber მთელ სისტემაში <b>გაფრთხილებას</b> ნიშნავს, და amber-ს ატარებდა ზუსტად ორი ცარიელი პანელი — „0 ფაილი“ და „კომენტარი ჯერ არ არის“. ეკრანის ყველაზე ხმამაღალი სიგნალი მიუთითებდა იმაზე, სადაც არაფერია.</p></div>
+<div class="duo">
+<div class="ev"><div class="frame"><div class="tab b">მდე<span class="w">amber</span></div><img src="screenshots/audit/crops/side-before.png" alt="ცარიელი პანელები — მდე"></div></div>
+<div class="ev"><div class="frame"><div class="tab a">შემდეგ<span class="w">ნეიტრალური</span></div><img src="screenshots/audit/crops/side-after.png" alt="ცარიელი პანელები — შემდეგ"></div></div>
+</div>
+</section>
+
+<section>
+<div class="sh"><div class="p">04</div><div><h2><b>ნავიგაცია</b></h2></div><div class="fids">F06 · F11 · Sidebar · .nav</div></div>
+<div class="note"><p>„პარამეტრები“ <b>იყო</b> sidebar-ში — მაგრამ <span class="m">.nav</span> სქროლავდა, თოთხმეტი ელემენტი ~1010px-ს იკავებდა და 1080px ეკრანზე ბოლო ორი ხედის მიღმა რჩებოდა, უხილავი scrollbar-ით. ახლა ჩამაგრებულია სქროლის არეს გარეთ. Badge-ებზე: ნარინჯისფერი შევსება „ყურადღებას“ ნიშნავს, ოთხიდან სამი კი უბრალოდ ინვენტარი იყო.</p></div>
+<div class="duo tight">
+<div class="ev"><div class="frame"><div class="tab b">მდე</div><img src="screenshots/audit/crops/nav-badges-before.png" alt="Badge-ები — მდე"></div></div>
+<div class="ev"><div class="frame"><div class="tab a">შემდეგ</div><img src="screenshots/audit/crops/nav-badges-after.png" alt="Badge-ები — შემდეგ"></div></div>
+</div>
+<figcaption><span><b>Badge-ები.</b> მარცხნივ ოთხივე შევსებული ნარინჯისფერია. მარჯვნივ შევსებული დარჩა მხოლოდ „პროექტები 4“ — ერთადერთი, რომელიც მოქმედებას ითხოვს; „ამოცანები 21“ და „არქივი 4“ ინვენტარია და ნეიტრალურია.</span></figcaption>
+<div class="duo tight" style="margin-top:20px">
+<div class="ev"><div class="frame"><div class="tab b">მდე</div><img src="screenshots/audit/crops/nav-foot-before.png" alt="რელსის ბოლო — მდე"></div></div>
+<div class="ev"><div class="frame"><div class="tab a">შემდეგ</div><img src="screenshots/audit/crops/nav-foot-after.png" alt="რელსის ბოლო — შემდეგ"></div></div>
+</div>
+<figcaption><span><b>რელსის ბოლო.</b> მარცხნივ ბოლო ელემენტი „+ სივრცე“-ია — შექმნის მოქმედება ნავიგაციის სიაში, ხოლო „პარამეტრები“ ამის ქვემოთ, ხედის მიღმაა. მარჯვნივ „პარამეტრები“ ჩამაგრებულია სქროლის არეს გარეთ, გამყოფი ხაზით.</span></figcaption>
+</section>
+
+<section>
+<div class="sh"><div class="p">05</div><div><h2>დაბლოკილი <b>მოქმედება</b></h2></div><div class="fids">F12 · F21 · პროექტები · .dr-act</div></div>
+<div class="note"><p>ღილაკი სწორად იყო <span class="m">disabled</span>, მაგრამ მიზეზი მხოლოდ <span class="m">title</span>-ში ეწერა — ხოლო <span class="m">disabled</span> ღილაკი არც fokus-ს იღებს, არც hover-ს. მიზეზი ტექნიკურად არსებობდა და პრაქტიკულად მიუწვდომელი იყო. კადრში ასევე ჩანს, რომ ღია lavender შევსება აქტიურ ღილაკს ჰგავდა, არა დაბლოკილს.</p></div>
+<div class="ev">
+<div class="frame"><div class="tab b">მდე<span class="w">soft primary · მიზეზი მხოლოდ tooltip-ში</span></div><img src="screenshots/audit/crops/proj-before.png" alt="პროექტები — მდე"></div>
+<div class="frame"><div class="tab a">შემდეგ<span class="w">ნეიტრალური · მიზეზი toast-ით</span></div><img src="screenshots/audit/crops/proj-after.png" alt="პროექტები — შემდეგ"></div>
+</div>
+<figcaption><span><span class="m">disabled</span> → <span class="m">aria-disabled</span> + ბლოკი <span class="m">onClick</span>-ში: ღილაკი რჩება fokus-ირებადი და დაჭერა აჩვენებს toast-ს ზუსტი სიით, თუ რომელი ველი აკლია.</span></figcaption>
+</section>
+
+<section>
+<div class="sh"><div class="p">06</div><div><h2><b>კონტრასტი</b></h2></div><div class="fids">F04 · გლობალური · --muted-2</div></div>
+<div class="note"><p>ტოკენი ღია თემაში ვარდებოდა WCAG AA-ს — და ის ზუსტად ყველაზე პატარა ტექსტზეა გამოყენებული: 10.5px eyebrow-ები და caption-ები, ათობით ადგილას. ერთი ხაზის ცვლილება. მუქი თემა უცვლელია — 5.27:1, უკვე გადიოდა. ქვემოთ ტოკენის რეალური მნიშვნელობებია.</p></div>
+<div class="cx">
+<table>
+<thead><tr><th>ფონი</th><th>მდე</th><th>ratio</th><th>შემდეგ</th><th>ratio</th></tr></thead>
+<tbody>
+<tr><td class="m">--panel-2</td><td><span class="sw" style="background:#F3F5F8;color:#6F7789">Eyebrow 10.5px</span></td><td class="rt bad">4.06 ✗</td><td><span class="sw" style="background:#F3F5F8;color:#59626F">Eyebrow 10.5px</span></td><td class="rt">5.40 ✓</td></tr>
+<tr><td class="m">--panel-3</td><td><span class="sw" style="background:#E8EBF1;color:#6F7789">Caption 10.5px</span></td><td class="rt bad">3.79 ✗</td><td><span class="sw" style="background:#E8EBF1;color:#59626F">Caption 10.5px</span></td><td class="rt">5.03 ✓</td></tr>
+</tbody>
+</table>
+</div>
+</section>
+
+<section>
+<div class="sh"><div class="p">07</div><div><h2>დანარჩენი <b>გამოსწორებები</b></h2></div><div class="fids">კადრი არ სჭირდება — ტიპოგრაფიული ან უხილავი</div></div>
+<div class="rows">
+<div class="r"><div class="n">F08</div><div><h4>KPI — მნიშვნელი ატარებს აზრს</h4><p>„3“ თავისთავად უაზროა; ცოდნა მნიშვნელშია. ის აწია 13px → 19px და დაჯდა იმავე baseline-ზე, ისე რომ წყვილი ერთ ტიპოგრაფიულ ბლოკად იკითხება. ერთეული მიეწება რიცხვს ხარვეზის გარეშე, delta დაასუსტდა 11.5px-მდე.</p></div><div class="st ok">გამოსწორდა</div></div>
+<div class="r"><div class="n">F09</div><div><h4>Mono ფონტი აღარ იშლება ქართულზე</h4><p>JetBrains Mono-ს ქართული არ აქვს — ბრაუზერი სიტყვის შუაში გადადიოდა fallback-ზე. დაემატა <span class="m">.tnum</span>: ქართული სახე + tabular-nums. მასზე გადავიდა კვირის caption, Gantt-ის ღერძი და ჯგუფის ქვესათაურები.</p></div><div class="st ok">გამოსწორდა</div></div>
+<div class="r"><div class="n">F14</div><div><h4>Kanban-ის სქროლი ხილულია</h4><p>9px scrollbar მუდმივად ხილული და <span class="m">scroll-snap-type:x proximity</span> სვეტებზე. მოჭრილი მეშვიდე სვეტი აღარ ჰგავს რენდერის ხარვეზს.</p></div><div class="st ok">გამოსწორდა</div></div>
+<div class="r"><div class="n">F19</div><div><h4>ტაჩ-სამიზნეები</h4><p>≤900px-ზე: იკონა-ღილაკები 40px, კალენდარის მოვლენები min 30px, ჟურნალის ღილაკებს +4px padding.</p></div><div class="st ok">გამოსწორდა</div></div>
+<div class="r"><div class="n">F20</div><div><h4>Gantt-ის „დღეს“ მარკერი</h4><p>ლეიბლი ჩამოწია 6px-ით — თვეების სათაურს აღარ ედება.</p></div><div class="st ok">გამოსწორდა</div></div>
+<div class="r"><div class="n">F15<span>ნაწილობრივ</span></div><div><h4>FAB აღარ ზის კონტენტზე</h4><p><span class="m">padding-bottom:104px</span> გავრცელდა desktop-ზეც. <b>დარჩა:</b> სამი შესასვლელიდან ერთის არჩევა — sidebar თუ FAB. პროდუქტის გადაწყვეტილება.</p></div><div class="st">ნაწილობრივ</div></div>
+<div class="r"><div class="n">F21<span>ნაწილობრივ</span></div><div><h4>წაშლა — მხოლოდ სამიზნე გაიზარდა</h4><p>იკონას უკვე ჰქონდა <span class="m">.danger</span> rose hover; ≤900px-ზე სამიზნე გაიზარდა 40px-მდე. soft-delete და undo <b>არ</b> დაემატა — <span class="m">discard()</span> ისევ დაუყოვნებლივ შლის. <b>20.10:</b> toast-ს undo უკვე აქვს და Kanban-ში მუშაობს — დრაფტის წაშლას ის ჯერ არ იყენებს.</p></div><div class="st">ნაწილობრივ</div></div>
+<div class="r"><div class="n">F07<span>რეგრესია</span></div><div><h4>დეშბორდის სვეტები</h4><p><span class="m">align-items:start</span> აღარ ჭიმავდა მოკლე ბარათს. <b>20.10:</b> დეშბორდი ვიჯეტების დაფად იქცა და ანალიტიკის <span class="m">.an-grid</span>-ს იყენებს — <span class="m">align-items:stretch</span> და <span class="m">height:100%</span>. ბარათები ისევ იჭიმება; ცარიელი სივრცე ბარათის შიგნით გადავიდა.</p></div><div class="st reg">რეგრესია</div></div>
+</div>
+</section>
+
+<div class="open">
+<h2>პროდუქტის გადაწყვეტილება სჭირდება · ორი ღია, ორი ნაწილობრივ</h2>
+<div class="q"><div class="i">F13</div><div><p><b>Skeleton და შეცდომის მდგომარეობები.</b> სამი შაბლონი — მწკრივი, ბარათი, ტექსტის ბლოკი — და AI Gateway-ის სამმდგომარეობიანი ინდიკატორი. საჭიროა backend-ის კონტრაქტი: რა არის ასინქრონული და რა შეიძლება ჩავარდეს. <b>20.10 · ნაწილობრივ:</b> ასისტენტს „ფიქრობს“ მდგომარეობა გაუჩნდა, მესენჯერს — typing; <span class="m">aria-live</span> და skeleton ჯერ არა.</p></div></div>
+<div class="q"><div class="i">F10</div><div><p><b>ცარიელი მდგომარეობების უნიფიკაცია.</b> <span class="m">.an-empty</span> შაბლონი უკვე არსებობს და უკეთესია — გასავრცელებელია. დანართები უნდა გახდეს drop-zone, ქვეამოცანები — „დაყავი ეტაპებად“ ასისტენტის <span class="m">/split</span>-ით.</p></div></div>
+<div class="q"><div class="i">F17</div><div><p><b>არქივის პოლიტიკა popover-ში.</b> სამსტრიქონიანი განმარტება მთავარ პოზიციას იკავებს მონაცემებზე ზემოთ. საჭიროა popover კომპონენტი. <b>20.10 · გამწვავდა:</b> ბლოკს დაემატა სისტემური წესის კონტროლი (მყისიერად / 3 / 6 / 12 თვე) — დადასტურების გარეშე, დათვალიერების ეკრანზე.</p></div></div>
+<div class="q"><div class="i">F18</div><div><p><b>Topbar-ის ექსპორტი.</b> ისრიანი იკონა არ ამბობს, რას ჩამოტვირთავს. საჭიროა ლეიბლი ≥1200px-ზე და dropdown — „მიმდინარე ხედი → Excel“. <b>20.10 · ნაწილობრივ:</b> ზარს რიცხვი გაუჩნდა; ექსპორტი უცვლელია.</p></div></div>
+<p class="tail">სამი შეკითხვა, რომელიც მომხმარებლის კვლევას მოითხოვს, აუდიტის ბოლოშია: სჭირდება ადმინისტრატორს სამივე ხედი; გამოიყენება თუ არა სივრცეების მალსახმობები; ვინ კითხულობს ანალიტიკას და რა გადაწყვეტილებამდე.</p>
+</div>
+
+<section>
+<div class="sh"><div class="p">08</div><div><h2>მეორე გავლა · <b>20.10</b></h2></div><div class="fids">F22 · F23 · F24 — „მდე“ კადრი არ აქვს: ახალი ზედაპირებია</div></div>
+<div class="note"><p>სამი ახალი დასკვნიდან ორი უკვე გამოსწორებული პრინციპის გამეორებაა ახალ ადგილას. F05-მა ფერი ბარათის პანელებიდან ამოიღო — და ფერადი კიდე დეშბორდზე და სიაში დაბრუნდა. F08-მა ერთეული რიცხვს მიაწება — და წესი სიტყვებზეც გავრცელდა. ქვემოთ მხოლოდ მიმდინარე ვერსიაა; გამოსწორების შემდეგ აქ „შემდეგ“ კადრი ჩაჯდება.</p></div>
+<div class="ev">
+<div class="frame"><div class="tab c">ახლა · F22 · F23<span class="w">დეშბორდი · KPI · 1254×332</span></div><img src="screenshots/audit/oct/kpi.png" alt="დეშბორდის KPI ბარათები — 20.10"></div>
+</div>
+<figcaption><span><b>რვა ზედა კიდე, რვა ფერი</b>, ლეგენდის გარეშე — მდგომარეობას მხოლოდ წითელი „ვადაგადაცილებული“ ატარებს. ქვედა რიგში ერთეული სიტყვას ეწებება: „15ანგარიში“, „1 282მოვლენა“, „4ცალი“.</span></figcaption>
+<div class="ev" style="margin-top:20px">
+<div class="frame"><div class="tab c">ახლა · F22 · F24<span class="w">ამოცანები · სია</span></div><img src="screenshots/audit/oct/rows.png" alt="სიის მწკრივები — 20.10"></div>
+</div>
+<figcaption><span><b>ორი კიდე, ორი ღერძი.</b> ჯგუფის სათაურის ცისფერი კიდე სტატუსია, მწკრივების ნარინჯისფერი, მწვანე და იისფერი — დეპარტამენტი. მარჯვნივ „არ დაწყებულა“ იჭრება „არ დაწ.“-მდე.</span></figcaption>
+<div class="ev" style="margin-top:20px">
+<div class="frame"><div class="tab c">ახლა · F24<span class="w">Kanban · 1440px</span></div><img src="screenshots/audit/oct/kanban.png" alt="Kanban სათაურები — 20.10"></div>
+</div>
+<figcaption><span><b>ექვსიდან სამი სათაური იჭრება</b> — „შესრულების მოლ…“, „ცვლილების მოლო…“, „დამტკიცების მოლ…“. იგივე ხდება ნავიგაციის რელსზე: „AI ასისტ…“, „კალენდა…“.</span></figcaption>
+<div class="upd"><p><span class="d">დანარჩენი სამი</span><b>F25</b> — FAC.CS და FAC.BIZ ორივე „FA“ იკონას იღებს. <b>F26</b> — რელსი „AI ასისტენტს“ წერს, გვერდი მესენჯერია, წაუკითხავის მთვლელი მხოლოდ FAB-ზეა. <b>F27</b> — სისტემური ჟურნალის Live ნაგულისხმევად ჩართულია და მწკრივებს მკითხველის ქვეშ აძრავს. სამივე ქცევითია და კადრში ვერ დადასტურდება — დასაბუთება აუდიტის მე-4 ნაწილშია.</p></div>
+</section>
+
+</div>
+</body>
+</html>
