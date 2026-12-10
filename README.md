@@ -27,10 +27,14 @@ python3 -m http.server 8000
 
 ექსპორტისას ნაწილი ფაილი არ ჩამოიტვირთა, ამიტომ რეპოში არ არის:
 
-- `uploads/` — Helvetica Neue LT GEO / Helvetica World ფონტები (გვერდები სისტემურ ფონტზე გადადის) და ატვირთული სურათები;
+- `uploads/` — ატვირთული სურათები;
 - `screenshots/audit/crops/`, `screenshots/audit/oct/` და სხვა რამდენიმე სქრინშოტი, რომლებსაც `UTMS UX Audit.html` და `UTMS Before-After.html` იყენებენ.
 
 ამ ფაილების დამატების შემდეგ გვერდები სრულად გამოჩნდება.
+
+### ფონტები
+
+Helvetica Neue LT GEO და Helvetica World ფასიანი (Monotype / Linotype) ფონტებია, ამიტომ რეპოში განზრახ არ არის და `.gitignore`-შია. ლოკალურად ჩადე `uploads/`-ში ამ სახელებით: `HelveticaNeueLTGEO-45Light.otf`, `HelveticaNeueLTGEO-55Roman.otf`, `HelveticaNeueLTGEO-75Bold.otf`, `HelveticaWorld-Regular.ttf`, `HelveticaWorld-Bold.ttf`. მათ გარეშე გვერდები სისტემურ ფონტზე გადადის.
 
 ## დიზაინის წესები
 
