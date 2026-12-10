@@ -938,6 +938,7 @@ const TaskDetailView = ({ taskId, onNav, onToast, role = 'Administrator', editOn
       )}
 
       <ArchiveBanner t={t} onNav={onNav} onToast={onToast} onChange={touch}/>
+      {!editOn && <DraftTicketBanner t={t} onChange={touch} onToast={onToast}/>}
 
       {t.deleted && (
         <div className="ed-banner locked">

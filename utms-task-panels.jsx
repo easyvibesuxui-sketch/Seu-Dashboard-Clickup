@@ -60,7 +60,7 @@ const StatusEditor = ({ t, onChange, onToast, edit, canChange }) => {
     {keys.map(k => (
       <DropRow key={k} selected={t.status === k} onClick={() => { close(); apply(k); }}>
         <span className="st-dot" style={{ '--sc': UTMS_STATUS[k].dot }}/>
-        <span>{UTMS_STATUS[k].label}</span>
+        <span>{k === t.status ? statusOf(t).label : UTMS_STATUS[k].label}</span>
       </DropRow>
     ))}
   </>);
@@ -69,8 +69,8 @@ const StatusEditor = ({ t, onChange, onToast, edit, canChange }) => {
       {rows}
     </Dropdown>
   );
-  if (!canChange) return <StatusPill status={t.status}/>;
-  const m = UTMS_STATUS[t.status];
+  const m = statusOf(t);
+  if (!canChange) return <span className={'pill ' + m.pill}><span className="st-dot" style={{ '--sc': m.dot }}/>{m.label}</span>;
   return (
     <span className="st-menu">
       <button className={'pill ' + m.pill + ' st-btn'} aria-haspopup="listbox" aria-expanded={open}

@@ -91,7 +91,7 @@ function VoiceBubble({ m, tid, mine, onNav }) {
           : !mine ? (done ? <span className="ok"><Icon n="check" size={12}/>{done.mode === 'ticket' ? 'თიქეთი შექმნილია' : 'დრაფტი შექმნილია'}</span>
           : <span className="ms-mk2" role="group" aria-label="ბონდი: ვოისიდან შექმნა">
               <span className="lb"><Icon n="sparkle" size={12}/>ბონდი:</span>
-              <button className="ai d" title="დრაფტი — „პროექტებში“, დამტკიცებამდე" onClick={() => { msVoiceToTask(tid, m, 'draft'); Object.assign(MS.created[0], { voiceOf: m.id, mode: 'draft' }); }}>დრაფტის შექმნა</button>
+              <button className="ai d" title="დრაფტი — „დრაფტებში“, გათიქეთებამდე" onClick={() => { msVoiceToTask(tid, m, 'draft'); Object.assign(MS.created[0], { voiceOf: m.id, mode: 'draft' }); }}>დრაფტის შექმნა</button>
               <button className="ai t" title="თიქეთი — პირდაპირ ნაკადში, „შესრულების მოლოდინში“" onClick={() => { msVoiceToTask(tid, m, 'ticket'); Object.assign(MS.created[0], { voiceOf: m.id, mode: 'ticket' }); }}>თიქეთის შექმნა</button>
             </span>) : null}
       </div>
@@ -172,7 +172,7 @@ function CallOverlay({ th, onEnd, onNav }) {
           {!made && deny ? <div className="ms-deny-box" role="note"><Icon n="ban" size={14}/><span>{deny}</span></div>
           : !made ? (lines.length >= 2 ? (
             <div className="ms-mk-row" role="group" aria-label="ნალაპარაკევით შექმნა">
-              <button className="ms-mk" onClick={() => create('draft')} title="დრაფტი — „პროექტებში“, დამტკიცებამდე"><Icon n="draft" size={14}/>დრაფტის შექმნა</button>
+              <button className="ms-mk" onClick={() => create('draft')} title="დრაფტი — „დრაფტებში“, გათიქეთებამდე"><Icon n="draft" size={14}/>დრაფტის შექმნა</button>
               <button className="ms-mk go" onClick={() => create('ticket')} title="თიქეთი — პირდაპირ ნაკადში, „შესრულების მოლოდინში“"><Icon n="sparkle" size={14}/>თიქეთის შექმნა</button>
             </div>
           ) : <button className="ms-mk" disabled><Icon n="sparkle" size={14}/>დრაფტი / თიქეთი — საჭიროა ჩანაწერი</button>) : null}
@@ -715,7 +715,7 @@ function AiFromDetail({ t, by }) {
           <label className="ai-fd-l" htmlFor={'aifd-' + t.uid}>სათაური</label>
           <input id={'aifd-' + t.uid} className="ai-fd-in" value={title} onChange={e => setTitle(e.target.value)}/>
           <div className="ai-fd-acts">
-            <button className="tb-btn outline sm" disabled={!who} onClick={() => go('draft')} title="დრაფტი — „პროექტებში“, დამტკიცებამდე"><Icon n="draft" size={13}/> დრაფტის შექმნა</button>
+            <button className="tb-btn outline sm" disabled={!who} onClick={() => go('draft')} title="დრაფტი — „დრაფტებში“, გათიქეთებამდე"><Icon n="draft" size={13}/> დრაფტის შექმნა</button>
             <button className="tb-btn primary sm" disabled={!who} onClick={() => go('ticket')} title="თიქეთი — პირდაპირ ნაკადში, „შესრულების მოლოდინში“"><Icon n="sparkle" size={13}/> თიქეთის შექმნა</button>
             <button className="tb-btn sm" onClick={() => setForm(false)}>გაუქმება</button>
           </div>

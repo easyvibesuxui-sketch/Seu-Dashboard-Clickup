@@ -112,8 +112,9 @@ function msNewThread(members, title) {
 function msNextUid(space) {
   const pre = (space || 'ADM').split('.')[0];
   const yr = msToday().slice(0, 4);
-  const n = UTMS_TASKS.filter(t => t.uid.startsWith(pre + '-' + yr)).length + 41 + MS.created.length;
-  return pre + '-' + yr + '-' + String(n).padStart(4, '0');
+  let n = UTMS_TASKS.filter(t => t.uid.startsWith(pre + '-' + yr)).length + 41 + MS.created.length, uid;
+  do { uid = pre + '-' + yr + '-' + String(n++).padStart(4, '0'); } while (UTMS_TASKS.some(t => t.uid === uid));
+  return uid;
 }
 function msSnapRecord(src) {
   const th = MS.threads[src.thread]; if (!th) return null;
@@ -136,7 +137,7 @@ function aiDenyFor(who, src, targets) {
 function msAiDeny(tid, src) {
   return aiDenyFor(MS_ME, src, msAiTargets(tid));
 }
-// mode 'draft' (default): lands in პროექტები; mode 'ticket': goes straight into the flow — შესრულების მოლოდინში
+// mode 'draft' (default): lands in დრაფტები; mode 'ticket': goes straight into the flow — შესრულების მოლოდინში
 function msCreateTask(d, src, mode) {
   const asTicket = mode === 'ticket';
   const today = msToday();
@@ -305,5 +306,23 @@ function msCallToTask(tid, lines, mode) {
   msAnnounce(t, tid, 'call');
   return t;
 }
+
+
+// seed: AI drafts already waiting in „დრაფტები“
+(function seedAiDrafts() {
+  const n0 = MS.created.length;
+  const mk = (d, src, ago, at) => { const t = msCreateTask(d, src, 'draft'); t.draft.updated = msPlus(msToday(), -ago); t.aiSource.at = at; return t; };
+  mk({ title: 'ქეითერინგის სამი შეთავაზების შედარება', owner: 'u2', space: 'FAC.CS', due: 9, priority: 'med',
+       desc: 'სამი კომპანიის ფასი და მენიუ — შედარება და რეკომენდაცია კონფერენციისთვის.' },
+     { kind: 'voice', thread: 'u2', user: 'u2', by: MS_ME }, 0, '10:24');
+  const t2 = mk({ title: 'სტუდენტური გამოკითხვის შედეგების ანგარიში', owner: 'u3', space: 'ADM', priority: 'low',
+       desc: 'ნინოს შეთავაზება ჩატში: გამოკითხვის შედეგები ერთ ანგარიშად.' },
+     { kind: 'chat', thread: 'u3', user: 'u3', by: MS_ME }, 1, 'გუშინ');
+  t2.end = null; t2.start = null; t2.aiSource.extracted.end = null;
+  mk({ title: 'ლაბორატორიის აღჭურვილობის მიწოდების გრაფიკი', owner: 'u5', space: 'FAC.CS', due: 14, priority: 'high',
+       desc: 'ზარიდან: მომწოდებელთან მიწოდების თარიღების შეთანხმება.' },
+     { kind: 'call', thread: 'u4', user: 'u5', by: 'u4', via: 'detail', from: 'FAC-2025-0203' }, 2, '2 დღის წინ');
+  MS.created.splice(0, MS.created.length - n0);
+})();
 
 Object.assign(window, { msNewThread, MS, MS_ME, MS_JB, MS_LABEL, useMS, msPush, msRead, msUnread, msSend, msVoiceToTask, msCallToTask, msAiDeny, aiDenyFor, msDetailToTask, MS_SRC_FROM, msFmtD, msFirst, MS_GENERIC_SCRIPT, MS_SRC, msStats });

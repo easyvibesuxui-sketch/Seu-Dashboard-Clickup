@@ -350,7 +350,7 @@ function spaceById(id){ return SPACES.find(s=>s.id===id); }
 // line manager is appended to stakeholders as a read-only Consulted/Informed party.
 function parentOf(t){ return t.parent ? TASKS.find(x=>x.uid===t.parent) : null; }
 function isCrossSpace(t){ const p = parentOf(t); return !!(p && p.space !== t.space); }
-function statusOf(t){ return STATUS_META[t.status]; }
+function statusOf(t){ if (t.status === 'draft' && window.isQuickDraft && window.isQuickDraft(t)) return { ...STATUS_META.draft, label: 'დრაფტი', en: 'AI draft' }; return STATUS_META[t.status]; }
 function fmtMoney(n){ return '₾ ' + n.toLocaleString('en-US'); }
 function pct(n,d){ if(!d) return 0; return Math.round((n/d)*100); }
 // KPI progress per spec §P-05: progress% = (current − base) / (target − base) × 100

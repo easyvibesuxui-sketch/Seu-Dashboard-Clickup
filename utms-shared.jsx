@@ -408,7 +408,8 @@ const Sidebar = ({ route, onNav, open, onClose, hidden, onToast, role, onRole, w
         <div className="rail-div" aria-hidden="true"/>
         {item('dashboard', 'dash', 'დეშბორდი', null, route.view === 'dashboard', 'var(--nav-dash)')}
         {item('tasks', 'list', 'ამოცანები', activeTasks().filter(t => !t.parent && t.status !== 'draft').length, isTasksRoot, 'var(--nav-tasks)', true, 'აქტიური ამოცანა')}
-        {item('drafts', 'draft', 'პროექტები', UTMS_TASKS.filter(t => t.status === 'draft' && !t.deleted).length, route.view === 'drafts', 'var(--nav-drafts)', false, 'დრაფტი ელოდება')}
+        {item('drafts', 'folder', 'პროექტები', UTMS_TASKS.filter(isProjectDraft).length, route.view === 'drafts', 'var(--nav-drafts)', false, 'პროექტი ელოდება')}
+        {item('draftbox', 'draft', 'დრაფტები', UTMS_TASKS.filter(isQuickDraft).length, route.view === 'draftbox', 'var(--nav-drafts)', false, 'დრაფტი ელოდება')}
         {item('aitickets', 'bot', 'AI თიქეთები', activeTasks().filter(t => !t.parent && t.aiSource).length, route.view === 'aitickets', 'var(--nav-ai)', true, 'AI თიქეთი')}
         {item('calendar', 'cal', 'კალენდარი', null, route.view === 'calendar', 'var(--nav-cal)')}
         {item('archive', 'box', 'არქივი', archivedRoots().length, route.view === 'archive', 'var(--nav-arch)', true, 'დაარქივებული')}
@@ -475,7 +476,8 @@ const useNotifRead = () => {
 const ROUTE_TITLES = {
   dashboard: ['დეშბორდი', 'შემოდგომის სემესტრი 2025/2026'],
   tasks: ['ამოცანები', 'ოპერაციული ნაკადი'],
-  drafts: ['პროექტები', 'დრაფტები — დამტკიცებამდე'],
+  drafts: ['პროექტები', 'დაგეგმილი ინიციატივები — დამტკიცებამდე'],
+  draftbox: ['დრაფტები', 'AI-ით შექმნილი — გათიქეთებამდე'],
   aitickets: ['AI თიქეთები', 'ჯეიმს ბონდის მიერ შექმნილი'],
   calendar: ['კალენდარი', 'ვადები და ეტაპები'],
   archive: ['არქივი', 'ავტომატურად დაარქივებული ჩანაწერები'],
