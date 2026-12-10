@@ -338,7 +338,7 @@ const TasksView = ({ route, onNav, role = 'Administrator', onToast }) => {
             <button key={k} className={'st-panel' + (on ? ' act' : '')} aria-pressed={on} style={{ '--sc': UTMS_STATUS[k].dot }}
               title={on ? 'ფილტრი აქტიურია — კიდევ ერთხელ დაჭერით გაუქმდება' : UTMS_STATUS[k].label}
               onClick={() => pickStatus(k)}>
-              <i className="dot"/>
+              <i className="st-dot"/>
               <span className="lbl">{UTMS_STATUS[k].label}</span>
               <span className="n">{statusCounts[k] || 0}</span>
             </button>
@@ -372,7 +372,7 @@ const TasksView = ({ route, onNav, role = 'Administrator', onToast }) => {
                 return (
                   <DropRow key={k} selected={on}
                     onClick={() => setKanCols(on ? kanCols.filter(x => x !== k) : statusKeys.filter(x => kanCols.includes(x) || x === k))}>
-                    <span className="sp-dot" style={{ background: UTMS_STATUS[k].dot, borderRadius: '50%', opacity: on ? 1 : .35 }}/>
+                    <span className="st-dot" style={{ '--sc': UTMS_STATUS[k].dot, opacity: on ? 1 : .35 }}/>
                     <span style={{ color: on ? undefined : 'var(--muted)' }}>{UTMS_STATUS[k].label}</span>
                     <span className="mono" style={{ marginLeft: 'auto', fontSize: 11, color: 'var(--muted-2)' }}>{statusCounts[k] || 0}</span>
                   </DropRow>
@@ -395,7 +395,7 @@ const TasksView = ({ route, onNav, role = 'Administrator', onToast }) => {
                 const on = filterStatuses.includes(k);
                 return (
                   <DropRow key={k} selected={on} onClick={() => toggleStatus(k)}>
-                    <span className="sp-dot" style={{ background: UTMS_STATUS[k].dot, borderRadius: '50%' }}/>
+                    <span className="st-dot" style={{ '--sc': UTMS_STATUS[k].dot }}/>
                     <span>{UTMS_STATUS[k].label}</span>
                     <span className="mono" style={{ marginLeft: 'auto', fontSize: 11, color: 'var(--muted-2)' }}>{statusCounts[k] || 0}</span>
                   </DropRow>
@@ -519,7 +519,7 @@ const ListView = ({ tasks, onNav, groupBy = 'status', onCreated, role = 'Adminis
             <h3 style={{ margin: 0 }}>
               <button className="cu-group-h" onClick={() => toggle(g.key)} aria-expanded={isOpen}>
                 <span className={'cu-chev' + (isOpen ? ' open' : '')}><Icon n="chev" size={13}/></span>
-                <span className="cu-gdot" style={{ background: g.color }}/>
+                {groupBy === 'status' ? <span className="st-dot" style={{ '--sc': g.color }}/> : <span className="cu-gdot" style={{ background: g.color }}/>}
                 <span className="cu-glabel">{g.label}</span>
                 <span className="cu-gcount">{g.tasks.length}</span>
                 {g.sub && groupBy !== 'status' && groupBy !== 'priority' && <span className="cu-gsub">{g.sub}</span>}
@@ -541,7 +541,7 @@ const ListView = ({ tasks, onNav, groupBy = 'status', onCreated, role = 'Adminis
                         <b>{String(new Date(t.end).getDate()).padStart(2,'0')}</b>
                       </span>
                       <span className="cu-name">
-                        {groupBy !== 'status' && <span className="cu-statusdot" style={{ background: UTMS_STATUS[t.status].dot }} title={UTMS_STATUS[t.status].label}/>}
+                        {groupBy !== 'status' && <span className="st-dot" style={{ '--sc': UTMS_STATUS[t.status].dot }} title={UTMS_STATUS[t.status].label}/>}
                         <span className="ti">
                           <span className="nm"><AiMark t={t}/><span>{t.title}</span>{isCrossSpace(t) && <CrossSpaceChip tip={false}/>}</span>
                           <span className="id">
@@ -652,7 +652,7 @@ const KanbanView = ({ tasks, onNav, cols = KAN_DEFAULT }) => {
             onDragLeave={e => { if (!e.currentTarget.contains(e.relatedTarget)) setOver(o => o === k ? null : o); }}
             onDrop={e => { e.preventDefault(); drop(k); }}>
             <div className="kh">
-              <div className="ti"><span className="dt" style={{ background: m.dot }}/><span>{m.label}</span></div>
+              <div className="ti"><span className="st-dot" style={{ '--sc': m.dot }}/><span>{m.label}</span></div>
               <span className="ct">{colTasks.length}</span>
             </div>
             {dt && rule && st !== ' drop-src' && <p className={'kan-why' + (rule.ok ? ' ok' : '')}>{rule.ok ? <><Icon n="check" size={12}/> ჩააგდე აქ · {rule.who}</> : <><Icon n="ban" size={12}/> {rule.why}</>}</p>}
@@ -959,7 +959,7 @@ const TaskDetailView = ({ taskId, onNav, onToast, role = 'Administrator', editOn
             </div>
             <TitleEdit t={t} onChange={touch} onToast={onToast} edit={ed}/>
             <div className="badges">
-              <StatusEditor t={t} onChange={touch} onToast={onToast} edit={ed}/>
+              <StatusEditor t={t} onChange={touch} onToast={onToast} edit={ed} canChange={mayEdit && !t.deleted}/>
               {t.priority === 'high' && <span className="pill rose"><span className="pdot"/>მაღალი პრიორიტეტი</span>}
               {isCrossSpace(t) && <CrossSpaceChip/>}
               <span><AvatarStack ids={[t.owner, t.curator, ...t.stakeholders]} max={5} label="მონაწილეები"/></span>

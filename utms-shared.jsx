@@ -126,7 +126,7 @@ const AvatarStack = ({ ids, max = 4, label }) => {
 const StatusPill = ({ status }) => {
   const m = UTMS_STATUS[status];
   if (!m) return null;
-  return <span className={`pill ${m.pill}`}><span className="pdot"/>{m.label}</span>;
+  return <span className={`pill ${m.pill}`}><span className="st-dot" style={{ '--sc': m.dot }}/>{m.label}</span>;
 };
 const SpacePill = ({ id }) => {
   const s = spaceById(id);

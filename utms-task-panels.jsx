@@ -40,31 +40,48 @@ function seedTask(t) {
 const logAdd = (t, who, text) => { (t.log = t.log || []).unshift({ id: tuid('l'), who, text, at: nowLabel() }); };
 
 // ---------- status ----------
-const StatusEditor = ({ t, onChange, onToast, edit }) => {
+// edit mode: the full "სტატუსი:" dropdown; view mode: the status pill itself opens the same menu,
+// so the status can be changed by hand without turning edit mode on (only for people who may edit the card)
+const StatusEditor = ({ t, onChange, onToast, edit, canChange }) => {
+  const [open, setOpen] = useStateT(false);
   const keys = Object.keys(UTMS_STATUS).filter(k => k !== 'draft');
-  if (!edit) return <StatusPill status={t.status}/>;
-  return (
+  const apply = (k) => {
+    if (k === t.status) return;
+    const prev = UTMS_STATUS[t.status].label;
+    t.status = k;
+    if (k === 'approved') { t.progress = 100; t.approvedAt = arToday(); t.rollupOff = false; }
+    else { t.approvedAt = null; }
+    logAdd(t, ME, `სტატუსი: ${prev} → ${UTMS_STATUS[k].label}`);
+    rollupApprovals();
+    onChange(); onToast && onToast('სტატუსი განახლდა — ' + UTMS_STATUS[k].label);
+  };
+  const rows = (close) => (<>
+    <div className="drop-h">სტატუსის შეცვლა</div>
+    {keys.map(k => (
+      <DropRow key={k} selected={t.status === k} onClick={() => { close(); apply(k); }}>
+        <span className="st-dot" style={{ '--sc': UTMS_STATUS[k].dot }}/>
+        <span>{UTMS_STATUS[k].label}</span>
+      </DropRow>
+    ))}
+  </>);
+  if (edit) return (
     <Dropdown icon="flag" active width={270} label={<span>სტატუსი: <b>{UTMS_STATUS[t.status].label}</b></span>}>
-      {(close) => (<>
-        <div className="drop-h">სტატუსის შეცვლა</div>
-        {keys.map(k => (
-          <DropRow key={k} selected={t.status === k} onClick={() => {
-            close();
-            if (k === t.status) return;
-            const prev = UTMS_STATUS[t.status].label;
-            t.status = k;
-            if (k === 'approved') { t.progress = 100; t.approvedAt = arToday(); t.rollupOff = false; }
-            else { t.approvedAt = null; }
-            logAdd(t, ME, `სტატუსი: ${prev} → ${UTMS_STATUS[k].label}`);
-            rollupApprovals();
-            onChange(); onToast && onToast('სტატუსი განახლდა — ' + UTMS_STATUS[k].label);
-          }}>
-            <span className="sp-dot" style={{ background: UTMS_STATUS[k].dot, borderRadius: '50%' }}/>
-            <span>{UTMS_STATUS[k].label}</span>
-          </DropRow>
-        ))}
-      </>)}
+      {rows}
     </Dropdown>
+  );
+  if (!canChange) return <StatusPill status={t.status}/>;
+  const m = UTMS_STATUS[t.status];
+  return (
+    <span className="st-menu">
+      <button className={'pill ' + m.pill + ' st-btn'} aria-haspopup="listbox" aria-expanded={open}
+        title="სტატუსის შეცვლა — რედაქტირების რეჟიმის გარეშე" onClick={() => setOpen(!open)}>
+        <span className="st-dot" style={{ '--sc': m.dot }}/>{m.label}<Icon n={open ? 'chevUp' : 'chevDown'} size={12}/>
+      </button>
+      {open && (<>
+        <div className="scrim-inv" onClick={() => setOpen(false)}/>
+        <div className="drop" role="listbox" style={{ minWidth: 270 }}>{rows(() => setOpen(false))}</div>
+      </>)}
+    </span>
   );
 };
 
