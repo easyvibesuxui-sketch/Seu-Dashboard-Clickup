@@ -127,7 +127,7 @@ function Onboarding({ onDone, onToast }) {
     <div className="ob-root" role="dialog" aria-modal="true" aria-label={hero ? 'მოგესალმებით — UTMS' : 'ონბორდინგი — ' + step.title}>
       <div className={'ob-scrim' + (hero ? ' deep' : '')} onClick={() => finish(true)}/>
       {!hero && rect && (
-        <div className="ob-ring" style={{ top: Math.round(rect.t) - 6, left: Math.round(rect.l) - 6, width: Math.round(rect.w) + 12, height: Math.round(rect.h) + 12 }} aria-hidden="true"/>
+        <div className="ob-ring" style={{ transform: `translate(${Math.round(rect.l) - 6}px, ${Math.round(rect.t) - 6}px)`, width: Math.round(rect.w) + 12, height: Math.round(rect.h) + 12 }} aria-hidden="true"/>
       )}
 
       {hero ? (

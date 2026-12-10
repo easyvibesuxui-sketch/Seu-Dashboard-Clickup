@@ -553,13 +553,13 @@ const DB_CHART = [38,45,42,52,48,55,62,58,72,68,80,76];
 const DB_FEED = [
   { av:'გჯ', color:'#10B981', b:'გიორგი ჯანელიძე', tx:'განაახლა KPI: ', ref:'FAC-2025-0184', post:' · 2 → 3', t:'დღეს, 14:22' },
   { av:'ლბ', color:'#F59E0B', b:'კურატორი', tx:'დაამტკიცა Change Request: ', ref:'ADM-2025-0091', post:'', t:'დღეს, 11:08' },
-  { av:'AI', color:'linear-gradient(135deg,#E8590C,#FF8A3D)', b:'AI Engine', tx:'იდენტიფიცირდა რისკი: ფაზა 02 ფარავს ფაზა 03-ის 12 დღეს', ref:'', post:'', t:'2 სთ წინ' },
+  { av:'AI', color:'linear-gradient(135deg,#021B50,#1D4E89)', b:'AI Engine', tx:'იდენტიფიცირდა რისკი: ფაზა 02 ფარავს ფაზა 03-ის 12 დღეს', ref:'', post:'', t:'2 სთ წინ' },
   { av:'ნმ', color:'#0EA5E9', b:'ნინო მათიაშვილი', tx:'წარადგინა ', ref:'FAC-2025-0177', post:' რევიზიისთვის', t:'გუშინ, 17:40' },
-  { av:'დკ', color:'#B45309', b:'დავით კიკნაძე', tx:'შექმნა ახალი ამოცანა: ', ref:'FAC-2025-0221', post:'', t:'გუშინ, 14:20' },
+  { av:'დკ', color:'#8A6A12', b:'დავით კიკნაძე', tx:'შექმნა ახალი ამოცანა: ', ref:'FAC-2025-0221', post:'', t:'გუშინ, 14:20' },
 ];
 
 const dbDate = s => s ? s.split('-').reverse().join('.') : '—';
-const DB_ROLE_COLOR = { Administrator:'#E8590C', Head:'#0F766E', Author:'#0EA5E9', Owner:'#10B981', Curator:'#F59E0B', Stakeholder:'#F43F5E' };
+const DB_ROLE_COLOR = { Administrator:'#1D4E89', Head:'#0F766E', Author:'#0EA5E9', Owner:'#10B981', Curator:'#F59E0B', Stakeholder:'#F43F5E' };
 
 const DbSubTasks = ({ D, onNav, ChIc }) => {
   const [f, setF] = React.useState('all');
@@ -630,7 +630,7 @@ const DbWidget = ({ id, D, S, role, onNav }) => {
       <div className="card-b" style={{ paddingTop:6 }}>
         {D.attention.slice(0,5).map(t => (
           <div className="task-row" key={t.uid} onClick={()=>onNav({ view:'task', taskId:t.uid })}>
-            <span style={{ width:32,height:32,borderRadius:8,background: t.status==='pending_cr'?'var(--amber-soft)':'var(--violet-soft,#FDEBDD)', color: t.status==='pending_cr'?'#B57400':'#C2410C', display:'flex',alignItems:'center',justifyContent:'center' }}>
+            <span style={{ width:32,height:32,borderRadius:8,background: t.status==='pending_cr'?'var(--amber-soft)':'var(--violet-soft)', color: t.status==='pending_cr'?'#B57400':'var(--violet-ink)', display:'flex',alignItems:'center',justifyContent:'center' }}>
               <Icon n={t.status==='pending_cr'?'revert':'check'} size={14}/>
             </span>
             <div className="info">
@@ -654,7 +654,7 @@ const DbWidget = ({ id, D, S, role, onNav }) => {
         {D.deadlines.map(t => (
           <div className="task-row" key={t.uid} onClick={()=>onNav({ view:'task', taskId:t.uid })}>
             <span style={{ width:44, textAlign:'center', fontFamily:'HelveticaNeueGEO, HelveticaWorld, sans-serif', fontSize:12, fontWeight:700, color: t.days<0?'var(--rose)':t.days<21?'var(--amber)':'var(--muted)' }}>
-              {t.days<0 ? t.days : '+'+t.days}<span style={{ display:'block', fontSize:9, fontWeight:500, color:'var(--muted-2)' }}>დღე</span>
+              {t.days<0 ? t.days : '+'+t.days}<span style={{ display:'block', fontSize:12, fontWeight:500, color:'var(--muted-2)' }}>დღე</span>
             </span>
             <div className="info">
               <div className="id">{t.uid}</div>
@@ -693,7 +693,7 @@ const DbWidget = ({ id, D, S, role, onNav }) => {
         <div className="spark" style={{ flex:1, minHeight:80, height:'auto' }}>
           {DB_CHART.map((h,i) => <b key={i} style={{ height:h+'%' }}/>)}
         </div>
-        <div style={{ display:'flex', justifyContent:'space-between', marginTop:10, fontFamily:'HelveticaNeueGEO, HelveticaWorld, sans-serif', fontSize:10, color:'var(--muted-2)', letterSpacing:'0.08em' }}>
+        <div style={{ display:'flex', justifyContent:'space-between', marginTop:10, fontFamily:'HelveticaNeueGEO, HelveticaWorld, sans-serif', fontSize:12, color:'var(--muted-2)', letterSpacing:'0.08em' }}>
           <span>OCT</span><span>NOV</span><span>DEC</span><span>JAN</span>
         </div>
       </div>
@@ -710,7 +710,7 @@ const DbWidget = ({ id, D, S, role, onNav }) => {
               <span style={{ display:'flex', alignItems:'center', gap:8 }}>
                 <span style={{ width:10, height:10, borderRadius:3, background:s.color }}/>
                 <b style={{ fontWeight:600 }}>{s.name}</b>
-                <span className="mono" style={{ color:'var(--muted-2)', fontSize:11 }}>{s.id}</span>
+                <span className="mono" style={{ color:'var(--muted-2)', fontSize:12 }}>{s.id}</span>
               </span>
               <span className="mono" style={{ color:'var(--muted)', fontSize:12 }}>{s.done}/{s.count}</span>
             </div>
@@ -740,7 +740,7 @@ const DbWidget = ({ id, D, S, role, onNav }) => {
                 <div style={{ position:'absolute', left:0, top:0, bottom:0, width:((s.budget/maxB)*100)+'%', background:'var(--line)' }}/>
                 <div style={{ position:'absolute', left:0, top:0, bottom:0, width:((s.spent/maxB)*100)+'%', background:s.color }}/>
               </div>
-              <div style={{ marginTop:4, fontSize:11, fontFamily:'HelveticaNeueGEO, HelveticaWorld, sans-serif', color:'var(--muted)', letterSpacing:'0.06em' }}>ათვისებული: {s.pct}%</div>
+              <div style={{ marginTop:4, fontSize:12, fontFamily:'HelveticaNeueGEO, HelveticaWorld, sans-serif', color:'var(--muted)', letterSpacing:'0.06em' }}>ათვისებული: {s.pct}%</div>
             </div>
           ))}
         </div>
@@ -851,7 +851,7 @@ const DbWidget = ({ id, D, S, role, onNav }) => {
             <div style={{ flex:1, minWidth:0 }}>
               <div style={{ display:'flex', justifyContent:'space-between', fontSize:13, marginBottom:5 }}>
                 <b style={{ fontWeight:600 }}>{u.name}</b>
-                <span className="mono" style={{ fontSize:11, color:'var(--muted)' }}>{S.kind==='subordinates' ? `${u.n} ძირ. · ${u.stake} ჩართ. · ${u.drafts} დრაფტი` : S.kind==='curated' ? `${u.n} ამოცანა · ${u.pend} მოლოდინში · ${u.avg}%` : `${u.n} ამოცანა · ${u.avg}%`}</span>
+                <span className="mono" style={{ fontSize:12, color:'var(--muted)' }}>{S.kind==='subordinates' ? `${u.n} ძირ. · ${u.stake} ჩართ. · ${u.drafts} დრაფტი` : S.kind==='curated' ? `${u.n} ამოცანა · ${u.pend} მოლოდინში · ${u.avg}%` : `${u.n} ამოცანა · ${u.avg}%`}</span>
               </div>
               <div className="bar"><i style={{ width:u.avg+'%', background:u.color }}/></div>
             </div>
@@ -884,7 +884,7 @@ const DbWidget = ({ id, D, S, role, onNav }) => {
         {D.parents.map(t => (
           <div key={t.uid} className="resp-row" onClick={()=>onNav({ view:'task', taskId:t.uid })}
             style={{ display:'grid', gridTemplateColumns:'150px minmax(0,1fr) 210px 110px 90px', gap:16, alignItems:'center', padding:'12px 26px', borderBottom:'1px solid var(--line-2)', cursor:'pointer' }}>
-            <span className="mono" style={{ fontSize:11, color:'var(--muted)' }}>{t.uid}</span>
+            <span className="mono" style={{ fontSize:12, color:'var(--muted)' }}>{t.uid}</span>
             <span style={{ fontSize:13, fontWeight:600, overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap' }}>{t.title}</span>
             <StatusPill status={t.status}/>
             <div className="bar"><i style={{ width:t.progress+'%', background: t.progress>=100?'var(--green)':'var(--primary)' }}/></div>

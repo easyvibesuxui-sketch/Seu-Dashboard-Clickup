@@ -2,19 +2,19 @@
 // All names/IDs are fictional; designed for an interactive prototype.
 
 const USERS = [
-  { id: 'u1', name: 'თამარ ქორელი', initials: 'თქ', color: '#E8590C', role: 'Administrator' },
+  { id: 'u1', name: 'თამარ ქორელი', initials: 'თქ', color: '#1D4E89', role: 'Administrator' },
   { id: 'u2', name: 'გიორგი ჯანელიძე', initials: 'გჯ', color: '#10B981', role: 'Owner' },
   { id: 'u3', name: 'ნინო მათიაშვილი', initials: 'ნმ', color: '#0EA5E9', role: 'Owner' },
   { id: 'u4', name: 'ლევან ბერიძე', initials: 'ლბ', color: '#F59E0B', role: 'Curator' },
   { id: 'u5', name: 'ანა ჭელიძე', initials: 'აჭ', color: '#F43F5E', role: 'Stakeholder' },
-  { id: 'u6', name: 'დავით კიკნაძე', initials: 'დკ', color: '#B45309', role: 'Owner' },
+  { id: 'u6', name: 'დავით კიკნაძე', initials: 'დკ', color: '#8A6A12', role: 'Owner' },
 ];
 
 const SPACES = [
-  { id: 'FAC.CS', name: 'კომპიუტერული მეცნ.', color: '#E8590C' },
+  { id: 'FAC.CS', name: 'კომპიუტერული მეცნ.', color: '#1D4E89' },
   { id: 'FAC.BIZ', name: 'ბიზნეს ფაკულტეტი', color: '#10B981' },
   { id: 'ADM', name: 'ადმინისტრაცია', color: '#F59E0B' },
-  { id: 'RES', name: 'კვლევითი ცენტრი', color: '#B45309' },
+  { id: 'RES', name: 'კვლევითი ცენტრი', color: '#8A6A12' },
 ];
 
 // მომხმარებელთა ჯგუფები — მართავს მხოლოდ Administrator (პარამეტრები › მომხმარებლები › ჯგუფები).
@@ -23,9 +23,9 @@ const GROUPS = [
   { id: 'g-all',   name: 'ყველა თანამშრომელი', ab: 'ყთ', color: '#64748B', dynamic: true, preset: true, members: [], desc: 'სისტემური — ყველა აქტიური მომხმარებელი, ავტომატურად.' },
   { id: 'g-deans', name: 'დეკანები', ab: 'დკ', color: '#F59E0B', preset: true, members: ['u4', 's7'], desc: 'ფაკულტეტების დეკანები და მათი მოადგილეები.' },
   { id: 'g-prog',  name: 'პროგრამის ხელმძღვანელები', ab: 'პხ', color: '#10B981', preset: true, members: ['u2', 'u4', 's8'], desc: 'საგანმანათლებლო პროგრამების ხელმძღვანელები.' },
-  { id: 'g-top',   name: 'ტოპ-მენეჯმენტი', ab: 'ტმ', color: '#E8590C', preset: true, members: ['u1', 'u4', 'u5', 's7'], desc: 'რექტორატი და სტრუქტურული ერთეულების ხელმძღვანელები.' },
+  { id: 'g-top',   name: 'ტოპ-მენეჯმენტი', ab: 'ტმ', color: '#1D4E89', preset: true, members: ['u1', 'u4', 'u5', 's7'], desc: 'რექტორატი და სტრუქტურული ერთეულების ხელმძღვანელები.' },
   { id: 'g-acad',  name: 'აკადემიური მიმართულება', ab: 'აკ', color: '#0EA5E9', preset: true, members: ['u2', 'u3', 'u4', 'u6', 's3', 's5', 's6', 's7', 's8'], desc: 'აკადემიური და სამეცნიერო პერსონალი.' },
-  { id: 'g-adm',   name: 'ადმინისტრაციული მიმართულება', ab: 'ად', color: '#B45309', preset: true, members: ['u1', 'u5', 's1', 's2', 's4'], desc: 'ადმინისტრაციული და მხარდამჭერი სამსახურები.' },
+  { id: 'g-adm',   name: 'ადმინისტრაციული მიმართულება', ab: 'ად', color: '#8A6A12', preset: true, members: ['u1', 'u5', 's1', 's2', 's4'], desc: 'ადმინისტრაციული და მხარდამჭერი სამსახურები.' },
 ];
 
 const STATUS_META = {
@@ -33,7 +33,7 @@ const STATUS_META = {
   pending:         { label: 'შესრულების მოლოდინში', en: 'Pending Impl.',   color: 'sky',    pill: 'sky',    dot: '#0EA5E9' },
   in_progress:     { label: 'მიმდინარე',            en: 'In Progress',     color: 'indigo', pill: 'indigo', dot: '#3B6FD4' },
   pending_cr:      { label: 'ცვლილების მოლოდინში',  en: 'Pending CR',      color: 'amber',  pill: 'amber',  dot: '#F59E0B' },
-  pending_review:  { label: 'დამტკიცების მოლოდინში', en: 'Pending Approval',  color: 'violet', pill: 'violet', dot: '#B45309' },
+  pending_review:  { label: 'დამტკიცების მოლოდინში', en: 'Pending Approval',  color: 'violet', pill: 'violet', dot: '#119A8C' },
   approved:        { label: 'დამტკიცებული',         en: 'Approved',        color: 'green',  pill: 'green',  dot: '#10B981' },
   suspended:       { label: 'შეჩერებული',           en: 'Suspended',       color: 'rose',   pill: 'rose',   dot: '#F43F5E' },
 };

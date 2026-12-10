@@ -47,10 +47,10 @@ const MePanel = ({ onToast }) => {
         <SecHead title="პროფილი" sub="IdP-დან სინქრონიზებული"/>
         <div className="card-b">
           <div style={{ display: 'flex', gap: 14, alignItems: 'center', paddingBottom: 18, borderBottom: '1px solid var(--line-2)' }}>
-            <span style={{ width: 46, height: 46, borderRadius: 14, background: '#E8590C', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 16, fontWeight: 700, flexShrink: 0 }}>თქ</span>
+            <span style={{ width: 46, height: 46, borderRadius: 14, background: '#1D4E89', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 16, fontWeight: 700, flexShrink: 0 }}>თქ</span>
             <div style={{ minWidth: 0 }}>
               <div style={{ fontWeight: 600, fontSize: 15 }}>თამარ ქორელი</div>
-              <div className="mono" style={{ fontSize: 11, color: 'var(--muted)', marginTop: 3 }}>t.koreli@utms.gov.ge</div>
+              <div className="mono" style={{ fontSize: 12, color: 'var(--muted)', marginTop: 3 }}>t.koreli@utms.gov.ge</div>
             </div>
             <div style={{ marginLeft: 'auto', display: 'flex', alignItems: 'center', gap: 8 }}>
               <span className="pill indigo"><span className="pdot"/>Administrator</span>
@@ -89,7 +89,7 @@ const MePanel = ({ onToast }) => {
               <option value="iso">2026-12-31</option>
             </select>
           </SetRow>
-          <SetRow title="დროის სარტყელი" desc="Asia/Tbilisi (UTC+4) — ორგანიზაციის დონეზე." locked><span className="mono" style={{ fontSize: 11.5 }}>UTC+4</span></SetRow>
+          <SetRow title="დროის სარტყელი" desc="Asia/Tbilisi (UTC+4) — ორგანიზაციის დონეზე." locked><span className="mono" style={{ fontSize: 12 }}>UTC+4</span></SetRow>
         </div>
       </div>
 
@@ -111,13 +111,13 @@ const MePanel = ({ onToast }) => {
           </SetRow>
           <SetRow title="ორფაქტორიანი ავთენტიფიკაცია" desc="აქტიურია IdP-ის პოლიტიკით." locked><span className="pill green"><span className="pdot"/>ჩართული</span></SetRow>
           <div style={{ paddingTop: 16 }}>
-            <div className="mono" style={{ fontSize: 9.5, letterSpacing: '0.1em', textTransform: 'uppercase', color: 'var(--muted-2)', marginBottom: 10 }}>აქტიური სესიები</div>
+            <div className="mono" style={{ fontSize: 12, letterSpacing: '0.1em', textTransform: 'uppercase', color: 'var(--muted-2)', marginBottom: 10 }}>აქტიური სესიები</div>
             <div style={{ display: 'grid', gap: 8 }}>
               {sessions.map(s => (
                 <div key={s.ip} style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '11px 13px', border: '1px solid var(--line-2)', borderRadius: 10, background: 'var(--panel-2)' }}>
                   <div style={{ minWidth: 0, flex: 1 }}>
                     <div style={{ fontSize: 12.5, fontWeight: 600 }}>{s.d}{s.now && <span className="pill green" style={{ marginLeft: 8 }}><span className="pdot"/>მიმდინარე</span>}</div>
-                    <div className="mono" style={{ fontSize: 10.5, color: 'var(--muted)', marginTop: 3 }}>{s.ip} · {s.t}</div>
+                    <div className="mono" style={{ fontSize: 12, color: 'var(--muted)', marginTop: 3 }}>{s.ip} · {s.t}</div>
                   </div>
                   {!s.now && <button className="tb-btn outline" onClick={() => onToast && onToast('სესია დასრულდა — ' + s.d)}><Icon n="x" size={13}/> დასრულება</button>}
                 </div>
@@ -191,7 +191,7 @@ const SettingsView = ({ onToast, sec: initSec, role }) => {
 };
 
 // ---------- Spaces ----------
-const SPACE_COLORS = ['#E8590C', '#10B981', '#F59E0B', '#B45309', '#0EA5E9', '#F43F5E', '#0F766E', '#64748B'];
+const SPACE_COLORS = ['#1D4E89', '#10B981', '#F59E0B', '#8A6A12', '#0EA5E9', '#F43F5E', '#0F766E', '#64748B'];
 
 const NewSpaceDrawer = ({ open, onClose, onCreate, onSave, taken, edit }) => {
   const uid = React.useId();
@@ -277,10 +277,10 @@ const NewSpaceDrawer = ({ open, onClose, onCreate, onSave, taken, edit }) => {
               <input id={fid('id')} className="mono" value={id} readOnly={isEdit} disabled={isEdit} onChange={e => setId(e.target.value)} placeholder="LAW" style={{ textTransform: 'uppercase' }}/>
             </div>
           </div>
-          {isEdit && <p style={{ margin: 0, fontSize: 11.5, color: 'var(--muted)' }}>
+          {isEdit && <p style={{ margin: 0, fontSize: 12, color: 'var(--muted)' }}>
             ID და იერარქია ფიქსირებულია — მათზეა მიბმული ამოცანების ნომრები და Audit ჟურნალი.
           </p>}
-          {dup && <p style={{ margin: 0, fontSize: 11.5, color: 'var(--rose)' }}>
+          {dup && <p style={{ margin: 0, fontSize: 12, color: 'var(--rose)' }}>
             ეს ID უკვე დაკავებულია.
           </p>}
           </DSec>
@@ -367,12 +367,12 @@ const SpacesPanel = ({ onToast }) => {
                 <span style={{ width: 12, height: 12, borderRadius: 4, background: s.color, flexShrink: 0 }}/>
                 <div style={{ flex: 1, minWidth: 0 }}>
                   <div style={{ fontSize: 13.5, fontWeight: 600 }}>{s.name}</div>
-                  <div className="mono" style={{ fontSize: 10.5, color: 'var(--muted-2)', letterSpacing: '0.06em', marginTop: 2 }}>
+                  <div className="mono" style={{ fontSize: 12, color: 'var(--muted-2)', letterSpacing: '0.06em', marginTop: 2 }}>
                     {s.id} · {count} / 10 000 ამოცანა
                   </div>
                 </div>
                 <div className="bar" style={{ width: 120 }}><i style={{ width: Math.min(100, (count / 100) * 100) + '%', background: s.color }}/></div>
-                <span className={'pill ' + (s.active ? 'green' : 'gray')} style={{ fontSize: 10 }}>
+                <span className={'pill ' + (s.active ? 'green' : 'gray')} style={{ fontSize: 12 }}>
                   <span className="pdot"/>{s.active ? 'აქტიური' : 'არქივი'}
                 </span>
                 <span className={'set-sp-vis' + (s.isolation === false ? ' on' : '')} title="სივრცის ხილვადობა სხვა სივრცის მომხმარებლებისთვის">{s.isolation === false ? 'კი' : 'არა'}</span>
@@ -402,7 +402,7 @@ const SpacesPanel = ({ onToast }) => {
                 <span style={{ width: 12, height: 12, borderRadius: 4, background: s.color, flexShrink: 0, opacity: .5 }}/>
                 <div style={{ flex: 1, minWidth: 0 }}>
                   <div style={{ fontSize: 13, fontWeight: 600, color: 'var(--ink-2)' }}>{s.name}</div>
-                  <div className="mono" style={{ fontSize: 10.5, color: 'var(--muted-2)', letterSpacing: '0.06em', marginTop: 2 }}>{s.id} · წაიშალა {s.deletedAt}</div>
+                  <div className="mono" style={{ fontSize: 12, color: 'var(--muted-2)', letterSpacing: '0.06em', marginTop: 2 }}>{s.id} · წაიშალა {s.deletedAt}</div>
                 </div>
                 <button className="tb-btn outline sm" onClick={() => restore(s)}><Icon n="revert" size={12}/> აღდგენა</button>
               </div>
@@ -465,7 +465,7 @@ const AIGatewayPanel = () => {
         <SecHead title="Gateway — ტექნიკური ლიმიტები"/>
         <div className="card-b">
           <SetRow title="Privacy Layer (ანონიმიზაცია)" desc="ყველა მოთხოვნიდან იხსნება PII (სახელი, ID, ელ-ფოსტა) გაგზავნამდე." locked>
-            <span className="pill green" style={{ fontSize: 10 }}><span className="pdot"/>სავალდებულო</span>
+            <span className="pill green" style={{ fontSize: 12 }}><span className="pdot"/>სავალდებულო</span>
             <Toggle on={privacy} onChange={setPrivacy} disabled/>
           </SetRow>
           <SetRow title="Prompt Injection ფილტრი" desc="მომხმარებლის ტექსტი ფილტრდება injection-შეტევების პრევენციისთვის.">
@@ -476,11 +476,11 @@ const AIGatewayPanel = () => {
           </SetRow>
           <SetRow title="Rate Limiting" desc="მაქს. AI-მოთხოვნა წამში სისტემის დონეზე (FIFO რიგი).">
             <input className="num" style={numInput} type="number" value={rate} onChange={e => setRate(+e.target.value)}/>
-            <span className="mono" style={{ fontSize: 11, color: 'var(--muted)' }}>req/წმ</span>
+            <span className="mono" style={{ fontSize: 12, color: 'var(--muted)' }}>req/წმ</span>
           </SetRow>
           <SetRow title="Timeout" desc="პასუხის მაქს. ლოდინი; გადაცილებისას ერთვება Fallback.">
             <input className="num" style={numInput} type="number" value={timeout} onChange={e => setTimeout(+e.target.value)}/>
-            <span className="mono" style={{ fontSize: 11, color: 'var(--muted)' }}>წმ</span>
+            <span className="mono" style={{ fontSize: 12, color: 'var(--muted)' }}>წმ</span>
           </SetRow>
         </div>
       </div>
@@ -501,7 +501,7 @@ const FeatureToggle = ({ title, desc }) => {
 
 // ---------- Users (role assignment) ----------
 const ROLE_OPTS = [
-  { k: 'Administrator', ka: 'ადმინისტრატორი', color: '#E8590C' },
+  { k: 'Administrator', ka: 'ადმინისტრატორი', color: '#1D4E89' },
   { k: 'Head',          ka: 'უფროსი / დეკანი', color: '#0F766E' },
   { k: 'Author',        ka: 'ავტორი',         color: '#0EA5E9' },
   { k: 'Owner',         ka: 'ძირ. შემსრულებელი', color: '#10B981' },
@@ -518,17 +518,17 @@ const USER_META = {
 };
 const ORG_STAFF = [
   { id: 's1', name: 'ირაკლი გოგუაძე',   color: '#0EA5E9', role: 'Stakeholder', email: 'i.goguadze@university.ge',   title: 'სისტემური ადმინისტრატორი', dept: 'IT ადმინისტრაცია', src: 'sso', mgr: 'u1' },
-  { id: 's2', name: 'მარიამ ხარაიშვილი', color: '#B45309', role: 'Stakeholder', email: 'm.kharaishvili@university.ge', title: 'IT მხარდაჭერის სპეციალისტი', dept: 'IT ადმინისტრაცია', src: 'sso', mgr: 'u1' },
+  { id: 's2', name: 'მარიამ ხარაიშვილი', color: '#8A6A12', role: 'Stakeholder', email: 'm.kharaishvili@university.ge', title: 'IT მხარდაჭერის სპეციალისტი', dept: 'IT ადმინისტრაცია', src: 'sso', mgr: 'u1' },
   { id: 's3', name: 'საბა ლომიძე',      color: '#F43F5E', role: 'Stakeholder', email: 's.lomidze@university.ge',    title: 'ლაბორანტი', dept: 'კომპ. მეცნ. ფაკულტეტი', src: 'sso', mgr: 'u2' },
   { id: 's4', name: 'ქეთევან ნოზაძე',   color: '#10B981', role: 'Stakeholder', email: 'k.nozadze@university.ge',    title: 'ხარისხის სპეციალისტი', dept: 'ხარისხის სამსახური', src: 'sso', mgr: 'u5' },
   { id: 's5', name: 'ლუკა ცინცაძე',     color: '#F59E0B', role: 'Owner',       email: 'l.tsintsadze@university.ge', title: 'უფროსი მკვლევარი', dept: 'კვლევითი ცენტრი', src: 'sso', mgr: 'u6' },
-  { id: 's6', name: 'ელენე მაჭავარიანი', color: '#E8590C', role: 'Owner',       email: 'e.machavariani@university.ge', title: 'მკვლევარი', dept: 'კვლევითი ცენტრი', src: 'sso', mgr: 'u6' },
+  { id: 's6', name: 'ელენე მაჭავარიანი', color: '#1D4E89', role: 'Owner',       email: 'e.machavariani@university.ge', title: 'მკვლევარი', dept: 'კვლევითი ცენტრი', src: 'sso', mgr: 'u6' },
   { id: 's7', name: 'ნათია კვარაცხელია', color: '#10B981', role: 'Head',        email: 'n.kvaratskhelia@university.ge', title: 'ფაკულტეტის დეკანი', dept: 'ბიზნესის ფაკულტეტი', src: 'sso' },
   { id: 's8', name: 'ზურაბ ჩხეიძე',     color: '#0EA5E9', role: 'Owner',       email: 'z.chkheidze@university.ge',  title: 'პროფესორი', dept: 'ბიზნესის ფაკულტეტი', src: 'sso', mgr: 's7' },
-  { id: 's9', name: 'თეონა ბაქრაძე',    color: '#B45309', role: 'Author',      email: 't.bakradze@university.ge',   title: 'ასოცირებული პროფესორი', dept: 'ბიზნესის ფაკულტეტი', src: 'sso', mgr: 's7' },
+  { id: 's9', name: 'თეონა ბაქრაძე',    color: '#8A6A12', role: 'Author',      email: 't.bakradze@university.ge',   title: 'ასოცირებული პროფესორი', dept: 'ბიზნესის ფაკულტეტი', src: 'sso', mgr: 's7' },
 ];
 const DEPT_OPTS = ['IT ადმინისტრაცია','კომპ. მეცნ. ფაკულტეტი','ხარისხის სამსახური','კვლევითი ცენტრი','ბიზნესის ფაკულტეტი'];
-const AV_COLORS = ['#E8590C','#0EA5E9','#10B981','#F59E0B','#F43F5E','#B45309'];
+const AV_COLORS = ['#1D4E89','#0EA5E9','#10B981','#F59E0B','#F43F5E','#8A6A12'];
 const geInitials = (name) => {
   const p = name.trim().split(/\s+/).filter(Boolean);
   return ((p[0] || '').slice(0,1) + (p[1] || '').slice(0,1)) || (p[0] || '?').slice(0,2);
@@ -713,7 +713,7 @@ const UsersPanel = ({ role, onToast }) => {
       <div style={{ padding: '14px 20px', borderBottom: '1px solid var(--line-2)', display: 'flex', gap: 10, alignItems: 'flex-start', background: 'var(--panel-2)' }}>
         <Icon n="user" size={15}/>
         <span style={{ fontSize: 12, color: 'var(--muted)', lineHeight: 1.5 }}>
-          აქ ხდება <b style={{ color: 'var(--ink)' }}>როლის მინიჭება კონკრეტულ მომხმარებელზე</b>. <span className="pill sky" style={{ fontSize: 9, verticalAlign: 'middle' }}><span className="pdot"/>SSO</span> მონიშნული მომხმარებლები სინქრონიზდება IdP-დან (SCIM 2.0); როლი იცვლება ხელით მხოლოდ Administrator-ის მიერ. <a href="#" onClick={e => e.preventDefault()} style={{ color: 'var(--primary)', fontWeight: 600 }}>როლების განსაზღვრება →</a>
+          აქ ხდება <b style={{ color: 'var(--ink)' }}>როლის მინიჭება კონკრეტულ მომხმარებელზე</b>. <span className="pill sky" style={{ fontSize: 12, verticalAlign: 'middle' }}><span className="pdot"/>SSO</span> მონიშნული მომხმარებლები სინქრონიზდება IdP-დან (SCIM 2.0); როლი იცვლება ხელით მხოლოდ Administrator-ის მიერ. <a href="#" onClick={e => e.preventDefault()} style={{ color: 'var(--primary)', fontWeight: 600 }}>როლების განსაზღვრება →</a>
         </span>
       </div>
 
@@ -742,7 +742,7 @@ const UsersPanel = ({ role, onToast }) => {
           <thead>
             <tr>
               {['მომხმარებელი','თანამდებობა','წყარო','როლი','სტატუსი'].map((c, i) => (
-                <th key={c} style={{ textAlign: i >= 2 && i <= 2 ? 'center' : 'left', padding: '12px 20px', fontFamily: 'HelveticaNeueGEO, HelveticaWorld, sans-serif', fontSize: 9.5, letterSpacing: '0.08em', textTransform: 'uppercase', color: 'var(--muted)', background: 'var(--panel-2)', borderBottom: '1px solid var(--line)', whiteSpace: 'nowrap' }}>{c}</th>
+                <th key={c} style={{ textAlign: i >= 2 && i <= 2 ? 'center' : 'left', padding: '12px 20px', fontFamily: 'HelveticaNeueGEO, HelveticaWorld, sans-serif', fontSize: 12, letterSpacing: '0.08em', textTransform: 'uppercase', color: 'var(--muted)', background: 'var(--panel-2)', borderBottom: '1px solid var(--line)', whiteSpace: 'nowrap' }}>{c}</th>
               ))}
             </tr>
           </thead>
@@ -767,9 +767,9 @@ const UsersPanel = ({ role, onToast }) => {
                     <div style={{ minWidth: 0 }}>
                       <div style={{ fontWeight: 600, fontSize: 13, display: 'flex', alignItems: 'center', gap: 7 }}>
                         <span style={{ whiteSpace: 'nowrap' }}>{u.name}</span>
-                        {u.pending && <span className="pill amber" style={{ fontSize: 9.5 }}><span className="pdot"/>მოლოდინში</span>}
+                        {u.pending && <span className="pill amber" style={{ fontSize: 12 }}><span className="pdot"/>მოლოდინში</span>}
                       </div>
-                      <div className="mono" style={{ fontSize: 10.5, color: 'var(--muted-2)' }}>{u.email}</div>
+                      <div className="mono" style={{ fontSize: 12, color: 'var(--muted-2)' }}>{u.email}</div>
                       {ch.length > 0 && (
                         <div style={{ marginTop: 3 }}>
                           <button className="org-count" onClick={() => flip(u.id)} aria-expanded={isOpen}>
@@ -782,10 +782,10 @@ const UsersPanel = ({ role, onToast }) => {
                 </td>
                 <td style={td}>
                   <div style={{ fontSize: 12.5, fontWeight: 500, color: u.title ? 'var(--ink)' : 'var(--muted-2)', textWrap: 'pretty', minWidth: 140 }}>{u.title || '—'}</div>
-                  {u.mgr && <div style={{ fontSize: 11, color: 'var(--muted)', marginTop: 2 }}>ექვემდებარება: {nameOf(u.mgr)}</div>}
+                  {u.mgr && <div style={{ fontSize: 12, color: 'var(--muted)', marginTop: 2 }}>ექვემდებარება: {nameOf(u.mgr)}</div>}
                 </td>
                 <td style={{ ...td, textAlign: 'center' }}>
-                  <span className={'pill ' + (u.src === 'sso' ? 'sky' : 'gray')} style={{ fontSize: 9.5 }}><span className="pdot"/>{u.src === 'sso' ? 'SSO' : 'ხელით'}</span>
+                  <span className={'pill ' + (u.src === 'sso' ? 'sky' : 'gray')} style={{ fontSize: 12 }}><span className="pdot"/>{u.src === 'sso' ? 'SSO' : 'ხელით'}</span>
                 </td>
                 <td style={td}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 9 }}>
@@ -807,7 +807,7 @@ const UsersPanel = ({ role, onToast }) => {
                     ) : (
                       <>
                         <Toggle on={u.active} onChange={() => toggle(u.id)}/>
-                        <span style={{ fontSize: 11.5, color: u.active ? 'var(--green)' : 'var(--muted-2)', fontWeight: 500 }}>
+                        <span style={{ fontSize: 12, color: u.active ? 'var(--green)' : 'var(--muted-2)', fontWeight: 500 }}>
                           {u.active ? 'აქტიური' : 'გათიშული'}
                         </span>
                       </>
@@ -845,7 +845,7 @@ const UsersPanel = ({ role, onToast }) => {
 // ---------- RBAC ----------
 const RBACPanel = () => {
   const roles = [
-    { k: 'Administrator', ka: 'ადმინისტრატორი', color: '#E8590C', p: [1,1,1,1,1,1,1,1],
+    { k: 'Administrator', ka: 'ადმინისტრატორი', color: '#1D4E89', p: [1,1,1,1,1,1,1,1],
       desc: 'სრული პრივილეგია სისტემის ყველა პარამეტრზე — სამუშაო სივრცეების ფორმირება, მომხმარებელთა მართვა, გლობალური აუდიტი.' },
     { k: 'Head',          ka: 'სამსახურის უფროსი / დეკანი', color: '#0F766E', p: [0,1,0,0,1,0,0,0],
       desc: 'ხედავს დაქვემდებარებული თანამშრომლების ყველა დრაფტს და ამოცანებს, სადაც ისინი ძირ. განმახორციელებელი ან ჩართული მხარეა. რედაქტირების უფლების გარეშე.' },
@@ -874,8 +874,8 @@ const RBACPanel = () => {
 
   const cell = (v) => {
     if (v === 1) return <span style={{ color: 'var(--green-ink)', display: 'inline-flex' }} title="სრული უფლება"><Icon n="check" size={15}/></span>;
-    if (v === 2) return <span className="pill gray" style={{ fontSize: 8.5 }}>Draft</span>;
-    if (v === 3) return <span className="pill amber" style={{ fontSize: 8.5 }}>via CR</span>;
+    if (v === 2) return <span className="pill gray" style={{ fontSize: 12 }}>Draft</span>;
+    if (v === 3) return <span className="pill amber" style={{ fontSize: 12 }}>via CR</span>;
     return <span style={{ color: 'var(--line)', fontWeight: 700 }}>—</span>;
   };
   return (
@@ -914,9 +914,9 @@ const RBACPanel = () => {
           <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 12.5 }}>
             <thead>
               <tr>
-                <th style={{ textAlign: 'left', padding: '14px 20px', fontFamily: 'HelveticaNeueGEO, HelveticaWorld, sans-serif', fontSize: 10, letterSpacing: '0.1em', textTransform: 'uppercase', color: 'var(--muted)', background: 'var(--panel-2)', borderBottom: '1px solid var(--line)' }}>როლი</th>
+                <th style={{ textAlign: 'left', padding: '14px 20px', fontFamily: 'HelveticaNeueGEO, HelveticaWorld, sans-serif', fontSize: 12, letterSpacing: '0.1em', textTransform: 'uppercase', color: 'var(--muted)', background: 'var(--panel-2)', borderBottom: '1px solid var(--line)' }}>როლი</th>
                 {cols.map(c => (
-                  <th key={c} style={{ textAlign: 'center', padding: '14px 8px', fontFamily: 'HelveticaNeueGEO, HelveticaWorld, sans-serif', fontSize: 9.5, letterSpacing: '0.06em', textTransform: 'uppercase', color: 'var(--muted)', background: 'var(--panel-2)', borderBottom: '1px solid var(--line)' }}>{c}</th>
+                  <th key={c} style={{ textAlign: 'center', padding: '14px 8px', fontFamily: 'HelveticaNeueGEO, HelveticaWorld, sans-serif', fontSize: 12, letterSpacing: '0.06em', textTransform: 'uppercase', color: 'var(--muted)', background: 'var(--panel-2)', borderBottom: '1px solid var(--line)' }}>{c}</th>
                 ))}
               </tr>
             </thead>
@@ -925,13 +925,13 @@ const RBACPanel = () => {
                 <tr key={r.k}>
                   <td style={{ padding: '16px 20px', borderBottom: '1px solid var(--line-2)', minWidth: 320 }}>
                     <div style={{ display: 'flex', alignItems: 'flex-start', gap: 11 }}>
-                      <span style={{ width: 26, height: 26, borderRadius: 8, background: r.color, color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 11, fontWeight: 700, flexShrink: 0, marginTop: 1 }}>{r.k[0]}</span>
+                      <span style={{ width: 26, height: 26, borderRadius: 8, background: r.color, color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 12, fontWeight: 700, flexShrink: 0, marginTop: 1 }}>{r.k[0]}</span>
                       <div style={{ minWidth: 0 }}>
                         <div style={{ display: 'flex', alignItems: 'baseline', gap: 8, flexWrap: 'wrap' }}>
                           <span style={{ fontWeight: 600, fontSize: 13 }}>{r.ka}</span>
-                          <span className="mono" style={{ fontSize: 10, color: 'var(--muted-2)', letterSpacing: '0.04em' }}>{r.k}</span>
+                          <span className="mono" style={{ fontSize: 12, color: 'var(--muted-2)', letterSpacing: '0.04em' }}>{r.k}</span>
                         </div>
-                        <div style={{ fontSize: 11.5, color: 'var(--muted)', lineHeight: 1.5, marginTop: 4, maxWidth: 360, textWrap: 'pretty' }}>{r.desc}</div>
+                        <div style={{ fontSize: 12, color: 'var(--muted)', lineHeight: 1.5, marginTop: 4, maxWidth: 360, textWrap: 'pretty' }}>{r.desc}</div>
                       </div>
                     </div>
                   </td>
@@ -1011,9 +1011,9 @@ const NotifPanel = () => {
             <div key={ev} style={{ display: 'flex', alignItems: 'center', gap: 14, padding: '12px 0', borderBottom: '1px solid var(--line-2)' }}>
               <span style={{ flex: 1, fontSize: 13, fontWeight: 500 }}>{ev}</span>
               <div style={{ display: 'flex', gap: 5 }}>
-                {ch.map(x => <span key={x} className="tag" style={{ fontSize: 10 }}>{x}</span>)}
+                {ch.map(x => <span key={x} className="tag" style={{ fontSize: 12 }}>{x}</span>)}
               </div>
-              <span className={'pill ' + c} style={{ fontSize: 10, minWidth: 78, justifyContent: 'center' }}><span className="pdot"/>{pr}</span>
+              <span className={'pill ' + c} style={{ fontSize: 12, minWidth: 78, justifyContent: 'center' }}><span className="pdot"/>{pr}</span>
             </div>
           ))}
         </div>
@@ -1038,15 +1038,15 @@ const SecurityPanel = () => {
         <div className="card-b">
           <SetRow title="Idle Timeout" desc="უმოქმედობის ლიმიტი ავტომატურ გასვლამდე.">
             <input className="num" style={numInput} type="number" value={idle} onChange={e => setIdle(+e.target.value)}/>
-            <span className="mono" style={{ fontSize: 11, color: 'var(--muted)' }}>წთ</span>
+            <span className="mono" style={{ fontSize: 12, color: 'var(--muted)' }}>წთ</span>
           </SetRow>
           <SetRow title="Max Session" desc="სესიის მაქსიმალური ხანგრძლივობა.">
             <input className="num" style={numInput} type="number" value={maxSess} onChange={e => setMaxSess(+e.target.value)}/>
-            <span className="mono" style={{ fontSize: 11, color: 'var(--muted)' }}>სთ</span>
+            <span className="mono" style={{ fontSize: 12, color: 'var(--muted)' }}>სთ</span>
           </SetRow>
           <SetRow title="კონკურენტული სესიები" desc="ლიმიტის გადაცილებისას ყველაზე ძველი სესია წყდება.">
             <input className="num" style={numInput} type="number" value={concurrent} onChange={e => setConcurrent(+e.target.value)}/>
-            <span className="mono" style={{ fontSize: 11, color: 'var(--muted)' }}>მაქს.</span>
+            <span className="mono" style={{ fontSize: 12, color: 'var(--muted)' }}>მაქს.</span>
           </SetRow>
         </div>
       </div>

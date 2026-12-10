@@ -69,7 +69,7 @@ const DraftsView = ({ onNav, onToast }) => {
               <DropRow key={o.k} selected={src === o.k} onClick={() => { setSrc(o.k); close(); }}>
                 {o.k === 'ai' && <span className="ai-mark"><Icon n="sparkle" size={11}/><b>AI</b></span>}
                 <span>{o.label}</span>
-                <span className="mono" style={{ marginLeft: 'auto', fontSize: 11, color: 'var(--muted-2)' }}>{srcBase.filter(t => srcMatch(o.k, t)).length}</span>
+                <span className="mono" style={{ marginLeft: 'auto', fontSize: 12, color: 'var(--muted-2)' }}>{srcBase.filter(t => srcMatch(o.k, t)).length}</span>
               </DropRow>
             ))}
           </>)}

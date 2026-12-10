@@ -356,7 +356,7 @@ const TasksView = ({ route, onNav, role = 'Administrator', onToast }) => {
                 <DropRow key={o.k} selected={src === o.k} onClick={() => { setSrc(o.k); close(); }}>
                   {o.k === 'ai' && <span className="ai-mark"><Icon n="sparkle" size={11}/><b>AI</b></span>}
                   <span>{o.label}</span>
-                  <span className="mono" style={{ marginLeft: 'auto', fontSize: 11, color: 'var(--muted-2)' }}>{srcBase.filter(t => srcMatch(o.k, t)).length}</span>
+                  <span className="mono" style={{ marginLeft: 'auto', fontSize: 12, color: 'var(--muted-2)' }}>{srcBase.filter(t => srcMatch(o.k, t)).length}</span>
                 </DropRow>
               ))}
             </>)}
@@ -374,7 +374,7 @@ const TasksView = ({ route, onNav, role = 'Administrator', onToast }) => {
                     onClick={() => setKanCols(on ? kanCols.filter(x => x !== k) : statusKeys.filter(x => kanCols.includes(x) || x === k))}>
                     <span className="st-dot" style={{ '--sc': UTMS_STATUS[k].dot, opacity: on ? 1 : .35 }}/>
                     <span style={{ color: on ? undefined : 'var(--muted)' }}>{UTMS_STATUS[k].label}</span>
-                    <span className="mono" style={{ marginLeft: 'auto', fontSize: 11, color: 'var(--muted-2)' }}>{statusCounts[k] || 0}</span>
+                    <span className="mono" style={{ marginLeft: 'auto', fontSize: 12, color: 'var(--muted-2)' }}>{statusCounts[k] || 0}</span>
                   </DropRow>
                 );
               })}
@@ -397,7 +397,7 @@ const TasksView = ({ route, onNav, role = 'Administrator', onToast }) => {
                   <DropRow key={k} selected={on} onClick={() => toggleStatus(k)}>
                     <span className="st-dot" style={{ '--sc': UTMS_STATUS[k].dot }}/>
                     <span>{UTMS_STATUS[k].label}</span>
-                    <span className="mono" style={{ marginLeft: 'auto', fontSize: 11, color: 'var(--muted-2)' }}>{statusCounts[k] || 0}</span>
+                    <span className="mono" style={{ marginLeft: 'auto', fontSize: 12, color: 'var(--muted-2)' }}>{statusCounts[k] || 0}</span>
                   </DropRow>
                 );
               })}
@@ -671,7 +671,7 @@ const KanbanView = ({ tasks, onNav, cols = KAN_DEFAULT }) => {
                 </span>
                 <span className="bar"><i style={{ width: t.progress+'%' }}/></span>
                 <span className="kmeta">
-                  <span className="l"><span className="mono" style={{ fontSize:11 }}>{t.kpi.current}/{t.kpi.target}</span></span>
+                  <span className="l"><span className="mono" style={{ fontSize:12 }}>{t.kpi.current}/{t.kpi.target}</span></span>
                   <AvatarStack ids={[t.owner, t.curator]} max={2} label="გუნდი"/>
                 </span>
               </button>

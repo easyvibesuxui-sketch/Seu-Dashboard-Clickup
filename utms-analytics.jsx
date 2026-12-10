@@ -510,12 +510,12 @@ const AnWidget = ({ id, D, onNav }) => {
         <div style={{ display:'flex', alignItems:'baseline', gap:12, marginBottom:14 }}>
           <span style={{ fontSize:36, fontWeight:700, letterSpacing:'-0.02em', color:'var(--primary)' }}>{D.kpiAvg}%</span>
           <span style={{ fontSize:12, color:'var(--muted)' }}>საშუალო მიღწევა</span>
-          <span style={{ marginLeft:'auto', display:'inline-flex', alignItems:'center', gap:5, fontSize:11.5, fontWeight:600, color:'var(--green-ink)' }}><Icon n="chevUp" size={12}/>+37 ქულა</span>
+          <span style={{ marginLeft:'auto', display:'inline-flex', alignItems:'center', gap:5, fontSize:12, fontWeight:600, color:'var(--green-ink)' }}><Icon n="chevUp" size={12}/>+37 ქულა</span>
         </div>
         <div className="spark" style={{ height:80 }}>
           {AN_TREND.map((h,i)=><b key={i} style={{ height:h+'%', background: i===AN_TREND.length-1?'var(--primary-deep)':'var(--primary)' }}/>)}
         </div>
-        <div style={{ display:'flex', justifyContent:'space-between', marginTop:10, fontFamily:'HelveticaNeueGEO, HelveticaWorld, sans-serif', fontSize:10, color:'var(--muted-2)', letterSpacing:'0.08em' }}>
+        <div style={{ display:'flex', justifyContent:'space-between', marginTop:10, fontFamily:'HelveticaNeueGEO, HelveticaWorld, sans-serif', fontSize:12, color:'var(--muted-2)', letterSpacing:'0.08em' }}>
           <span>კვ. 1</span><span>კვ. 4</span><span>კვ. 8</span><span>კვ. 12</span><span>კვ. 16</span>
         </div>
       </div>
@@ -528,13 +528,13 @@ const AnWidget = ({ id, D, onNav }) => {
       <div className="card-b">
         <div className="an-heat" style={{ gridTemplateColumns:'minmax(140px,180px) repeat(6, minmax(0,1fr))' }}>
           <div></div>
-          {AN_MONTHS.map(m => <div key={m} style={{ textAlign:'center', fontFamily:'HelveticaNeueGEO, HelveticaWorld, sans-serif', fontSize:10, color:'var(--muted)', letterSpacing:'0.12em' }}>{m}</div>)}
+          {AN_MONTHS.map(m => <div key={m} style={{ textAlign:'center', fontFamily:'HelveticaNeueGEO, HelveticaWorld, sans-serif', fontSize:12, color:'var(--muted)', letterSpacing:'0.12em' }}>{m}</div>)}
           {D.spaceData.map(s => (
             <React.Fragment key={s.id}>
               <div style={{ display:'flex', alignItems:'center', gap:10, fontSize:13, color:'var(--ink-2)', paddingRight:8 }}>
                 <span style={{ width:10,height:10,borderRadius:3,background:s.color }}/>
                 <span style={{ fontWeight:500 }}>{s.id}</span>
-                <span className="mono" style={{ color:'var(--muted-2)', fontSize:10 }}>{s.name}</span>
+                <span className="mono" style={{ color:'var(--muted-2)', fontSize:12 }}>{s.name}</span>
               </div>
               {(AN_HEAT[s.id]||[0,0,0,0,0,0]).map((v,i)=>(
                 <div key={i} className="hc" style={{ background:heatColor(v), color:heatText(v) }}>{v}%</div>
@@ -542,7 +542,7 @@ const AnWidget = ({ id, D, onNav }) => {
             </React.Fragment>
           ))}
         </div>
-        <div style={{ display:'flex', alignItems:'center', justifyContent:'flex-end', gap:14, marginTop:14, fontFamily:'HelveticaNeueGEO, HelveticaWorld, sans-serif', fontSize:11, color:'var(--muted)', letterSpacing:'0.08em' }}>
+        <div style={{ display:'flex', alignItems:'center', justifyContent:'flex-end', gap:14, marginTop:14, fontFamily:'HelveticaNeueGEO, HelveticaWorld, sans-serif', fontSize:12, color:'var(--muted)', letterSpacing:'0.08em' }}>
           <span>დაბალი</span>
           {[10,30,50,70,90].map(v=><span key={v} style={{ width:24,height:14,borderRadius:4,background:heatColor(v),display:'inline-block' }}/>)}
           <span>მაღალი</span>
@@ -563,7 +563,7 @@ const AnWidget = ({ id, D, onNav }) => {
                 <span style={{ display:'flex', alignItems:'center', gap:8, fontSize:13 }}>
                   <span style={{ width:10,height:10,borderRadius:3,background:s.color }}/>
                   <b style={{ fontWeight:600 }}>{s.name}</b>
-                  <span className="mono" style={{ color:'var(--muted-2)', fontSize:10 }}>{s.count} ამოცანა</span>
+                  <span className="mono" style={{ color:'var(--muted-2)', fontSize:12 }}>{s.count} ამოცანა</span>
                 </span>
                 <span className="mono" style={{ fontSize:12, color:'var(--ink-2)' }}>{fmtMoney(s.spent)} <span style={{ color:'var(--muted-2)' }}>/ {fmtMoney(s.budget)}</span></span>
               </div>
@@ -571,7 +571,7 @@ const AnWidget = ({ id, D, onNav }) => {
                 <div style={{ position:'absolute', left:0, top:0, bottom:0, width:((s.budget/maxB)*100)+'%', background:'var(--line)' }}/>
                 <div style={{ position:'absolute', left:0, top:0, bottom:0, width:((s.spent/maxB)*100)+'%', background:s.color }}/>
               </div>
-              <div style={{ marginTop:4, fontSize:11, fontFamily:'HelveticaNeueGEO, HelveticaWorld, sans-serif', color:'var(--muted)', letterSpacing:'0.06em' }}>ათვისებული: {s.pct}%</div>
+              <div style={{ marginTop:4, fontSize:12, fontFamily:'HelveticaNeueGEO, HelveticaWorld, sans-serif', color:'var(--muted)', letterSpacing:'0.06em' }}>ათვისებული: {s.pct}%</div>
             </div>
           ))}
         </div>
@@ -609,7 +609,7 @@ const AnWidget = ({ id, D, onNav }) => {
         {D.risk.map(t => (
           <div key={t.uid} className="task-row" onClick={()=>onNav({ view:'task', taskId:t.uid })}>
             <span style={{ width:44, textAlign:'center', fontFamily:'HelveticaNeueGEO, HelveticaWorld, sans-serif', fontSize:12, fontWeight:700, color: t.days<0?'var(--rose)':t.days<21?'var(--amber)':'var(--muted)' }}>
-              {t.days<0 ? t.days : '+'+t.days}<span style={{ display:'block', fontSize:9, fontWeight:500, color:'var(--muted-2)' }}>დღე</span>
+              {t.days<0 ? t.days : '+'+t.days}<span style={{ display:'block', fontSize:12, fontWeight:500, color:'var(--muted-2)' }}>დღე</span>
             </span>
             <div className="info">
               <div className="id">{t.uid}</div>
@@ -635,7 +635,7 @@ const AnWidget = ({ id, D, onNav }) => {
             <div style={{ flex:1, minWidth:0 }}>
               <div style={{ display:'flex', justifyContent:'space-between', fontSize:13, marginBottom:5 }}>
                 <b style={{ fontWeight:600 }}>{u.name}</b>
-                <span className="mono" style={{ fontSize:11, color:'var(--muted)' }}>{u.n} ამოცანა · {u.avg}%</span>
+                <span className="mono" style={{ fontSize:12, color:'var(--muted)' }}>{u.n} ამოცანა · {u.avg}%</span>
               </div>
               <div className="bar"><i style={{ width:u.avg+'%', background:u.color }}/></div>
             </div>
@@ -655,7 +655,7 @@ const AnWidget = ({ id, D, onNav }) => {
             <div key={t.g} style={{ display:'flex', alignItems:'center', gap:12 }}>
               <span className="tag" style={{ minWidth:110 }}>#{t.g}</span>
               <div className="bar" style={{ flex:1 }}><i style={{ width:((t.n/max)*100)+'%' }}/></div>
-              <span className="mono" style={{ fontSize:11, color:'var(--muted)', width:20, textAlign:'right' }}>{t.n}</span>
+              <span className="mono" style={{ fontSize:12, color:'var(--muted)', width:20, textAlign:'right' }}>{t.n}</span>
             </div>
           ))}
         </div>
@@ -668,7 +668,7 @@ const AnWidget = ({ id, D, onNav }) => {
     const steps = [
       { l:'პროექტი', n: D.all.length, color:'#8A93A3' },
       { l:'შესრულებაში', n: D.all.length - c('draft'), color:'#0EA5E9' },
-      { l:'რევიზიაზე', n: c('pending_review')+c('approved'), color:'#E8590C' },
+      { l:'რევიზიაზე', n: c('pending_review')+c('approved'), color:'#1D4E89' },
       { l:'დამტკიცებული', n: c('approved'), color:'#10B981' },
     ];
     const top = steps[0].n || 1;
@@ -680,9 +680,9 @@ const AnWidget = ({ id, D, onNav }) => {
             <div key={s.l} style={{ display:'flex', alignItems:'center', gap:12 }}>
               <span style={{ fontSize:12, color:'var(--muted)', width:96 }}>{s.l}</span>
               <div style={{ flex:1, height:30, background:'var(--line-2)', borderRadius:7, overflow:'hidden' }}>
-                <div style={{ width:((s.n/top)*100)+'%', height:'100%', background:s.color, borderRadius:7, display:'flex', alignItems:'center', paddingLeft:10, color:'#fff', fontFamily:'HelveticaNeueGEO, HelveticaWorld, sans-serif', fontSize:11, fontWeight:700 }}>{s.n}</div>
+                <div style={{ width:((s.n/top)*100)+'%', height:'100%', background:s.color, borderRadius:7, display:'flex', alignItems:'center', paddingLeft:10, color:'#fff', fontFamily:'HelveticaNeueGEO, HelveticaWorld, sans-serif', fontSize:12, fontWeight:700 }}>{s.n}</div>
               </div>
-              <span className="mono" style={{ fontSize:11, color:'var(--muted-2)', width:36, textAlign:'right' }}>{pct(s.n, top)}%</span>
+              <span className="mono" style={{ fontSize:12, color:'var(--muted-2)', width:36, textAlign:'right' }}>{pct(s.n, top)}%</span>
             </div>
           ))}
         </div>
@@ -701,7 +701,7 @@ const AnWidget = ({ id, D, onNav }) => {
             return (
               <div key={t.uid} className="resp-row" onClick={()=>onNav({ view:'task', taskId:t.uid })}
                 style={{ display:'grid', gridTemplateColumns:'150px 1fr 190px 110px 60px', gap:16, alignItems:'center', padding:'12px 26px', borderBottom:'1px solid var(--line-2)', cursor:'pointer' }}>
-                <span className="mono" style={{ fontSize:11, color:'var(--muted)' }}>{t.uid}</span>
+                <span className="mono" style={{ fontSize:12, color:'var(--muted)' }}>{t.uid}</span>
                 <span style={{ fontSize:13, fontWeight:600, overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap' }}>{t.title}</span>
                 <span style={{ fontSize:12, color:'var(--muted)', overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap' }}>{t.kpi.label}</span>
                 <div className="bar"><i style={{ width:p+'%', background: p>=100?'var(--green)':p>=50?'var(--primary)':'var(--amber)' }}/></div>
@@ -720,14 +720,14 @@ const AnWidget = ({ id, D, onNav }) => {
       <div style={{ padding:'4px 0' }}>
         {AN_SNAPS.map(s => (
           <div key={s.id} className="resp-snap" style={{ display:'grid', gridTemplateColumns:'auto 1fr repeat(4, 1fr) auto', gap:18, padding:'16px 22px', borderBottom:'1px solid var(--line-2)', alignItems:'center' }}>
-            <span style={{ width:38,height:38,borderRadius:9, background: s.live?'var(--primary-soft)':'var(--panel-2)', color: s.live?'var(--primary)':'var(--muted)', display:'flex',alignItems:'center',justifyContent:'center',fontFamily:'HelveticaNeueGEO, HelveticaWorld, sans-serif', fontSize:11,fontWeight:700,letterSpacing:'0.06em' }}>{s.id.split('-').slice(-1)[0]}</span>
+            <span style={{ width:38,height:38,borderRadius:9, background: s.live?'var(--primary-soft)':'var(--panel-2)', color: s.live?'var(--primary)':'var(--muted)', display:'flex',alignItems:'center',justifyContent:'center',fontFamily:'HelveticaNeueGEO, HelveticaWorld, sans-serif', fontSize:12,fontWeight:700,letterSpacing:'0.06em' }}>{s.id.split('-').slice(-1)[0]}</span>
             <div>
               <div style={{ fontSize:14, fontWeight:600, display:'flex', alignItems:'center', gap:8 }}>
                 {s.label}
-                {s.live ? <span className="pill indigo" style={{ fontSize:10 }}><span className="pdot"/>LIVE</span>
-                        : <span className="pill gray" style={{ fontSize:10 }}><span className="pdot"/>ARCHIVED</span>}
+                {s.live ? <span className="pill indigo" style={{ fontSize:12 }}><span className="pdot"/>LIVE</span>
+                        : <span className="pill gray" style={{ fontSize:12 }}><span className="pdot"/>ARCHIVED</span>}
               </div>
-              <div style={{ fontSize:11, color:'var(--muted-2)', fontFamily:'HelveticaNeueGEO, HelveticaWorld, sans-serif', marginTop:3, letterSpacing:'0.06em' }}>{s.date}</div>
+              <div style={{ fontSize:12, color:'var(--muted-2)', fontFamily:'HelveticaNeueGEO, HelveticaWorld, sans-serif', marginTop:3, letterSpacing:'0.06em' }}>{s.date}</div>
             </div>
             <Stat l="ამოცანა" v={s.tasks}/>
             <Stat l="ბიუჯეტი" v={fmtMoney(s.budget)} small/>
@@ -747,7 +747,7 @@ const AnWidget = ({ id, D, onNav }) => {
 
 const Stat = ({ l, v, color, small }) => (
   <div>
-    <div style={{ fontFamily:'HelveticaNeueGEO, HelveticaWorld, sans-serif', fontSize:10, color:'var(--muted-2)', letterSpacing:'0.1em', textTransform:'uppercase', marginBottom:2 }}>{l}</div>
+    <div style={{ fontFamily:'HelveticaNeueGEO, HelveticaWorld, sans-serif', fontSize:12, color:'var(--muted-2)', letterSpacing:'0.1em', textTransform:'uppercase', marginBottom:2 }}>{l}</div>
     <div style={{ fontSize: small?13:17, fontWeight:700, color: color||'var(--ink)', letterSpacing:'-0.01em' }}>{v}</div>
   </div>
 );

@@ -3,7 +3,7 @@
 // წესი: ჯგუფი ირჩევა მხოლოდ ველში „ჩართული მხარეები“; ძირითადი განმახორციელებელი — მხოლოდ პირი.
 
 const { useState: useStateG, useEffect: useEffectG, useRef: useRefG } = React;
-const GROUP_COLORS = ['#E8590C', '#0EA5E9', '#10B981', '#F59E0B', '#B45309', '#F43F5E', '#0F766E', '#64748B'];
+const GROUP_COLORS = ['#1D4E89', '#0EA5E9', '#10B981', '#F59E0B', '#8A6A12', '#F43F5E', '#0F766E', '#64748B'];
 const grpInitials = (s) => { const p = s.trim().split(/\s+/).filter(Boolean); return ((p[0] || '').slice(0, 1) + (p[1] || '').slice(0, 1)) || '?'; };
 const allPeople = () => [
   ...UTMS_USERS.map(u => ({ ...u, ...((window.UTMS_USER_META || {})[u.id] || {}) })),
@@ -298,9 +298,9 @@ const GroupsPanel = ({ people, role, onToast, onChange }) => {
               <div style={{ minWidth: 0 }}>
                 <div className="nm">
                   <span>{g.name}</span>
-                  {g.dynamic ? <span className="pill sky" style={{ fontSize: 9.5 }}><span className="pdot"/>ავტომატური</span>
-                    : g.preset ? <span className="pill gray" style={{ fontSize: 9.5 }}><span className="pdot"/>ტიპური</span>
-                    : <span className="pill indigo" style={{ fontSize: 9.5 }}><span className="pdot"/>ახალი</span>}
+                  {g.dynamic ? <span className="pill sky" style={{ fontSize: 12 }}><span className="pdot"/>ავტომატური</span>
+                    : g.preset ? <span className="pill gray" style={{ fontSize: 12 }}><span className="pdot"/>ტიპური</span>
+                    : <span className="pill indigo" style={{ fontSize: 12 }}><span className="pdot"/>ახალი</span>}
                 </div>
                 {g.desc && <div className="ds">{g.desc}</div>}
               </div>
@@ -510,7 +510,7 @@ const AiAccessPanel = ({ role, onToast }) => {
               {aiIsAdmin(u.id)
                 ? <div className="ai-cell">
                     <div className="ai-srcs"><span className="ai-cl">საიდან</span>{UTMS_AI_SOURCES.map(x => <span key={x.k} className="ai-srcb on fixed"><Icon n="check" size={11}/>{x.label}</span>)}</div>
-                    <div className="ai-full"><span className="ai-cl">ვისთვის</span><AiRuleChip r="*"/><span className="pill gray" style={{ fontSize: 9.5 }}><span className="pdot"/>ადმინისტრატორი — ყოველთვის სრული უფლება</span></div>
+                    <div className="ai-full"><span className="ai-cl">ვისთვის</span><AiRuleChip r="*"/><span className="pill gray" style={{ fontSize: 12 }}><span className="pdot"/>ადმინისტრატორი — ყოველთვის სრული უფლება</span></div>
                   </div>
                 : <div className="ai-cell">
                     <div className="ai-srcs" role="group" aria-label={'საიდან ქმნის — ' + u.name}>
