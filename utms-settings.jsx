@@ -887,7 +887,6 @@ const RBACPanel = () => {
             <span className="sub">§3 · 6-დონიანი მოდელი</span>
           </div>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-            {!edit && <span className="pill gray"><span className="pdot"/>ფიქსირებული</span>}
             {!edit && <button className="tb-btn outline" onClick={() => setEdit(true)}><Icon n="cog" size={13}/> რედაქტირება</button>}
             {edit && <span className="ed-on-pill"><Icon n="pencil" size={13}/><span className="lb">რედაქტირების რეჟიმი</span></span>}
             {edit && <EditDock dirty={dirty} onDiscard={cancel} onSave={save}/>}
