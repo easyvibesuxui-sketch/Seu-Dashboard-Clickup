@@ -98,6 +98,10 @@ function App() {
   const nav = (r) => {
     setSideOpen(false);
     setAiOpen(false);
+    // a card always opens as its profile (view mode); edit mode only when asked for ({ edit: true })
+    const wantEdit = r.view === 'task' && r.edit && permsOf(role).scope;
+    editSnap.current = wantEdit ? snapTask(r.taskId) : null;
+    setEditDirty(false); setEditOn(!!wantEdit);
     setRoute(r);
     const c = document.querySelector('.content');
     if (c) c.scrollTop = 0;

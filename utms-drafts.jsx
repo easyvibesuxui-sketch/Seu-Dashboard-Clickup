@@ -105,7 +105,7 @@ const DraftsView = ({ onNav, onToast }) => {
                   <span className="dr-sent"><Icon n="check" size={12}/> გაგზავნილია — შესრულების მოლოდინში</span>
                 ) : (
                   <>
-                    <button className="dr-act" onClick={()=>onNav({ view:'task', taskId:t.uid })}><span>რედაქტირება</span></button>
+                    <button className="dr-act" onClick={()=>onNav({ view:'task', taskId:t.uid, edit:true })}><span>რედაქტირება</span></button>
                     <button className={'dr-act primary' + (r.pct !== 100 ? ' locked' : '')}
                       aria-disabled={r.pct !== 100}
                       title={r.pct!==100 ? 'დაუსრულებელია — დააჭირე მიზეზის სანახავად' : 'დამტკიცებაზე გაგზავნა'}

@@ -851,7 +851,7 @@ const TaskDetailView = ({ taskId, onNav, onToast, role = 'Administrator', editOn
   const perm = permsOf(role);
   const mayEdit = canEditTask(role, UTMS_ME, t);
   const isDraft = t.status === 'draft';
-  const ed = (editOn || isDraft) && mayEdit;
+  const ed = editOn && mayEdit;
   const userOpts = UTMS_USERS.map(u => ({ v: u.id, t: u.name }));
 
   const addKpi = () => {
@@ -879,7 +879,7 @@ const TaskDetailView = ({ taskId, onNav, onToast, role = 'Administrator', editOn
         </span>
       </div>
 
-      {(editOn || isDraft) && (
+      {editOn && (
         mayEdit ? (
           <div className="ed-banner">
             <span className="ic"><Icon n="pencil" size={15}/></span>
@@ -1098,7 +1098,7 @@ const TaskDetailView = ({ taskId, onNav, onToast, role = 'Administrator', editOn
 
         <div className="td-side">
           <AttachmentsCard t={t} onChange={touch} onToast={onToast} edit={ed}/>
-          {isDraft && (
+          {isDraft && ed && (
             <div className="draft-acts">
               <button className="tb-btn outline" onClick={() => { onToast && onToast('ცვლილებები გაუქმდა'); onNav({ view:'drafts' }); }}>გაუქმება</button>
               <button className="tb-btn primary" onClick={() => {
