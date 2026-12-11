@@ -8,3 +8,5 @@ uploads/*.woff2
 *.woff
 *.woff2
 .claude-preview/
+# Open-licensed (OFL) Georgian web fonts are fine to commit
+!fonts/*.woff2
