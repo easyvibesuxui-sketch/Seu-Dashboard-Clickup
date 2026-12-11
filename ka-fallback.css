@@ -1,0 +1,5 @@
+/* Georgian web-font fallback (Noto, SIL OFL 1.1). Covers Georgian letters only, so Latin text
+   keeps its own font. Every font stack names "Noto Sans Georgian" (or Serif) so Georgian text is
+   never drawn by a system font, also when the licensed Helvetica files in uploads/ are missing. */
+@font-face{font-family:"Noto Sans Georgian";src:url("fonts/noto-sans-georgian.woff2") format("woff2");font-weight:100 900;font-style:normal;font-display:swap;unicode-range:U+0589,U+10A0-10FF,U+1C90-1CBA,U+1CBD-1CBF,U+205A,U+2D00-2D2F,U+2E31;}
+@font-face{font-family:"Noto Serif Georgian";src:url("fonts/noto-serif-georgian.woff2") format("woff2");font-weight:100 900;font-style:normal;font-display:swap;unicode-range:U+0589,U+10A0-10FF,U+1C90-1CBA,U+1CBD-1CBF,U+205A,U+2D00-2D2F,U+2E31;}

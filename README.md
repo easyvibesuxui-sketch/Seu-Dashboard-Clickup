@@ -34,7 +34,7 @@ python3 -m http.server 8000
 
 ### ფონტები
 
-Helvetica Neue LT GEO და Helvetica World ფასიანი (Monotype / Linotype) ფონტებია, ამიტომ რეპოში განზრახ არ არის და `.gitignore`-შია. ლოკალურად ჩადე `uploads/`-ში ამ სახელებით: `HelveticaNeueLTGEO-45Light.otf`, `HelveticaNeueLTGEO-55Roman.ttf`, `HelveticaNeueLTGEO-75Bold.otf`, `HelveticaWorld-Regular.ttf`, `HelveticaWorld-Bold.ttf`. მათ გარეშე გვერდები სისტემურ ფონტზე გადადის.
+Helvetica Neue LT GEO და Helvetica World ფასიანი (Monotype / Linotype) ფონტებია, ამიტომ რეპოში განზრახ არ არის და `.gitignore`-შია. ლოკალურად ჩადე `uploads/`-ში ამ სახელებით: `HelveticaNeueLTGEO-45Light.otf`, `HelveticaNeueLTGEO-55Roman.ttf`, `HelveticaNeueLTGEO-75Bold.otf`, `HelveticaWorld-Regular.ttf`, `HelveticaWorld-Bold.ttf`. მათ გარეშე ქართული ტექსტი Noto Sans Georgian-ით (ან Noto Serif Georgian-ით) იხატება: `ka-fallback.css` + `fonts/`. ყველა font stack-ში ეს ფონტი უნდა ეწეროს, რომ ქართული ასოები სისტემურ ფონტზე არ გადავიდეს (მფლობელის წესი). ახალ გვერდს `<link rel="stylesheet" href="ka-fallback.css">` დაუმატე.
 
 ## დიზაინის წესები
 

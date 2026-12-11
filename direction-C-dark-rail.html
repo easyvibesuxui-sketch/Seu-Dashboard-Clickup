@@ -1,17 +1,18 @@
 <!DOCTYPE html>
-<html lang="ka"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="ka"><head><meta charset="UTF-8"><link rel="stylesheet" href="ka-fallback.css">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>C · მუქი რელსი</title>
 <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
-@font-face{font-family:"GEO";src:url("uploads/HelveticaNeueLTGEO-45Light.otf") format("opentype");font-weight:300}
-@font-face{font-family:"GEO";src:url("uploads/HelveticaNeueLTGEO-55Roman.ttf") format("truetype");font-weight:400}
-@font-face{font-family:"GEO";src:url("uploads/HelveticaNeueLTGEO-75Bold.otf") format("opentype");font-weight:700}
+@font-face{font-family:"GEO",Noto Sans Georgian;src:url("uploads/HelveticaNeueLTGEO-45Light.otf") format("opentype");font-weight:300}
+@font-face{font-family:"GEO",Noto Sans Georgian;src:url("uploads/HelveticaNeueLTGEO-55Roman.ttf") format("truetype");font-weight:400}
+@font-face{font-family:"GEO",Noto Sans Georgian;src:url("uploads/HelveticaNeueLTGEO-75Bold.otf") format("opentype");font-weight:700}
 *{box-sizing:border-box;margin:0}
 :root{--nav:#111827;--nav2:#1B2434;--nav-ink:#E8EBF1;--nav-mut:#8A94A8;--nav-line:#2A3444;
 --bg:#FAFAF9;--card:#fff;--line:#E4E4E1;--line2:#EFEFEC;--ink:#18181B;--ink2:#46474D;--mut:#5F6169;
 --acc:#B3271C;--acc-s:#FBEDEB;--grn:#0E7A55;--amb:#96620A}
-body{font-family:"GEO",system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.5;-webkit-font-smoothing:antialiased}
-.m{font-family:"JetBrains Mono",monospace;font-variant-numeric:tabular-nums}
+body{font-family:"GEO",Noto Sans Georgian,system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.5;-webkit-font-smoothing:antialiased}
+.m{font-family:"JetBrains Mono",Noto Sans Georgian,monospace;font-variant-numeric:tabular-nums}
 .app{display:grid;grid-template-columns:196px 1fr;min-height:100vh}
 /* dark rail */
 .sb{background:var(--nav);padding:18px 10px;display:flex;flex-direction:column;gap:1px}
@@ -23,7 +24,7 @@ body{font-family:"GEO",system-ui,sans-serif;background:var(--bg);color:var(--ink
 .nv.on{background:var(--nav2);color:#fff;font-weight:700;box-shadow:inset 2px 0 0 var(--acc)}
 .nv .d{width:5px;height:5px;border-radius:50%;background:currentColor;opacity:.5;flex:none}
 .nv.on .d{opacity:1;background:var(--acc)}
-.nv .b{margin-left:auto;font-family:"JetBrains Mono",monospace;font-size:10.5px}
+.nv .b{margin-left:auto;font-family:"JetBrains Mono",Noto Sans Georgian,monospace;font-size:10.5px}
 .nv .b.hot{background:var(--acc);color:#fff;padding:1px 6px;border-radius:99px;font-weight:700}
 .lbl{font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;color:#5E6779;padding:16px 11px 7px}
 .sb .foot{margin-top:auto;padding-top:10px;border-top:1px solid var(--nav-line)}
@@ -42,16 +43,16 @@ body{font-family:"GEO",system-ui,sans-serif;background:var(--bg);color:var(--ink
 .met:last-child{border-right:0}
 .met .k{font-size:11.5px;color:var(--mut);margin-bottom:8px}
 .met .v{display:flex;align-items:baseline;gap:6px}
-.met .v em{font-style:normal;font-family:"JetBrains Mono",monospace;font-size:26px;font-weight:700;letter-spacing:-.045em;line-height:1}
-.met .v u{text-decoration:none;font-family:"JetBrains Mono",monospace;font-size:15px;font-weight:600;color:var(--ink2)}
+.met .v em{font-style:normal;font-family:"JetBrains Mono",Noto Sans Georgian,monospace;font-size:26px;font-weight:700;letter-spacing:-.045em;line-height:1}
+.met .v u{text-decoration:none;font-family:"JetBrains Mono",Noto Sans Georgian,monospace;font-size:15px;font-weight:600;color:var(--ink2)}
 .met .c{margin-top:6px;font-size:11px;color:var(--mut)}
-.met .c b{font-family:"JetBrains Mono",monospace;color:var(--grn)}
+.met .c b{font-family:"JetBrains Mono",Noto Sans Georgian,monospace;color:var(--grn)}
 .met .c b.dn{color:var(--acc)}
 /* filter row */
 .fl{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:2px;padding-bottom:12px}
 .ch{display:inline-flex;align-items:center;gap:8px;height:34px;padding:0 13px;border-radius:7px;border:1px solid var(--line);background:var(--card);font-size:12.5px;color:var(--ink2);cursor:pointer}
 .ch i{width:7px;height:7px;border-radius:2px;flex:none}
-.ch b{font-family:"JetBrains Mono",monospace;font-size:13px;font-weight:700;color:var(--ink)}
+.ch b{font-family:"JetBrains Mono",Noto Sans Georgian,monospace;font-size:13px;font-weight:700;color:var(--ink)}
 .ch.on{background:var(--ink);border-color:var(--ink);color:#fff;font-weight:700}.ch.on b{color:#fff}
 .fl .sp{margin-left:auto;font-size:11.5px;color:var(--mut)}
 /* table — dept colour as left edge */
@@ -64,9 +65,9 @@ body{font-family:"GEO",system-ui,sans-serif;background:var(--bg);color:var(--ink
 .nm .sub{display:flex;align-items:center;gap:7px;margin-top:3px}
 .nm .dep{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:700}
 .nm .dep i{width:6px;height:6px;border-radius:50%;background:currentColor;flex:none}
-.nm .uid{font-family:"JetBrains Mono",monospace;font-size:10px;color:var(--mut)}
+.nm .uid{font-family:"JetBrains Mono",Noto Sans Georgian,monospace;font-size:10px;color:var(--mut)}
 .due em{font-style:normal;display:block;font-size:12.5px;font-weight:700;color:var(--ink2)}
-.due span{font-family:"JetBrains Mono",monospace;font-size:10px;color:var(--mut)}
+.due span{font-family:"JetBrains Mono",Noto Sans Georgian,monospace;font-size:10px;color:var(--mut)}
 .due.late em{display:inline-flex;align-items:center;gap:4px;font-size:11px;padding:3px 7px;border-radius:5px;background:var(--acc-s);color:var(--acc);box-shadow:inset 0 0 0 1px rgba(179,39,28,.2)}
 .stt{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--ink2)}
 .stt i{width:6px;height:6px;border-radius:50%;flex:none}
@@ -74,7 +75,7 @@ body{font-family:"GEO",system-ui,sans-serif;background:var(--bg);color:var(--ink
 .bar{flex:1;height:5px;border-radius:99px;background:#EBEBE8;overflow:hidden}
 .bar u{display:block;height:100%;text-decoration:none}
 .bar.z{background:repeating-linear-gradient(135deg,#E2E2DE 0 4px,#EDEDEA 4px 8px)}
-.pg b{font-family:"JetBrains Mono",monospace;font-size:11.5px;min-width:30px;text-align:right}
+.pg b{font-family:"JetBrains Mono",Noto Sans Georgian,monospace;font-size:11.5px;min-width:30px;text-align:right}
 </style></head><body>
 <div class="app">
 <aside class="sb">

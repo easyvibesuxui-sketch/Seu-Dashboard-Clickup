@@ -653,7 +653,7 @@ const DbWidget = ({ id, D, S, role, onNav }) => {
       <div className="card-b" style={{ paddingTop:6 }}>
         {D.deadlines.map(t => (
           <div className="task-row" key={t.uid} onClick={()=>onNav({ view:'task', taskId:t.uid })}>
-            <span style={{ width:44, textAlign:'center', fontFamily:'HelveticaNeueGEO, HelveticaWorld, sans-serif', fontSize:12, fontWeight:700, color: t.days<0?'var(--rose)':t.days<21?'var(--amber)':'var(--muted)' }}>
+            <span style={{ width:44, textAlign:'center', fontFamily:'HelveticaNeueGEO, HelveticaWorld, Noto Sans Georgian, sans-serif', fontSize:12, fontWeight:700, color: t.days<0?'var(--rose)':t.days<21?'var(--amber)':'var(--muted)' }}>
               {t.days<0 ? t.days : '+'+t.days}<span style={{ display:'block', fontSize:12, fontWeight:500, color:'var(--muted-2)' }}>დღე</span>
             </span>
             <div className="info">
@@ -693,7 +693,7 @@ const DbWidget = ({ id, D, S, role, onNav }) => {
         <div className="spark" style={{ flex:1, minHeight:80, height:'auto' }}>
           {DB_CHART.map((h,i) => <b key={i} style={{ height:h+'%' }}/>)}
         </div>
-        <div style={{ display:'flex', justifyContent:'space-between', marginTop:10, fontFamily:'HelveticaNeueGEO, HelveticaWorld, sans-serif', fontSize:12, color:'var(--muted-2)', letterSpacing:'0.08em' }}>
+        <div style={{ display:'flex', justifyContent:'space-between', marginTop:10, fontFamily:'HelveticaNeueGEO, HelveticaWorld, Noto Sans Georgian, sans-serif', fontSize:12, color:'var(--muted-2)', letterSpacing:'0.08em' }}>
           <span>OCT</span><span>NOV</span><span>DEC</span><span>JAN</span>
         </div>
       </div>
@@ -740,7 +740,7 @@ const DbWidget = ({ id, D, S, role, onNav }) => {
                 <div style={{ position:'absolute', left:0, top:0, bottom:0, width:((s.budget/maxB)*100)+'%', background:'var(--line)' }}/>
                 <div style={{ position:'absolute', left:0, top:0, bottom:0, width:((s.spent/maxB)*100)+'%', background:s.color }}/>
               </div>
-              <div style={{ marginTop:4, fontSize:12, fontFamily:'HelveticaNeueGEO, HelveticaWorld, sans-serif', color:'var(--muted)', letterSpacing:'0.06em' }}>ათვისებული: {s.pct}%</div>
+              <div style={{ marginTop:4, fontSize:12, fontFamily:'HelveticaNeueGEO, HelveticaWorld, Noto Sans Georgian, sans-serif', color:'var(--muted)', letterSpacing:'0.06em' }}>ათვისებული: {s.pct}%</div>
             </div>
           ))}
         </div>
