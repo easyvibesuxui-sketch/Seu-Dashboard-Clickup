@@ -84,10 +84,10 @@ const DraftTicketForm = ({ t, onDone, onCancel }) => {
       <div className="dt-row">
         <div className="dt-f">
           <label htmlFor={id + '-owner'}>შემსრულებელი</label>
-          <select {...f('owner')} value={owner} onChange={edit('owner', setOwner)} onBlur={e => blur('owner', e.target.value)}>
+          <USelect {...f('owner')} value={owner} onChange={edit('owner', setOwner)} onBlur={e => blur('owner', e.target.value)}>
             <option value="">აირჩიე…</option>
             {UTMS_USERS.map(u => <option key={u.id} value={u.id}>{u.name}</option>)}
-          </select>
+          </USelect>
           <E k="owner"/>
         </div>
         <div className="dt-f">

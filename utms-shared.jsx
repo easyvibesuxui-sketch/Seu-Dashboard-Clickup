@@ -611,7 +611,139 @@ function DSec({ icon, title, sub, aside, children }) {
   );
 }
 
+// ---------- USelect — custom dropdown (replaces native <select> everywhere) ----------
+// Drop-in: same props as <select> (value/defaultValue/onChange(e)/onBlur/disabled/id/className/style/aria-*),
+// children are <option>/<optgroup>. onChange receives { target: { value, name } }.
+const uselText = (n) => {
+  if (n == null || typeof n === 'boolean') return '';
+  if (typeof n === 'string' || typeof n === 'number') return String(n);
+  if (Array.isArray(n)) return n.map(uselText).join('');
+  if (n.props) return uselText(n.props.children);
+  return '';
+};
+const uselParse = (children) => {
+  const out = [];
+  const walk = (kids, group) => React.Children.toArray(kids).forEach(c => {
+    if (!c || !c.props) return;
+    if (c.type === 'optgroup') { out.push({ head: c.props.label }); walk(c.props.children, c.props.label); return; }
+    if (c.type === 'option') {
+      const label = uselText(c.props.children);
+      out.push({ value: c.props.value != null ? String(c.props.value) : label, label, disabled: !!c.props.disabled });
+      return;
+    }
+    if (c.type === React.Fragment) walk(c.props.children, group);
+  });
+  walk(children);
+  return out;
+};
+let uselSeq = 0;
+// note: no `...rest` destructuring — Babel's shared `_excluded` helper var collides across classic <script> files
+const USEL_OWN = { value: 1, defaultValue: 1, onChange: 1, onBlur: 1, disabled: 1, children: 1, className: 1, style: 1, id: 1, name: 1, title: 1 };
+function USelect(props) {
+  const { value, defaultValue, onChange, onBlur, disabled, children, className, style, id, name, title } = props;
+  const rest = {};
+  Object.keys(props).forEach(k => { if (!USEL_OWN[k]) rest[k] = props[k]; });
+  const controlled = value !== undefined;
+  const [inner, setInner] = React.useState(defaultValue !== undefined ? String(defaultValue) : undefined);
+  const [open, setOpen] = React.useState(false);
+  const [pos, setPos] = React.useState(null);
+  const [act, setAct] = React.useState(-1);
+  const btn = React.useRef(null), list = React.useRef(null), typed = React.useRef({ s: '', t: 0 });
+  const lid = React.useRef('usel-' + (++uselSeq)).current;
+  const items = uselParse(children);
+  const opts = items.filter(o => !o.head);
+  const cur = controlled ? String(value) : inner;
+  let sel = opts.find(o => o.value === cur);
+  if (!sel) sel = opts[0];
+  const idxOf = (o) => items.indexOf(o);
+  const place = () => {
+    const b = btn.current.getBoundingClientRect();
+    const vh = window.innerHeight, vw = window.innerWidth;
+    const want = Math.min(300, items.length * 38 + 14);
+    const below = vh - b.bottom - 10, above = b.top - 10;
+    const up = below < Math.min(want, 180) && above > below;
+    const w = Math.min(Math.max(b.width, 200), vw - 16);
+    const left = Math.max(8, Math.min(b.left, vw - w - 8));
+    setPos(up ? { bottom: vh - b.top + 6, left, width: w, maxHeight: Math.min(300, above) }
+              : { top: b.bottom + 6, left, width: w, maxHeight: Math.min(300, below) });
+  };
+  const openList = () => { if (disabled) return; place(); setAct(sel ? idxOf(sel) : items.findIndex(o => !o.head)); setOpen(true); };
+  const close = (refocus = true) => { setOpen(false); if (refocus && btn.current) btn.current.focus(); };
+  const choose = (o) => {
+    if (!o || o.head || o.disabled) return;
+    close();
+    if (o.value === (sel && sel.value)) return;
+    if (!controlled) setInner(o.value);
+    try { btn.current && btn.current.dispatchEvent(new Event('input', { bubbles: true })); } catch (e) {} // dirty-tracking wrappers (onInputCapture)
+    onChange && onChange({ target: { value: o.value, name }, currentTarget: { value: o.value, name } });
+  };
+  const step = (from, dir) => {
+    let i = from;
+    for (let k = 0; k < items.length; k++) { i += dir; if (i < 0 || i >= items.length) return from; if (!items[i].head && !items[i].disabled) return i; }
+    return from;
+  };
+  const typeahead = (ch) => {
+    const now = Date.now();
+    typed.current = { s: (now - typed.current.t < 700 ? typed.current.s : '') + ch.toLowerCase(), t: now };
+    const hit = items.findIndex(o => !o.head && !o.disabled && o.label.toLowerCase().startsWith(typed.current.s));
+    if (hit >= 0) { if (open) setAct(hit); else choose(items[hit]); }
+  };
+  const onKey = (e) => {
+    const k = e.key;
+    if (!open) {
+      if (k === 'ArrowDown' || k === 'ArrowUp' || k === 'Enter' || k === ' ') { e.preventDefault(); openList(); }
+      else if (k.length === 1 && !e.metaKey && !e.ctrlKey) typeahead(k);
+      return;
+    }
+    if (k === 'Escape' || k === 'Tab') { if (k === 'Escape') { e.preventDefault(); e.stopPropagation(); } close(k === 'Escape'); return; }
+    if (k === 'ArrowDown') { e.preventDefault(); setAct(a => step(a, 1)); }
+    else if (k === 'ArrowUp') { e.preventDefault(); setAct(a => step(a, -1)); }
+    else if (k === 'Home') { e.preventDefault(); setAct(step(-1, 1)); }
+    else if (k === 'End') { e.preventDefault(); setAct(step(items.length, -1)); }
+    else if (k === 'Enter' || k === ' ') { e.preventDefault(); choose(items[act]); }
+    else if (k.length === 1 && !e.metaKey && !e.ctrlKey) typeahead(k);
+  };
+  React.useEffect(() => {
+    if (!open) return;
+    const away = (e) => { if (btn.current && btn.current.contains(e.target)) return; if (list.current && list.current.contains(e.target)) return; close(false); };
+    const re = () => place();
+    document.addEventListener('mousedown', away, true);
+    window.addEventListener('resize', re); window.addEventListener('scroll', re, true);
+    return () => { document.removeEventListener('mousedown', away, true); window.removeEventListener('resize', re); window.removeEventListener('scroll', re, true); };
+  }, [open]);
+  React.useEffect(() => {
+    if (!open || !list.current) return;
+    const el = list.current.querySelector('[data-i="' + act + '"]');
+    el && el.scrollIntoView({ block: 'nearest' });
+  }, [open, act]);
+  const pop = open && pos && ReactDOM.createPortal(
+    <div ref={list} className="usel-pop" id={lid} role="listbox" aria-label={rest['aria-label'] || title}
+      style={{ position: 'fixed', ...pos }} onMouseDown={e => e.preventDefault()}>
+      {items.map((o, i) => o.head
+        ? <div key={'h' + i} className="usel-grp" role="presentation">{o.head}</div>
+        : <div key={o.value + i} data-i={i} id={lid + '-' + i} role="option" aria-selected={sel === o} aria-disabled={o.disabled || undefined}
+            className={'usel-opt' + (sel === o ? ' on' : '') + (act === i ? ' act' : '') + (o.disabled ? ' dis' : '')}
+            onMouseEnter={() => !o.disabled && setAct(i)} onClick={() => choose(o)}>
+            <span className="usel-l">{o.label}</span>
+            {sel === o && <Icon n="check" size={14}/>}
+          </div>)}
+    </div>, document.body);
+  return (
+    <>
+      <button ref={btn} type="button" id={id} name={name} title={title} disabled={disabled}
+        className={'u-sel' + (className ? ' ' + className : '') + (open ? ' open' : '')} style={style}
+        role="combobox" aria-haspopup="listbox" aria-expanded={open} aria-controls={open ? lid : undefined}
+        aria-activedescendant={open && act >= 0 ? lid + '-' + act : undefined} {...rest}
+        onClick={() => (open ? close() : openList())} onKeyDown={onKey}
+        onBlur={() => { if (!open && onBlur) onBlur({ target: { value: sel ? sel.value : '', name } }); }}>
+        <span className="u-sel-v">{sel ? sel.label : ''}</span>
+      </button>
+      {pop}
+    </>
+  );
+}
+
 Object.assign(window, {
-  DSec, Icon, Avatar, AvatarStack, StatusPill, SpacePill, Tag,
+  DSec, USelect, Icon, Avatar, AvatarStack, StatusPill, SpacePill, Tag,
   Sidebar, Topbar, TopSearch, NOTIFS, NOTIF_KINDS, useNotifRead, EditActions, EditDock, RoleSwitch,
 });

@@ -123,18 +123,12 @@ const AutoField = ({ value, type = 'text', label, min, options, rows, mono, wide
     tm.current = setTimeout(() => setFlash(false), 1600);
   };
   const cls = 'auto-f' + (mono || type === 'number' || type === 'date' ? ' mono' : '') + (size ? ' ' + size : '');
-  const selRef = useRefT(null);
-  React.useEffect(() => {
-    const el = selRef.current; if (!el) return;
-    // keep the markup in sync with the live selection (screenshots/print read attributes)
-    Array.from(el.options).forEach(o => { if (o.value === String(v)) o.setAttribute('selected', ''); else o.removeAttribute('selected'); });
-  });
   let field;
   if (options) field = (
-    <select ref={selRef} className={cls} value={v} aria-label={label}
+    <USelect className={cls} value={v} aria-label={label}
       onChange={e => { setV(e.target.value); commit(e.target.value); }} onBlur={() => commit()}>
       {options.map(o => <option key={o.v} value={o.v}>{o.t}</option>)}
-    </select>
+    </USelect>
   );
   else if (rows) field = (
     <textarea className={cls} rows={rows} value={v} aria-label={label} placeholder={placeholder}

@@ -841,15 +841,15 @@ const SubTaskAdd = ({ parent, onDone, onCancel }) => {
         </div>
         <div className="field-group">
           <label htmlFor={fid('s')}>სამუშაო სივრცე</label>
-          <select id={fid('s')} value={space} onChange={e => setSpace(e.target.value)}>
+          <USelect id={fid('s')} value={space} onChange={e => setSpace(e.target.value)}>
             {UTMS_SPACES.map(s => <option key={s.id} value={s.id}>{s.id} — {s.name}</option>)}
-          </select>
+          </USelect>
         </div>
         <div className="field-group">
           <label htmlFor={fid('o')}>შემსრულებელი</label>
-          <select id={fid('o')} value={owner} onChange={e => setOwner(e.target.value)}>
+          <USelect id={fid('o')} value={owner} onChange={e => setOwner(e.target.value)}>
             {UTMS_USERS.map(u => <option key={u.id} value={u.id}>{u.name}</option>)}
-          </select>
+          </USelect>
         </div>
         <div className="field-group">
           <label htmlFor={fid('d1')}>დაწყება</label>
@@ -1342,9 +1342,9 @@ function CreateTaskModal({ open, onClose, onCreate, role }) {
               <div className="field-row-2">
                 <div className="field-group">
                   <label htmlFor="nt-space">სამუშაო სივრცე *</label>
-                  <select id="nt-space" value={space} onChange={e => setSpace(e.target.value)}>
+                  <USelect id="nt-space" value={space} onChange={e => setSpace(e.target.value)}>
                     {UTMS_SPACES.map(s => <option key={s.id} value={s.id}>{s.id} — {s.name}</option>)}
-                  </select>
+                  </USelect>
                 </div>
                 <div className="field-group">
                   <label htmlFor="nt-tags">თეგები (მძიმით)</label>
@@ -1363,7 +1363,7 @@ function CreateTaskModal({ open, onClose, onCreate, role }) {
               <div className="field-row-2">
                 <div className="field-group">
                   <label htmlFor="nt-owner">შემსრულებელი *</label>
-                  <select id="nt-owner" value={owner} onChange={e => setOwner(e.target.value)}>
+                  <USelect id="nt-owner" value={owner} onChange={e => setOwner(e.target.value)}>
                     <option value={oo.self.id}>{oo.self.name} (მე){oo.selfHead ? ' · უფროსი' : ''}</option>
                     <optgroup label={'ჩემი სტრუქტურული ერთეული' + (oo.dept ? ' — ' + oo.dept : '')}>
                       {oo.head.map(u => <option key={u.id} value={u.id}>{u.name} · უფროსი</option>)}
@@ -1372,14 +1372,14 @@ function CreateTaskModal({ open, onClose, onCreate, role }) {
                     <optgroup label="სხვა მომხმარებლები">
                       {oo.others.map(u => <option key={u.id} value={u.id}>{u.name}{u.dept ? ' · ' + u.dept : ''}</option>)}
                     </optgroup>
-                  </select>
+                  </USelect>
                   <span className="own-note"><Icon n="ban" size={12}/>ნაგულისხმევად — ამოცანის შემქმნელი. მხოლოდ კონკრეტული პირი, ჯგუფი არ ირჩევა</span>
                 </div>
                 <div className="field-group">
                   <label htmlFor="nt-cur">კურატორი {isCur ? '(თქვენ — შემქმნელი)' : '(ავტომატური)'}</label>
-                  <select id="nt-cur" value={curator} onChange={e => setCurator(e.target.value)}>
+                  <USelect id="nt-cur" value={curator} onChange={e => setCurator(e.target.value)}>
                     {UTMS_USERS.map(u => <option key={u.id} value={u.id}>{u.name} · {roleKa(u.role)}</option>)}
-                  </select>
+                  </USelect>
                   {sameOwnerCurator && (
                     <span style={{ fontSize:12, color:'var(--rose-ink)', display:'flex', alignItems:'center', gap:6 }}>
                       <Icon n="ban" size={13}/> შემსრულებელი და კურატორი ერთი პირი ვერ იქნება.

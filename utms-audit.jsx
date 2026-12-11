@@ -239,14 +239,14 @@ const AuditLogPanel = ({ onToast }) => {
             <SecHead title="შენახვის პოლიტიკა" sub="Audit Log · §3.1"/>
             <div className="card-b">
               <AlSetRow title="ჩანაწერების შენახვის ვადა" desc="კანონმდებლობით მინიმუმ 5 წელი; ვადის გასვლისას — ავტომატური არქივი.">
-                <select className="sel" value={pol.retention} onChange={e => setPol({ ...pol, retention: e.target.value })}>
+                <USelect className="sel" value={pol.retention} onChange={e => setPol({ ...pol, retention: e.target.value })}>
                   <option value="5">5 წელი</option><option value="7">7 წელი</option><option value="10">10 წელი</option><option value="inf">უვადოდ</option>
-                </select>
+                </USelect>
               </AlSetRow>
               <AlSetRow title="„წაშლილების“ ავტო-გასუფთავება" desc="ამ ვადის შემდეგ ჩანაწერი სამუდამოდ იშლება.">
-                <select className="sel" value={pol.trash} onChange={e => setPol({ ...pol, trash: e.target.value })}>
+                <USelect className="sel" value={pol.trash} onChange={e => setPol({ ...pol, trash: e.target.value })}>
                   <option value="7">7 დღე</option><option value="30">30 დღე</option><option value="90">90 დღე</option>
-                </select>
+                </USelect>
               </AlSetRow>
               <AlSetRow title="12 თვეზე ძველის არქივირება" desc="ცივ საცავში გადატანა — ძიება ხელმისაწვდომი რჩება."><AlSwitch on={pol.archive} onChange={v => setPol({ ...pol, archive: v })} label="არქივირება"/></AlSetRow>
               <AlSetRow title="უცვლელობა (hash chain)" desc="ყოველი ჩანაწერი წინას ჰეშს ინახავს — ცვლილება მაშინვე ვლინდება."><AlSwitch on={pol.immut} disabled onChange={() => {}} label="Hash chain"/></AlSetRow>
@@ -257,9 +257,9 @@ const AuditLogPanel = ({ onToast }) => {
             <div className="card-b">
               <AlSetRow title="SIEM სტრიმინგი (syslog / CEF)" desc="ყველა მოვლენა რეალურ დროში იგზავნება უსაფრთხოების სისტემაში."><AlSwitch on={pol.siem} onChange={v => setPol({ ...pol, siem: v })} label="SIEM"/></AlSetRow>
               <AlSetRow title="ავტომატური სარეზერვო ექსპორტი" desc="CSV + JSON ფაილი ადმინისტრატორის ელ-ფოსტაზე და საცავში.">
-                <select className="sel" value={pol.schedule} onChange={e => setPol({ ...pol, schedule: e.target.value })}>
+                <USelect className="sel" value={pol.schedule} onChange={e => setPol({ ...pol, schedule: e.target.value })}>
                   <option value="off">გამორთული</option><option value="daily">ყოველდღე</option><option value="weekly">ყოველკვირა</option><option value="monthly">ყოველთვე</option>
-                </select>
+                </USelect>
               </AlSetRow>
               <div className="al-pol-f">
                 <span>სრული ჟურნალი — {all.length} ჩანაწერი</span>
@@ -298,22 +298,22 @@ const AuditLogPanel = ({ onToast }) => {
               <span className="si"><Icon n="search" size={14}/></span>
               <input type="search" value={q} onChange={e => setQ(e.target.value)} placeholder="ძებნა: ID, ქმედება, ობიექტი, IP…" aria-label="ჟურნალში ძებნა"/>
             </div>
-            <select className="sel" value={cat} onChange={e => setCat(e.target.value)} aria-label="კატეგორია">
+            <USelect className="sel" value={cat} onChange={e => setCat(e.target.value)} aria-label="კატეგორია">
               <option value="all">ყველა კატეგორია</option>
               {Object.entries(AL_CATS).map(([k, c]) => <option key={k} value={k}>{c.ka}</option>)}
-            </select>
-            <select className="sel" value={sev} onChange={e => setSev(e.target.value)} aria-label="დონე">
+            </USelect>
+            <USelect className="sel" value={sev} onChange={e => setSev(e.target.value)} aria-label="დონე">
               <option value="all">ყველა დონე</option>
               {Object.entries(AL_SEV).map(([k, s]) => <option key={k} value={k}>{s.ka}</option>)}
-            </select>
-            <select className="sel" value={actor} onChange={e => setActor(e.target.value)} aria-label="ავტორი">
+            </USelect>
+            <USelect className="sel" value={actor} onChange={e => setActor(e.target.value)} aria-label="ავტორი">
               <option value="all">ყველა მომხმარებელი</option>
               <option value="sys">სისტემა</option>
               {users.map(u => <option key={u.id} value={u.id}>{u.name}</option>)}
-            </select>
-            <select className="sel" value={range} onChange={e => setRange(e.target.value)} aria-label="პერიოდი">
+            </USelect>
+            <USelect className="sel" value={range} onChange={e => setRange(e.target.value)} aria-label="პერიოდი">
               <option value="1">ბოლო 24 სთ</option><option value="7">7 დღე</option><option value="30">30 დღე</option><option value="all">ყველა</option>
-            </select>
+            </USelect>
             <div className="al-exp">
               <button className="tb-btn outline" onClick={() => doExport(rows, 'csv')} disabled={!rows.length} title="გაფილტრულის ექსპორტი"><Icon n="download" size={13}/> CSV</button>
               <button className="tb-btn outline" onClick={() => doExport(rows, 'json')} disabled={!rows.length}><Icon n="download" size={13}/> JSON</button>

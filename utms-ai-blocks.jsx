@@ -194,23 +194,23 @@ const AiTaskForm = ({ b, done, onApply, onCancel }) => {
         <div className="field-row-2">
           <div className="field-group">
             <label htmlFor="aif-s">სამუშაო სივრცე *</label>
-            <select id="aif-s" value={d.space} disabled={done} onChange={e => set('space', e.target.value)}>
+            <USelect id="aif-s" value={d.space} disabled={done} onChange={e => set('space', e.target.value)}>
               {UTMS_SPACES.map(s => <option key={s.id} value={s.id}>{s.id} — {s.name}</option>)}
-            </select>
+            </USelect>
           </div>
           <div className="field-group">
             <label htmlFor="aif-o">შემსრულებელი *</label>
-            <select id="aif-o" value={d.owner} disabled={done} onChange={e => set('owner', e.target.value)}>
+            <USelect id="aif-o" value={d.owner} disabled={done} onChange={e => set('owner', e.target.value)}>
               {UTMS_USERS.map(u => <option key={u.id} value={u.id}>{u.name}</option>)}
-            </select>
+            </USelect>
           </div>
         </div>
         <div className="field-row-2">
           <div className="field-group">
             <label htmlFor="aif-c">კურატორი *</label>
-            <select id="aif-c" value={d.curator} disabled={done} onChange={e => set('curator', e.target.value)}>
+            <USelect id="aif-c" value={d.curator} disabled={done} onChange={e => set('curator', e.target.value)}>
               {UTMS_USERS.map(u => <option key={u.id} value={u.id}>{u.name} · {roleKa(u.role)}</option>)}
-            </select>
+            </USelect>
           </div>
           <div className="field-group">
             <label htmlFor="aif-b">ბიუჯეტი (₾)</label>

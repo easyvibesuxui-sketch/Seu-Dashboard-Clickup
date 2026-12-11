@@ -196,6 +196,7 @@ function Conversation({ tid, onNav, compact, onBack, onExpand, onClose, onInfo, 
   const [call, setCall] = useStM(false);
   const [menu, setMenu] = useStM(false);
   const [attach, setAttach] = useStM(false);
+  const [aiMk, setAiMk] = useStM(false);
   const [srch, setSrch] = useStM(!!initQ);
   const [sq, setSq] = useStM(initQ || '');
   const [hi, setHi] = useStM(-1);
@@ -214,6 +215,12 @@ function Conversation({ tid, onNav, compact, onBack, onExpand, onClose, onInfo, 
   useEfM(() => { const h = (e) => { if (e.detail && e.detail.tid === tid) setSheet({ k: e.detail.k, tab: e.detail.tab }); }; window.addEventListener('ms:sheet', h); return () => window.removeEventListener('ms:sheet', h); }, [tid]);
   const agent = th.kind === 'agent';
   const say = (t, undo) => setNote({ t, undo, k: Date.now() });
+  const aiDeny = !agent && msAiDeny(tid, 'chat');
+  const mkTicket = (mode) => {
+    if (!msChatDraft(tid)) { say('ჩატში ჯერ სათქმელი არაფერია — ჯერ ისაუბრეთ და მერე შევადგენ თიქეთს.'); return; }
+    const t = msChatToTask(tid, mode);
+    if (t) say((mode === 'ticket' ? 'თიქეთი შეიქმნა — შესრულების მოლოდინში · ' : 'დრაფტი შეიქმნა — „დრაფტებში“ · ') + t.uid);
+  };
   const focus = () => setTimeout(() => inp.current && inp.current.focus(), 0);
   const jump = (mid, quiet) => {
     const box = sc.current, el = box && box.querySelector('[data-mid="' + mid + '"]'); if (!el) return;
@@ -345,6 +352,10 @@ function Conversation({ tid, onNav, compact, onBack, onExpand, onClose, onInfo, 
           { k: 'f', i: 'file', l: 'ფაილი / დოკუმენტი', run: () => pick('') },
           { k: 'ln', i: 'link', l: 'ლინკი', run: () => { setVal(v => v + (v && !v.endsWith(' ') ? ' ' : '') + 'https://'); focus(); } },
         ]}/> : null}
+        {aiMk ? <MxMenu cls="up ai" onClose={() => setAiMk(false)} items={[
+          { k: 'd', i: 'draft', l: 'დრაფტი ამ ჩატიდან', hint: 'დრაფტებში', run: () => mkTicket('draft') },
+          { k: 't', i: 'sparkle', l: 'თიქეთი ამ ჩატიდან', hint: 'ნაკადში', run: () => mkTicket('ticket') },
+        ]}/> : null}
         <input ref={fileRef} type="file" multiple hidden onChange={onFiles}/>
         {rec ? (
           <div className="ms-recbar">
@@ -354,11 +365,14 @@ function Conversation({ tid, onNav, compact, onBack, onExpand, onClose, onInfo, 
           </div>
         ) : (
           <div className="ms-inrow">
-            <button className={'ms-ib mx-mtrig' + (attach ? ' on' : '')} onClick={() => setAttach(!attach)} aria-label="მიმაგრება" title="ფოტო, ფაილი, ლინკი"><MI n="clip" size={18}/></button>
+            <button className={'ms-ib mx-mtrig' + (attach ? ' on' : '')} onClick={() => { setAiMk(false); setAttach(!attach); }} aria-label="მიმაგრება" title="ფოტო, ფაილი, ლინკი"><MI n="clip" size={18}/></button>
             {!edit ? <button className="ms-ib" onClick={() => setRec({ t: 0 })} aria-label="ხმოვანი შეტყობინება"><MI n="mic" size={18}/></button> : null}
             <input ref={inp} value={val} onChange={e => setVal(e.target.value)} onKeyDown={e => { if (e.key === 'Enter') send(); if (e.key === 'Escape' && (reply || edit)) { setReply(null); if (edit) { setEdit(null); setVal(''); } } }}
               placeholder={edit ? 'შეასწორე შეტყობინება…' : agent ? 'დაავალე ბონდს…' : 'შეტყობინება · @ბონდი — AI აგენტი'} aria-label="შეტყობინება"/>
             {!agent && !val ? <button className="ms-ib at" onClick={() => { setVal('@'); focus(); }} aria-label="აგენტის მონიშვნა">@</button> : null}
+            {!agent && !edit ? <button className={'ms-ib ai mx-mtrig' + (aiMk ? ' on' : '') + (aiDeny ? ' off' : '')} aria-haspopup="menu" aria-expanded={aiMk}
+              onClick={() => { if (aiDeny) { say(aiDeny); return; } setAttach(false); setAiMk(!aiMk); }}
+              aria-label="AI თიქეთის შექმნა ამ ჩატიდან" title={aiDeny || 'AI თიქეთი — ბონდი წაიკითხავს ჩატს და შეადგენს დრაფტს ან თიქეთს'}><Icon n="sparkle" size={18}/></button> : null}
             <button className="ms-send" onClick={() => send()} disabled={!val.trim()} aria-label={edit ? 'შენახვა' : 'გაგზავნა'}><Icon n={edit ? 'check' : 'send'} size={16}/></button>
           </div>
         )}

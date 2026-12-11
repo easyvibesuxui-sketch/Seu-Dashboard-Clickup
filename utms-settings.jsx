@@ -71,23 +71,23 @@ const MePanel = ({ onToast }) => {
         <SecHead title="ინტერფეისი"/>
         <div className="card-b">
           <SetRow title="ენა" desc="ინტერფეისის ენა — მხოლოდ ჩემი ანგარიშისთვის.">
-            <select className="sel" style={sel} defaultValue="ka" onChange={() => onToast && onToast('ენა შეიცვალა')}>
+            <USelect className="sel" style={sel} defaultValue="ka" onChange={() => onToast && onToast('ენა შეიცვალა')}>
               <option value="ka">ქართული</option>
               <option value="en">English</option>
-            </select>
+            </USelect>
           </SetRow>
           <SetRow title="საწყისი გვერდი" desc="ავტორიზაციის შემდეგ პირველად გამოჩენილი ხედი.">
-            <select className="sel" style={sel} defaultValue="dash">
+            <USelect className="sel" style={sel} defaultValue="dash">
               <option value="dash">დეშბორდი</option>
               <option value="tasks">ამოცანები</option>
               <option value="calendar">კალენდარი</option>
-            </select>
+            </USelect>
           </SetRow>
           <SetRow title="თარიღის ფორმატი" desc="სისტემა შიგნით ინახავს ISO 8601-ს.">
-            <select className="sel" style={sel} defaultValue="dmy">
+            <USelect className="sel" style={sel} defaultValue="dmy">
               <option value="dmy">31.12.2026</option>
               <option value="iso">2026-12-31</option>
-            </select>
+            </USelect>
           </SetRow>
           <SetRow title="დროის სარტყელი" desc="Asia/Tbilisi (UTC+4) — ორგანიზაციის დონეზე." locked><span className="mono" style={{ fontSize: 12 }}>UTC+4</span></SetRow>
         </div>
@@ -267,10 +267,10 @@ const NewSpaceDrawer = ({ open, onClose, onCreate, onSave, taken, edit }) => {
           <div className="field-row-2">
             <div className="field-group">
               <label htmlFor={fid('parent')}>მშობელი სივრცე</label>
-              <select id={fid('parent')} value={parent} disabled={isEdit} onChange={e => setParent(e.target.value)}>
+              <USelect id={fid('parent')} value={parent} disabled={isEdit} onChange={e => setParent(e.target.value)}>
                 <option value="">— ძირეული —</option>
                 {UTMS_SPACES.filter(s => !s.id.includes('.')).map(s => <option key={s.id} value={s.id}>{s.name} ({s.id})</option>)}
-              </select>
+              </USelect>
             </div>
             <div className="field-group">
               <label htmlFor={fid('id')}>სივრცის ID *</label>
@@ -288,9 +288,9 @@ const NewSpaceDrawer = ({ open, onClose, onCreate, onSave, taken, edit }) => {
           <DSec icon="user" title="მართვა" sub="პასუხისმგებელი პირი და ფერი">
           <div className="field-group">
             <label htmlFor={fid('cur')}>კურატორი *</label>
-            <select id={fid('cur')} value={curator} onChange={e => setCurator(e.target.value)}>
+            <USelect id={fid('cur')} value={curator} onChange={e => setCurator(e.target.value)}>
               {UTMS_USERS.map(u => <option key={u.id} value={u.id}>{u.name} — {roleKa(u.role)}</option>)}
-            </select>
+            </USelect>
           </div>
 
           <div className="field-group">
@@ -444,19 +444,19 @@ const AIGatewayPanel = () => {
             <span>პროვაიდერი <b>ჯერ არ არის შერჩეული</b>. სისტემა ინტეგრირებულია აბსტრაქციის შრით — პროვაიდერის შეცვლა კოდის ხელახალი წერის გარეშეა შესაძლებელი.</span>
           </div>
           <SetRow title="AI Engine პროვაიდერი" desc="შერჩევის კრიტერიუმები: Data Residency, on-prem deployment, ქართული ენა, SLA, ღირებულება 300 მომხმარებელზე.">
-            <select className="sel" style={sel} value={provider} onChange={e => setProvider(e.target.value)}>
+            <USelect className="sel" style={sel} value={provider} onChange={e => setProvider(e.target.value)}>
               <option value="tbd">ჯერ არ არის შერჩეული</option>
               <option value="a">Provider A (Self-hosted LLM)</option>
               <option value="b">Provider B (EU API)</option>
               <option value="c">Provider C (GE on-prem)</option>
-            </select>
+            </USelect>
           </SetRow>
           <SetRow title="Data Residency" desc="მონაცემთა ფიზიკური განთავსების რეგიონი.">
-            <select className="sel" style={sel} value={residency} onChange={e => setResidency(e.target.value)}>
+            <USelect className="sel" style={sel} value={residency} onChange={e => setResidency(e.target.value)}>
               <option value="eu_ge">ევროპა / საქართველო</option>
               <option value="ge">მხოლოდ საქართველო</option>
               <option value="eu">მხოლოდ ევროპა</option>
-            </select>
+            </USelect>
           </SetRow>
         </div>
       </div>
@@ -598,9 +598,9 @@ const InviteModal = ({ open, onClose, onInvite, existing }) => {
 
           <label className="inv-f">
             <span className="k">სტრუქტურული ერთეული</span>
-            <select value={dept} onChange={e => setDept(e.target.value)}>
+            <USelect value={dept} onChange={e => setDept(e.target.value)}>
               {DEPT_OPTS.map(d => <option key={d} value={d}>{d}</option>)}
-            </select>
+            </USelect>
           </label>
           </div>
           </DSec>
@@ -790,11 +790,11 @@ const UsersPanel = ({ role, onToast }) => {
                 <td style={td}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 9 }}>
                     <span style={{ width: 9, height: 9, borderRadius: 3, background: roleColor(u.role), flexShrink: 0 }}/>
-                    <select value={u.role} onChange={e => setRole(u.id, e.target.value)}
+                    <USelect value={u.role} onChange={e => setRole(u.id, e.target.value)}
                       className="sel" style={{ minWidth: 150, maxWidth: 190 }} disabled={u.pending}
                       title={u.pending ? 'როლი მიენიჭება მოწვევის დადასტურების შემდეგ' : undefined}>
                       {ROLE_OPTS.map(r => <option key={r.k} value={r.k}>{r.ka}</option>)}
-                    </select>
+                    </USelect>
                   </div>
                 </td>
                 <td style={td}>
@@ -996,11 +996,11 @@ const NotifPanel = () => {
           <ChanRow title="ელ-ფოსტა" desc="კრიტიკული event-ები: CR, Pending Review, ვადა." on/>
           <ChanRow title="PWA Push" desc="სტატუსის ცვლილება, CR გადაწყვეტილება." on/>
           <SetRow title="Digest რეჟიმი" desc="ერთი შეჯამებული ელ-ფოსტა ყოველ სამუშაო დღეს 09:00 (UTC+4).">
-            <select className="sel" style={sel} defaultValue="daily">
+            <USelect className="sel" style={sel} defaultValue="daily">
               <option value="immediate">Immediate</option>
               <option value="daily">Daily Digest (09:00)</option>
               <option value="off">გამორთული</option>
-            </select>
+            </USelect>
           </SetRow>
         </div>
       </div>
@@ -1064,10 +1064,10 @@ const SecurityPanel = () => {
         <SecHead title="სარეზერვო ასლი & Snapshot" sub="§8 P-08 · §11.4"/>
         <div className="card-b">
           <SetRow title="RPO (Recovery Point Objective)" desc="მაქს. დასაშვები მონაცემის დაკარგვა.">
-            <select className="sel" style={sel} defaultValue="24"><option value="12">≤ 12 სთ</option><option value="24">≤ 24 სთ</option></select>
+            <USelect className="sel" style={sel} defaultValue="24"><option value="12">≤ 12 სთ</option><option value="24">≤ 24 სთ</option></USelect>
           </SetRow>
           <SetRow title="Backup სიხშირე" desc="დღიური incremental + კვირეული full backup.">
-            <select className="sel" style={sel} defaultValue="inc"><option value="inc">Incremental + Weekly Full</option><option value="full">მხოლოდ Full (დღიური)</option></select>
+            <USelect className="sel" style={sel} defaultValue="inc"><option value="inc">Incremental + Weekly Full</option><option value="full">მხოლოდ Full (დღიური)</option></USelect>
           </SetRow>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', paddingTop: 16 }}>
             <span style={{ fontSize: 12, color: 'var(--muted)' }}>სემესტრის დახურვა ქმნის უცვლელ Snapshot-ს (≤ 5 წთ) + AI შეჯამება + Benchmarking.</span>
@@ -1086,10 +1086,10 @@ const IdPPanel = () => (
       <SecHead title="Identity Provider (IdP)" sub="§10.2"/>
       <div className="card-b">
         <SetRow title="SSO პროტოკოლი" desc="ერთიანი ავტენტიფიკაცია უნივერსიტეტის დირექტორიასთან.">
-          <select className="sel" style={sel} defaultValue="saml"><option value="saml">SAML 2.0</option><option value="oidc">OIDC</option></select>
+          <USelect className="sel" style={sel} defaultValue="saml"><option value="saml">SAML 2.0</option><option value="oidc">OIDC</option></USelect>
         </SetRow>
         <SetRow title="User & Org Sync" desc="მომხმარებლები და ორგ. სტრუქტურა — Curator-ის ავტო-განსაზღვრისთვის.">
-          <select className="sel" style={sel} defaultValue="scim"><option value="scim">SCIM 2.0</option><option value="ldap">LDAP Sync</option></select>
+          <USelect className="sel" style={sel} defaultValue="scim"><option value="scim">SCIM 2.0</option><option value="ldap">LDAP Sync</option></USelect>
         </SetRow>
         <RuleToggle title="SSO Token Passthrough (iFrame)" desc="UTMS პორტალში iFrame-ად — ხელახალი login-ის გარეშე." on/>
       </div>

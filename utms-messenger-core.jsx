@@ -307,6 +307,16 @@ function msCallToTask(tid, lines, mode) {
   return t;
 }
 
+// composer „AI თიქეთი“ button: read this chat and make a draft (→ „დრაფტები“) or a ticket (→ ნაკადი)
+function msChatToTask(tid, mode) {
+  if (msAiDeny(tid, 'chat')) return null;
+  const th = MS.threads[tid];
+  const d = msChatDraft(tid);
+  if (!d) return null;
+  const t = msCreateTask(d, { kind: 'chat', thread: tid, user: th.kind === 'group' ? th.members[0] : th.user }, mode);
+  msAnnounce(t, tid, 'chat');
+  return t;
+}
 
 // seed: AI drafts already waiting in „დრაფტები“
 (function seedAiDrafts() {
@@ -325,4 +335,4 @@ function msCallToTask(tid, lines, mode) {
   MS.created.splice(0, MS.created.length - n0);
 })();
 
-Object.assign(window, { msNewThread, MS, MS_ME, MS_JB, MS_LABEL, useMS, msPush, msRead, msUnread, msSend, msVoiceToTask, msCallToTask, msAiDeny, aiDenyFor, msDetailToTask, MS_SRC_FROM, msFmtD, msFirst, MS_GENERIC_SCRIPT, MS_SRC, msStats });
+Object.assign(window, { msNewThread, MS, MS_ME, MS_JB, MS_LABEL, useMS, msPush, msRead, msUnread, msSend, msVoiceToTask, msCallToTask, msChatToTask, msChatDraft, msAiDeny, aiDenyFor, msDetailToTask, MS_SRC_FROM, msFmtD, msFirst, MS_GENERIC_SCRIPT, MS_SRC, msStats });

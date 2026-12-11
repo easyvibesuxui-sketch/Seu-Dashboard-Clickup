@@ -127,24 +127,24 @@ const SearchResultsView = ({ q: q0, onNav }) => {
         <span className="fb-sep" aria-hidden="true"/>
         <label className="sr-sel">
           <span className="sr-only">სტატუსი</span>
-          <select className={'f-btn' + (status !== 'all' ? ' has-value' : '')} value={status} onChange={e => setStatus(e.target.value)}>
+          <USelect className={'f-btn' + (status !== 'all' ? ' has-value' : '')} value={status} onChange={e => setStatus(e.target.value)}>
             <option value="all">სტატუსი: ყველა</option>
             {statusesHit.map(s => <option key={s} value={s}>{(UTMS_STATUS[s] || {}).label || s}</option>)}
-          </select>
+          </USelect>
         </label>
         <label className="sr-sel">
           <span className="sr-only">ფარგლები</span>
-          <select className={'f-btn' + (scope !== 'active' ? ' has-value' : '')} value={scope} onChange={e => setScope(e.target.value)}>
+          <USelect className={'f-btn' + (scope !== 'active' ? ' has-value' : '')} value={scope} onChange={e => setScope(e.target.value)}>
             <option value="active">აქტიური</option>
             <option value="all">არქივის ჩათვლით</option>
-          </select>
+          </USelect>
         </label>
         <label className="sr-sel">
           <span className="sr-only">დალაგება</span>
-          <select className="f-btn" value={sort} onChange={e => setSort(e.target.value)}>
+          <USelect className="f-btn" value={sort} onChange={e => setSort(e.target.value)}>
             <option value="rel">დალაგება: შესაბამისობით</option>
             <option value="due">დალაგება: ვადით</option>
-          </select>
+          </USelect>
         </label>
       </form>
 

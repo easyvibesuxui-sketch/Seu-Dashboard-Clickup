@@ -48,7 +48,7 @@ body:has(.ed-dock) .toast{bottom:92px;}
 .task-row:active{transform:scale(.99);}
 .tb-btn,.nav-item{transition:transform .35s var(--spring),background .15s var(--ease),color .15s var(--ease),box-shadow .2s var(--ease),border-color .15s var(--ease);}
 .tb-btn:active,.nav-item:active{transform:scale(.95);transition-duration:.1s;}
-input:focus-visible,select:focus-visible,textarea:focus-visible{transition:box-shadow .3s var(--spring-out),border-color .2s;}
+input:focus-visible,.u-sel:focus-visible,textarea:focus-visible{transition:box-shadow .3s var(--spring-out),border-color .2s;}
 /* Drag: lifted + tilted, dashed slot */
 .an-tile.dragging,.an-w.dragging{opacity:.55;transform:rotate(-1.8deg) scale(1.03);box-shadow:0 28px 56px -18px rgba(9,14,26,.38);outline:2px dashed color-mix(in srgb,var(--primary) 55%,transparent);outline-offset:4px;transition:transform .4s var(--bounce),box-shadow .3s;}
 /* Morph ghosts / page crossfade */

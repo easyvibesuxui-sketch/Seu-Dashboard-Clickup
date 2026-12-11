@@ -197,10 +197,10 @@ const GroupModal = ({ open, group, people, onClose, onSave }) => {
                     <span className="si"><Icon n="search" size={14}/></span>
                     <input type="search" value={q} onChange={e => setQ(e.target.value)} aria-label="წევრის ძებნა" placeholder="ძებნა სახელით ან თანამდებობით…"/>
                   </div>
-                  <select className="sel" value={dept} onChange={e => setDept(e.target.value)} aria-label="სტრუქტურული ერთეული">
+                  <USelect className="sel" value={dept} onChange={e => setDept(e.target.value)} aria-label="სტრუქტურული ერთეული">
                     <option value="">ყველა ერთეული</option>
                     {depts.map(d => <option key={d} value={d}>{d}</option>)}
-                  </select>
+                  </USelect>
                 </div>
                 <div className="grp-mlist">
                   <div className="grp-mhead">

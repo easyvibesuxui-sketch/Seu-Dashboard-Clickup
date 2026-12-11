@@ -156,3 +156,6 @@ mark.ms-hl{background:color-mix(in srgb,var(--accent) 38%,transparent);color:inh
 .mx-tk-all{display:flex;align-items:center;justify-content:center;gap:6px;margin:8px 10px 12px;height:36px;border-radius:10px;border:1px dashed var(--line);background:transparent;color:var(--primary);font:inherit;font-size:13px;font-weight:600;cursor:pointer;}
 .mx-tk-all:hover{border-style:solid;background:var(--panel-2);}
 [data-theme="dark"] .mx-tk-all{color:var(--ink);}
+/* composer „AI თიქეთი“ button */
+.ms-ib.ai.off{opacity:.45;}
+.mx-menu.up.ai{left:auto;right:56px;transform-origin:100% 100%;}
