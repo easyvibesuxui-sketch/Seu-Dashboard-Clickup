@@ -7,3 +7,4 @@ uploads/*.woff2
 *.ttf
 *.woff
 *.woff2
+.claude-preview/
