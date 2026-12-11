@@ -155,11 +155,16 @@ function bigNumber(node){
 function slide(E){
   if(!pend||performance.now()-pend.t>900||!pend.g.contains(E)||E===pend.prev)return;
   var p=pend;pend=null;
-  var bg=bgOf(E);if(!bg)return;
   var g=p.g,gr=g.getBoundingClientRect(),er=E.getBoundingClientRect(),pr=p.rect;
   if(!vis(er)||Math.abs(pr.top-er.top)>200&&Math.abs(pr.left-er.left)>400)return;
-  var cs=getComputedStyle(g),restore=[];
+  var cs=getComputedStyle(g),restore=[],trans=[];
   function set(el,k,v){restore.push([el,k,el.style[k]]);el.style[k]=v;}
+  /* read the tab's settled colour, not a mid-transition one (hover → selected): with the
+     transition running, the pill picked up the pale hover fill under the white label */
+  [E,p.prev].forEach(function(el){if(el&&el.isConnected){trans.push([el,el.style.transition]);el.style.transition='none';}});
+  var bg=bgOf(E);
+  function untrans(){void E.offsetWidth;trans.forEach(function(x){x[0].style.transition=x[1];});}
+  if(!bg){untrans();return;}
   if(cs.position==='static')set(g,'position','relative');
   [].slice.call(g.children).forEach(function(ch){if(getComputedStyle(ch).position==='static'){set(ch,'position','relative');}set(ch,'zIndex','1');});
   if(E.parentElement!==g){var q=E;while(q&&q.parentElement!==g)q=q.parentElement;}
@@ -174,7 +179,14 @@ function slide(E){
     {transform:'translate('+(pr.left-ox)+'px,'+(pr.top-oy)+'px)',width:pr.width+'px',height:pr.height+'px'},
     {transform:'translate('+(er.left-ox)+'px,'+(er.top-oy)+'px)',width:er.width+'px',height:er.height+'px'}
   ],{duration:520,easing:SPRING,fill:'forwards'});
-  a.onfinish=a.oncancel=function(){pill.remove();restore.reverse().forEach(function(x){x[0].style[x[1]]=x[2];});};
+  /* labels follow the pill: the new tab keeps the idle colour until the pill is under it,
+     the old one keeps the selected colour until the pill has left */
+  var fgOn=getComputedStyle(E).color,fgOff=p.prev&&p.prev.isConnected?getComputedStyle(p.prev).color:null,la=[];
+  if(fgOff&&fgOff!==fgOn){
+    la.push(E.animate([{color:fgOff},{color:fgOff,offset:.04},{color:fgOn,offset:.22},{color:fgOn}],{duration:520,easing:'linear'}));
+    la.push(p.prev.animate([{color:fgOn},{color:fgOff,offset:.18},{color:fgOff}],{duration:520,easing:'linear'}));
+  }
+  a.onfinish=a.oncancel=function(){pill.remove();restore.reverse().forEach(function(x){x[0].style[x[1]]=x[2];});la.forEach(function(x){x.cancel();});untrans();};
 }
 function isActive(el){return el.nodeType===1&&el.matches&&el.matches(ACTIVE_Q);}
 
