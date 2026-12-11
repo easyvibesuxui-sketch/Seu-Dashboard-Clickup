@@ -1,0 +1,10 @@
+# Licensed fonts (Monotype / Linotype) — never commit, the repo is public
+uploads/*.otf
+uploads/*.ttf
+uploads/*.woff
+uploads/*.woff2
+*.otf
+*.ttf
+*.woff
+*.woff2
+.claude-preview/

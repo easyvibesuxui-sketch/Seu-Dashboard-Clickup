@@ -1,0 +1,1074 @@
+<!DOCTYPE html>
+<html lang="ka">
+<head>
+<meta charset="UTF-8">
+<title>UTMS — საუნივერსიტეტო ამოცანების მართვის სისტემა</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+Georgian:wght@400;500;600;700;800&family=Noto+Sans+Georgian:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="deck-stage.js"></script>
+<style>
+  :root{
+    --ink:#0F1B2D;
+    --ink-2:#152538;
+    --ink-3:#1E2F47;
+    --cream:#E8E4D8;
+    --cream-2:#F5F2EA;
+    --cream-dim:rgba(232,228,216,0.62);
+    --cream-faint:rgba(232,228,216,0.18);
+    --gold:#C9A961;
+    --gold-dim:rgba(201,169,97,0.35);
+    --blue:#3D5A80;
+    --blue-soft:#5A7AA5;
+    --rust:#B86A4F;
+    --green:#7FA070;
+    --line:rgba(232,228,216,0.14);
+
+    --type-display:108px;
+    --type-title:60px;
+    --type-subtitle:38px;
+    --type-body:28px;
+    --type-small:22px;
+    --type-micro:18px;
+    --type-eyebrow:20px;
+
+    --pad-top:90px;
+    --pad-bottom:80px;
+    --pad-x:110px;
+    --gap-title:44px;
+    --gap-item:24px;
+  }
+  html,body{margin:0;padding:0;background:#000;font-family:"Noto Sans Georgian","FiraGO",system-ui,sans-serif;color:var(--cream);}
+  deck-stage{background:var(--ink);}
+  section{
+    background:var(--ink);
+    color:var(--cream);
+    font-family:"Noto Sans Georgian",system-ui,sans-serif;
+    font-weight:400;
+    overflow:hidden;
+    position:relative;
+  }
+  .frame{
+    position:absolute;inset:0;
+    padding:var(--pad-top) var(--pad-x) var(--pad-bottom);
+    display:flex;flex-direction:column;
+    box-sizing:border-box;
+  }
+  /* corners + slide chrome */
+  .chrome{
+    position:absolute;top:42px;left:var(--pad-x);right:var(--pad-x);
+    display:flex;justify-content:space-between;align-items:center;
+    font-family:"JetBrains Mono",monospace;
+    font-size:14px;letter-spacing:0.14em;text-transform:uppercase;
+    color:var(--cream-dim);
+  }
+  .chrome .dot{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--gold);margin:0 14px;vertical-align:middle;}
+  .footer{
+    position:absolute;bottom:42px;left:var(--pad-x);right:var(--pad-x);
+    display:flex;justify-content:space-between;align-items:center;
+    font-family:"JetBrains Mono",monospace;
+    font-size:13px;letter-spacing:0.18em;text-transform:uppercase;
+    color:var(--cream-dim);
+  }
+  .eyebrow{
+    font-family:"JetBrains Mono",monospace;
+    font-size:var(--type-eyebrow);
+    letter-spacing:0.22em;text-transform:uppercase;
+    color:var(--gold);
+    display:flex;align-items:center;gap:18px;
+    margin-bottom:var(--gap-title);
+  }
+  .eyebrow .num{color:var(--cream-dim);}
+  .eyebrow .bar{flex:0 0 64px;height:1px;background:var(--gold);}
+  h1,h2,h3{margin:0;font-family:"Noto Serif Georgian",serif;font-weight:600;letter-spacing:-0.01em;}
+  h1{font-size:var(--type-display);line-height:1.02;font-weight:700;}
+  h2{font-size:var(--type-title);line-height:1.08;}
+  h3{font-size:var(--type-subtitle);line-height:1.15;}
+  p{margin:0;font-size:var(--type-body);line-height:1.42;color:var(--cream);}
+  .lede{font-size:32px;line-height:1.45;color:var(--cream-dim);max-width:1300px;}
+  .mono{font-family:"JetBrains Mono",monospace;}
+  .gold{color:var(--gold);}
+  .hairline{height:1px;background:var(--line);width:100%;}
+  .vrule{width:1px;background:var(--line);align-self:stretch;}
+
+  /* --- Slide 1: Title --- */
+  .s-title{background:radial-gradient(ellipse at 70% 30%, #1a2c45 0%, var(--ink) 60%);}
+  .s-title .frame{justify-content:space-between;padding-top:120px;padding-bottom:120px;}
+  .s-title .markid{
+    font-family:"JetBrains Mono",monospace;font-size:16px;letter-spacing:0.3em;
+    color:var(--gold);text-transform:uppercase;
+  }
+  .s-title .markid .sq{display:inline-block;width:10px;height:10px;background:var(--gold);margin-right:14px;vertical-align:middle;}
+  .s-title h1{font-size:140px;line-height:0.98;font-weight:700;max-width:1500px;}
+  .s-title h1 .ka{color:var(--cream);}
+  .s-title h1 .lat{color:var(--gold);font-style:italic;font-weight:500;}
+  .s-title .deck{display:flex;justify-content:space-between;align-items:flex-end;gap:80px;}
+  .s-title .sub{font-size:30px;line-height:1.4;color:var(--cream-dim);max-width:780px;}
+  .s-title .meta{font-family:"JetBrains Mono",monospace;font-size:14px;letter-spacing:0.22em;text-transform:uppercase;color:var(--cream-dim);text-align:right;line-height:2;}
+  .s-title .meta b{color:var(--cream);font-weight:500;}
+
+  /* big crosshair decoration */
+  .crosshair{position:absolute;width:240px;height:240px;border:1px solid var(--cream-faint);}
+  .crosshair::before,.crosshair::after{content:"";position:absolute;background:var(--gold);}
+  .crosshair::before{left:50%;top:-20px;bottom:-20px;width:1px;transform:translateX(-50%);}
+  .crosshair::after{top:50%;left:-20px;right:-20px;height:1px;transform:translateY(-50%);}
+
+  /* --- Concept slide --- */
+  .three-col{display:grid;grid-template-columns:repeat(3,1fr);gap:50px;margin-top:60px;}
+  .col-card{padding:36px 0 0;border-top:1px solid var(--gold);}
+  .col-card .num{font-family:"JetBrains Mono",monospace;color:var(--gold);font-size:16px;letter-spacing:0.22em;margin-bottom:24px;}
+  .col-card h3{font-size:34px;margin-bottom:20px;}
+  .col-card p{font-size:24px;line-height:1.5;color:var(--cream-dim);}
+
+  /* --- Layers / architecture stack --- */
+  .stack{display:grid;grid-template-columns:1fr 1fr;gap:80px;margin-top:30px;flex:1;align-items:center;}
+  .layers{display:flex;flex-direction:column;gap:14px;}
+  .layer{
+    display:grid;grid-template-columns:60px 1fr auto;gap:24px;align-items:center;
+    padding:24px 28px;background:var(--ink-2);border-left:3px solid var(--gold);
+  }
+  .layer .lnum{font-family:"JetBrains Mono",monospace;color:var(--gold);font-size:14px;letter-spacing:0.2em;}
+  .layer .lname{font-family:"Noto Serif Georgian",serif;font-size:24px;font-weight:600;}
+  .layer .ldesc{display:block;font-family:"Noto Sans Georgian";font-size:18px;color:var(--cream-dim);font-weight:400;margin-top:4px;letter-spacing:0;}
+  .layer .ltag{font-family:"JetBrains Mono",monospace;font-size:12px;letter-spacing:0.18em;color:var(--cream-dim);text-transform:uppercase;}
+
+  /* --- Roles hierarchy --- */
+  .hierarchy{display:flex;flex-direction:column;gap:18px;margin-top:30px;flex:1;}
+  .role-row{
+    display:grid;grid-template-columns:48px 320px 1fr auto;
+    gap:36px;align-items:center;
+    padding:22px 0;border-bottom:1px solid var(--line);
+  }
+  .role-row .ix{font-family:"JetBrains Mono",monospace;color:var(--gold);font-size:16px;}
+  .role-row .name{display:flex;flex-direction:column;}
+  .role-row .name .ka{font-family:"Noto Serif Georgian",serif;font-size:30px;font-weight:600;}
+  .role-row .name .en{font-family:"JetBrains Mono",monospace;font-size:14px;letter-spacing:0.18em;color:var(--cream-dim);text-transform:uppercase;margin-top:6px;}
+  .role-row .desc{font-size:21px;color:var(--cream-dim);line-height:1.45;}
+  .role-row .scope{font-family:"JetBrains Mono",monospace;font-size:13px;letter-spacing:0.16em;text-transform:uppercase;color:var(--gold);padding:8px 16px;border:1px solid var(--gold-dim);}
+
+  /* --- Matrix (RBAC) --- */
+  .matrix{width:100%;border-collapse:collapse;margin-top:30px;font-size:20px;}
+  .matrix th,.matrix td{padding:18px 16px;text-align:left;border-bottom:1px solid var(--line);vertical-align:middle;}
+  .matrix th{
+    font-family:"JetBrains Mono",monospace;font-size:13px;letter-spacing:0.18em;
+    text-transform:uppercase;color:var(--cream-dim);font-weight:500;
+    border-bottom:1px solid var(--gold);
+  }
+  .matrix td:first-child{font-family:"Noto Serif Georgian",serif;font-size:23px;font-weight:600;color:var(--cream);}
+  .matrix td .en{display:block;font-family:"JetBrains Mono",monospace;font-size:12px;color:var(--cream-dim);letter-spacing:0.16em;margin-top:4px;}
+  .cell{display:flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:50%;font-family:"JetBrains Mono",monospace;font-size:14px;margin:0 auto;}
+  .cell.full{background:var(--gold);color:var(--ink);font-weight:600;}
+  .cell.partial{background:transparent;border:1px solid var(--gold);color:var(--gold);}
+  .cell.none{background:transparent;border:1px dashed var(--cream-faint);color:var(--cream-dim);}
+  .matrix td.c{text-align:center;}
+
+  /* --- State machine --- */
+  .sm-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:20px;margin-top:50px;flex:1;align-content:start;}
+  .sm-node{
+    display:flex;flex-direction:column;padding:24px 18px;background:var(--ink-2);
+    border-top:3px solid var(--gold);min-height:340px;justify-content:space-between;
+    position:relative;
+  }
+  .sm-node .idx{font-family:"JetBrains Mono",monospace;color:var(--gold);font-size:13px;letter-spacing:0.2em;margin-bottom:14px;}
+  .sm-node h3{font-family:"Noto Serif Georgian",serif;font-size:22px;line-height:1.2;}
+  .sm-node .en{font-family:"JetBrains Mono",monospace;font-size:12px;letter-spacing:0.16em;color:var(--cream-dim);text-transform:uppercase;margin-top:8px;}
+  .sm-node .meta{font-size:15px;color:var(--cream-dim);line-height:1.45;margin-top:18px;}
+  .sm-node .actor{font-family:"JetBrains Mono",monospace;font-size:11px;letter-spacing:0.18em;color:var(--gold);text-transform:uppercase;margin-top:18px;padding-top:12px;border-top:1px solid var(--line);}
+  .sm-node.terminal{border-top-color:var(--green);}
+  .sm-node.terminal .idx, .sm-node.terminal .actor{color:var(--green);}
+  .sm-node.paused{border-top-color:var(--rust);}
+  .sm-node.paused .idx, .sm-node.paused .actor{color:var(--rust);}
+  .sm-legend{display:flex;gap:36px;margin-top:28px;font-family:"JetBrains Mono",monospace;font-size:13px;letter-spacing:0.18em;text-transform:uppercase;color:var(--cream-dim);}
+  .sm-legend .sw{display:inline-block;width:14px;height:3px;margin-right:10px;vertical-align:middle;}
+
+  /* --- Anatomy / data model --- */
+  .anatomy{display:grid;grid-template-columns:1.1fr 1fr;gap:80px;margin-top:30px;flex:1;}
+  .field-list{display:flex;flex-direction:column;}
+  .field{display:grid;grid-template-columns:200px 1fr;gap:30px;padding:18px 0;border-bottom:1px solid var(--line);align-items:baseline;}
+  .field .k{font-family:"JetBrains Mono",monospace;font-size:14px;letter-spacing:0.18em;color:var(--gold);text-transform:uppercase;}
+  .field .v{font-size:20px;line-height:1.4;}
+  .field .v b{font-family:"Noto Serif Georgian",serif;font-weight:600;color:var(--cream);display:block;font-size:22px;margin-bottom:4px;}
+  .field .v span{color:var(--cream-dim);}
+  .schema-card{background:var(--ink-2);padding:36px;border:1px solid var(--line);font-family:"JetBrains Mono",monospace;font-size:16px;line-height:1.8;color:var(--cream-dim);align-self:start;}
+  .schema-card .h{font-size:13px;letter-spacing:0.22em;text-transform:uppercase;color:var(--gold);margin-bottom:20px;}
+  .schema-card .row{display:flex;justify-content:space-between;gap:24px;padding:6px 0;border-bottom:1px dashed var(--cream-faint);}
+  .schema-card .row:last-child{border-bottom:none;}
+  .schema-card .row .key{color:var(--cream);}
+  .schema-card .row .val{color:var(--gold);}
+
+  /* --- BR cards --- */
+  .br-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:32px;margin-top:30px;flex:1;}
+  .br-card{
+    background:var(--ink-2);padding:38px 40px;
+    border-left:3px solid var(--gold);
+    display:flex;flex-direction:column;gap:18px;
+  }
+  .br-card .code{font-family:"JetBrains Mono",monospace;font-size:14px;letter-spacing:0.22em;color:var(--gold);}
+  .br-card h3{font-size:30px;font-family:"Noto Serif Georgian",serif;font-weight:600;}
+  .br-card p{font-size:20px;line-height:1.5;color:var(--cream-dim);}
+  .br-card .formula{
+    margin-top:auto;font-family:"JetBrains Mono",monospace;font-size:18px;
+    color:var(--cream);background:var(--ink);padding:18px 20px;border:1px dashed var(--gold-dim);
+  }
+
+  /* --- Change Request flow --- */
+  .flow{display:flex;align-items:stretch;gap:0;margin-top:40px;flex:1;}
+  .fstep{flex:1;display:flex;flex-direction:column;padding:30px 28px;background:var(--ink-2);position:relative;}
+  .fstep + .fstep{margin-left:2px;}
+  .fstep .fnum{font-family:"JetBrains Mono",monospace;font-size:13px;letter-spacing:0.22em;color:var(--gold);margin-bottom:14px;}
+  .fstep h3{font-size:24px;font-family:"Noto Serif Georgian",serif;font-weight:600;line-height:1.25;}
+  .fstep p{font-size:17px;color:var(--cream-dim);line-height:1.5;margin-top:14px;}
+  .fstep .actor{font-family:"JetBrains Mono",monospace;font-size:12px;letter-spacing:0.16em;text-transform:uppercase;color:var(--gold);margin-top:auto;padding-top:18px;}
+  .fstep::after{content:"→";position:absolute;right:-16px;top:50%;transform:translateY(-50%);color:var(--gold);font-family:"JetBrains Mono",monospace;font-size:24px;z-index:2;background:var(--ink);width:32px;height:32px;display:flex;align-items:center;justify-content:center;}
+  .fstep:last-child::after{display:none;}
+
+  /* --- Visual modules (Gantt + Kanban mock) --- */
+  .vis-grid{display:grid;grid-template-columns:1.4fr 1fr;gap:40px;margin-top:30px;flex:1;}
+  .mock{background:var(--ink-2);border:1px solid var(--line);padding:28px;display:flex;flex-direction:column;}
+  .mock .mtitle{display:flex;justify-content:space-between;align-items:center;margin-bottom:24px;}
+  .mock .mtitle h3{font-size:22px;font-family:"Noto Serif Georgian",serif;}
+  .mock .mtitle .tag{font-family:"JetBrains Mono",monospace;font-size:12px;letter-spacing:0.2em;color:var(--gold);}
+  /* Gantt */
+  .gantt{display:grid;grid-template-columns:200px 1fr;gap:0;font-size:14px;}
+  .gantt .ghead{display:contents;}
+  .gantt .glabel{padding:8px 12px;font-family:"JetBrains Mono",monospace;color:var(--cream-dim);font-size:12px;letter-spacing:0.14em;text-transform:uppercase;border-bottom:1px solid var(--line);}
+  .gantt .gtrack{position:relative;height:36px;border-bottom:1px solid var(--line);display:flex;align-items:center;}
+  .gantt .gbar{position:absolute;height:18px;border-radius:2px;}
+  .gantt .gbar.b1{background:var(--gold);left:4%;width:32%;}
+  .gantt .gbar.b2{background:var(--blue-soft);left:18%;width:22%;opacity:0.9;}
+  .gantt .gbar.b3{background:var(--blue-soft);left:30%;width:30%;opacity:0.9;}
+  .gantt .gbar.b4{background:var(--green);left:52%;width:42%;}
+  .gantt .gbar.b5{background:var(--green);left:55%;width:18%;opacity:0.9;}
+  .gantt .gbar.b6{background:var(--rust);left:70%;width:26%;}
+  .gantt .gscale{display:flex;justify-content:space-between;padding:8px 4px 0;font-family:"JetBrains Mono",monospace;font-size:11px;color:var(--cream-dim);letter-spacing:0.14em;}
+  /* Kanban */
+  .kanban{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;flex:1;}
+  .kcol{display:flex;flex-direction:column;gap:8px;}
+  .kcol .khead{font-family:"JetBrains Mono",monospace;font-size:11px;letter-spacing:0.18em;text-transform:uppercase;color:var(--gold);padding-bottom:8px;border-bottom:1px solid var(--gold-dim);}
+  .kcard{background:var(--ink);padding:12px 14px;border-left:2px solid var(--gold);font-size:13px;}
+  .kcard .kt{font-family:"JetBrains Mono",monospace;font-size:10px;color:var(--cream-dim);letter-spacing:0.14em;margin-bottom:6px;}
+  .kcard .kk{font-family:"Noto Sans Georgian";font-size:14px;line-height:1.3;}
+  .kcard.b{border-left-color:var(--blue-soft);}
+  .kcard.g{border-left-color:var(--green);}
+  .kcard.r{border-left-color:var(--rust);}
+  .kprog{height:3px;background:var(--cream-faint);margin-top:10px;}
+  .kprog i{display:block;height:100%;background:var(--gold);}
+
+  /* --- AI slide --- */
+  .ai-grid{display:grid;grid-template-columns:1fr 1fr;gap:80px;margin-top:30px;flex:1;align-items:start;}
+  .ai-list{display:flex;flex-direction:column;}
+  .ai-item{display:grid;grid-template-columns:80px 1fr;gap:24px;padding:24px 0;border-bottom:1px solid var(--line);}
+  .ai-item .ic{font-family:"JetBrains Mono",monospace;font-size:14px;letter-spacing:0.18em;color:var(--gold);}
+  .ai-item h3{font-family:"Noto Serif Georgian",serif;font-size:24px;font-weight:600;}
+  .ai-item p{font-size:18px;color:var(--cream-dim);line-height:1.5;margin-top:8px;}
+  .terminal{background:#08111e;border:1px solid var(--line);padding:32px;font-family:"JetBrains Mono",monospace;font-size:15px;line-height:1.7;align-self:start;}
+  .terminal .prompt{color:var(--gold);}
+  .terminal .resp{color:var(--cream-dim);}
+  .terminal .hl{color:var(--cream);}
+  .terminal .h{font-size:12px;letter-spacing:0.2em;color:var(--gold);text-transform:uppercase;margin-bottom:18px;padding-bottom:10px;border-bottom:1px dashed var(--gold-dim);display:flex;justify-content:space-between;}
+
+  /* --- SOP grid --- */
+  .sop-grid{display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(2,1fr);gap:18px;margin-top:30px;flex:1;}
+  .sop{background:var(--ink-2);padding:26px;display:flex;flex-direction:column;gap:12px;border-top:2px solid var(--gold);}
+  .sop .pid{font-family:"JetBrains Mono",monospace;font-size:13px;letter-spacing:0.22em;color:var(--gold);}
+  .sop h3{font-family:"Noto Serif Georgian",serif;font-size:22px;line-height:1.2;font-weight:600;}
+  .sop p{font-size:15px;color:var(--cream-dim);line-height:1.45;}
+  .sop .who{margin-top:auto;font-family:"JetBrains Mono",monospace;font-size:11px;letter-spacing:0.16em;text-transform:uppercase;color:var(--cream-dim);padding-top:12px;border-top:1px solid var(--line);}
+
+  /* --- Closing --- */
+  .summary{display:grid;grid-template-columns:1fr 1fr 1fr;gap:60px;margin-top:60px;}
+  .pillar{padding:36px 0 0;border-top:1px solid var(--gold);}
+  .pillar .pnum{font-family:"JetBrains Mono",monospace;color:var(--gold);font-size:14px;letter-spacing:0.22em;margin-bottom:16px;}
+  .pillar h3{font-size:32px;font-family:"Noto Serif Georgian",serif;margin-bottom:18px;}
+  .pillar p{font-size:20px;line-height:1.5;color:var(--cream-dim);}
+  .closing-stat{display:flex;align-items:baseline;gap:32px;margin-top:auto;padding-top:40px;}
+  .stat-num{font-family:"Noto Serif Georgian",serif;font-size:120px;line-height:1;color:var(--gold);font-weight:700;}
+  .stat-lab{font-size:22px;color:var(--cream-dim);max-width:300px;line-height:1.4;}
+
+  .stats-row{display:flex;gap:80px;margin-top:60px;}
+  .stat-block{display:flex;flex-direction:column;gap:12px;}
+  .stat-block .big{font-family:"Noto Serif Georgian",serif;font-size:96px;color:var(--gold);font-weight:700;line-height:1;}
+  .stat-block .lab{font-family:"JetBrains Mono",monospace;font-size:13px;letter-spacing:0.18em;text-transform:uppercase;color:var(--cream-dim);}
+
+  /* big-data slide background */
+  .bg-grid{position:absolute;inset:0;background-image:linear-gradient(var(--cream-faint) 1px,transparent 1px),linear-gradient(90deg,var(--cream-faint) 1px,transparent 1px);background-size:80px 80px;opacity:0.4;pointer-events:none;}
+</style>
+</head>
+<body>
+
+<deck-stage width="1920" height="1080">
+
+  <!-- 1. TITLE -->
+  <section data-screen-label="01 Title" class="s-title">
+    <div class="bg-grid"></div>
+    <div class="crosshair" style="top:140px;right:140px;"></div>
+    <div class="chrome">
+      <span>UTMS &nbsp;<span class="dot"></span>&nbsp; v1.0 — Technical Spec</span>
+      <span>2025 / 2026 · აკადემიური წელი</span>
+    </div>
+    <div class="frame">
+      <div class="markid"><span class="sq"></span>საუნივერსიტეტო პლატფორმა · სისტემური დოკუმენტი</div>
+      <h1>
+        <span class="ka">UTMS</span><br>
+        <span class="lat" style="font-size:54px;font-style:normal;font-family:'Noto Serif Georgian';color:var(--cream);font-weight:500;">საუნივერსიტეტო ამოცანების</span><br>
+        <span class="lat" style="font-size:54px;font-style:normal;font-family:'Noto Serif Georgian';color:var(--cream);font-weight:500;">მართვის სისტემა</span>
+      </h1>
+      <div class="deck">
+        <p class="sub">სპეციალიზებული მეთოდოლოგიური და ტექნოლოგიური პლატფორმა უმაღლესი საგანმანათლებლო დაწესებულების აკადემიური და ადმინისტრაციული ციკლების მხარდასაჭერად.</p>
+        <div class="meta">
+          ვერსია &nbsp;·&nbsp; <b>1.0</b><br>
+          დოკუმენტი &nbsp;·&nbsp; <b>TS / SOP / RBAC</b><br>
+          ინტეგრაცია &nbsp;·&nbsp; <b>DeepSeek AI</b>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. CONCEPT -->
+  <section data-screen-label="02 Concept">
+    <div class="chrome">
+      <span>01 / კონცეპცია</span>
+      <span>კონცეპტუალური ჩარჩო</span>
+    </div>
+    <div class="frame">
+      <div class="eyebrow"><span class="num">§ 01</span><span class="bar"></span><span>კონცეპცია</span></div>
+      <h2>ფრაგმენტირებული პროცესების კონსოლიდაცია<br>ერთიან ციფრულ ეკოსისტემაში.</h2>
+      <p class="lede" style="margin-top:36px;">UTMS აერთიანებს პროექტების მართვის კლასიკურ ინსტრუმენტებს — Gantt-ისა და Kanban-ის მეთოდოლოგიებს — სპეციფიკურ საუნივერსიტეტო ფუნქციონალთან: სემესტრულ ფიქსაციასა და იერარქიულ კურატორობასთან.</p>
+
+      <div class="three-col">
+        <div class="col-card">
+          <div class="num">01 — მიზანი</div>
+          <h3>დეცენტრალიზებული მართვა</h3>
+          <p>ინსტიტუციური პროცესების განაწილებული მართვა სამუშაო სივრცეების მიხედვით.</p>
+        </div>
+        <div class="col-card">
+          <div class="num">02 — გამჭვირვალობა</div>
+          <h3>ფინანსური დისციპლინა</h3>
+          <p>ბიუჯეტის განაწილების კასკადური კონტროლი ეროვნულ ვალუტაში (₾).</p>
+        </div>
+        <div class="col-card">
+          <div class="num">03 — შედეგი</div>
+          <h3>KPI-ზე დაფუძნებული ვერდიქტი</h3>
+          <p>ობიექტური ეფექტურობის ინდიკატორების მეშვეობით შედეგების იდენტიფიცირება.</p>
+        </div>
+      </div>
+    </div>
+    <div class="footer"><span>UTMS · TECHNICAL SPECIFICATION</span><span>§ 01</span></div>
+  </section>
+
+  <!-- 3. ARCHITECTURAL LAYERS -->
+  <section data-screen-label="03 Layers">
+    <div class="chrome">
+      <span>02 / არქიტექტურა</span>
+      <span>სისტემური შრეები</span>
+    </div>
+    <div class="frame">
+      <div class="eyebrow"><span class="num">§ 02</span><span class="bar"></span><span>სტრუქტურა</span></div>
+      <h2>ხუთი შრე — დოკუმენტიდან გადაწყვეტილებამდე.</h2>
+
+      <div class="stack">
+        <div class="layers">
+          <div class="layer">
+            <div class="lnum">L5</div>
+            <div><span class="lname">ანალიტიკის ფენა</span><span class="ldesc">Dashboards · Heatmaps · Predictive Analytics</span></div>
+            <span class="ltag">AI Layer</span>
+          </div>
+          <div class="layer">
+            <div class="lnum">L4</div>
+            <div><span class="lname">ვიზუალური მოდულები</span><span class="ldesc">Gantt Engine · Kanban Board · Task List</span></div>
+            <span class="ltag">UI</span>
+          </div>
+          <div class="layer">
+            <div class="lnum">L3</div>
+            <div><span class="lname">ბიზნეს ლოგიკა</span><span class="ldesc">State Machine · BR-01...04 · Change Request</span></div>
+            <span class="ltag">Core</span>
+          </div>
+          <div class="layer">
+            <div class="lnum">L2</div>
+            <div><span class="lname">მონაცემთა მოდელი</span><span class="ldesc">Task Schema · KPI · Tags · Audit Trail</span></div>
+            <span class="ltag">Data</span>
+          </div>
+          <div class="layer">
+            <div class="lnum">L1</div>
+            <div><span class="lname">ინფრასტრუქტურა</span><span class="ldesc">On-Premise · API-first · PWA · SIS Integration</span></div>
+            <span class="ltag">Infra</span>
+          </div>
+        </div>
+
+        <div>
+          <p class="lede" style="font-size:26px;">სისტემა აგებულია API-first მიდგომით და განთავსებულია უნივერსიტეტის ლოკალურ სერვერებზე (On-premise), რაც უზრუნველყოფს ინფორმაციულ სუვერენიტეტს.</p>
+          <div style="margin-top:60px;display:grid;grid-template-columns:1fr 1fr;gap:30px;">
+            <div>
+              <div class="mono" style="color:var(--gold);font-size:13px;letter-spacing:0.2em;margin-bottom:10px;">DEPLOYMENT</div>
+              <div style="font-family:'Noto Serif Georgian';font-size:32px;">On-Premise</div>
+              <div style="color:var(--cream-dim);font-size:18px;margin-top:6px;">დახურულ ქსელში</div>
+            </div>
+            <div>
+              <div class="mono" style="color:var(--gold);font-size:13px;letter-spacing:0.2em;margin-bottom:10px;">CLIENT</div>
+              <div style="font-family:'Noto Serif Georgian';font-size:32px;">PWA</div>
+              <div style="color:var(--cream-dim);font-size:18px;margin-top:6px;">მობილური მხარდაჭერა</div>
+            </div>
+            <div>
+              <div class="mono" style="color:var(--gold);font-size:13px;letter-spacing:0.2em;margin-bottom:10px;">INTEGRATION</div>
+              <div style="font-family:'Noto Serif Georgian';font-size:32px;">SIS / API</div>
+              <div style="color:var(--cream-dim);font-size:18px;margin-top:6px;">საინფორმაციო სისტემები</div>
+            </div>
+            <div>
+              <div class="mono" style="color:var(--gold);font-size:13px;letter-spacing:0.2em;margin-bottom:10px;">AI PRIVACY</div>
+              <div style="font-family:'Noto Serif Georgian';font-size:32px;">ანონიმიზაცია</div>
+              <div style="color:var(--cream-dim);font-size:18px;margin-top:6px;">გადაცემამდე</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="footer"><span>UTMS · ARCHITECTURE</span><span>§ 02</span></div>
+  </section>
+
+  <!-- 4. ROLES HIERARCHY -->
+  <section data-screen-label="04 Roles">
+    <div class="chrome">
+      <span>03 / იერარქია</span>
+      <span>როლების სტრატიფიკაცია</span>
+    </div>
+    <div class="frame">
+      <div class="eyebrow"><span class="num">§ 03</span><span class="bar"></span><span>RBAC · მკაცრად რეგლამენტირებული მოდელი</span></div>
+      <h2>ხუთი როლი, ხუთი ფარგლები.</h2>
+
+      <div class="hierarchy">
+        <div class="role-row">
+          <span class="ix">01</span>
+          <div class="name"><span class="ka">ადმინისტრატორი</span><span class="en">System Administrator</span></div>
+          <span class="desc">სრული პრივილეგია სისტემის ყველა პარამეტრზე. სამუშაო სივრცეების ფორმირება, მომხმარებელთა მართვა, AI მოდელის კონფიგურაცია, გლობალური აუდიტი.</span>
+          <span class="scope">FULL ACCESS</span>
+        </div>
+        <div class="role-row">
+          <span class="ix">02</span>
+          <div class="name"><span class="ka">ავტორი</span><span class="en">Task Creator</span></div>
+          <span class="desc">ახალი ამოცანის გენერირება. Draft სტატუსში ფლობს ცვლილებებისა და წაშლის სრულ უფლებას — კურატორის თანხმობის გარეშე.</span>
+          <span class="scope">CREATE · DRAFT R/W</span>
+        </div>
+        <div class="role-row">
+          <span class="ix">03</span>
+          <div class="name"><span class="ka">ძირითადი განმახორციელებელი</span><span class="en">Primary Performer / Owner</span></div>
+          <span class="desc">ოპერაციული შესრულება, მონაცემთა შეყვანა, KPI ფიქსაცია, დოკუმენტაციის იმპორტი. ცვლილებების მოთხოვნა კურატორის თანხმობით.</span>
+          <span class="scope">READ · UPDATE (CR)</span>
+        </div>
+        <div class="role-row">
+          <span class="ix">04</span>
+          <div class="name"><span class="ka">კურატორი</span><span class="en">Curator / Supervisor</span></div>
+          <span class="desc">შინაარსობრივი ვერიფიკაცია, Change Request-ის განხილვა, შესრულების ფინალური ვალიდაცია. პირდაპირი რედაქტირების უფლების გარეშე.</span>
+          <span class="scope">REVIEW · APPROVE</span>
+        </div>
+        <div class="role-row">
+          <span class="ix">05</span>
+          <div class="name"><span class="ka">ჩართული მხარე</span><span class="en">Stakeholder</span></div>
+          <span class="desc">გაცნობის რეჟიმი (View), კომენტარების დაფიქსირება კომუნიკაციის ველში. პარამეტრების რედაქტირების უფლების გარეშე.</span>
+          <span class="scope">READ ONLY · COMMENT</span>
+        </div>
+      </div>
+    </div>
+    <div class="footer"><span>UTMS · ROLE STRATIFICATION</span><span>§ 03</span></div>
+  </section>
+
+  <!-- 5. ACCESS MATRIX -->
+  <section data-screen-label="05 RBAC Matrix">
+    <div class="chrome">
+      <span>04 / RBAC</span>
+      <span>წვდომის მატრიცა</span>
+    </div>
+    <div class="frame">
+      <div class="eyebrow"><span class="num">§ 04</span><span class="bar"></span><span>Permission Matrix</span></div>
+      <h2>ვინ რა ოპერაციას ახორციელებს.</h2>
+
+      <table class="matrix">
+        <thead>
+          <tr>
+            <th>როლი</th>
+            <th class="c">Create</th>
+            <th class="c">Read</th>
+            <th class="c">Update</th>
+            <th class="c">Delete</th>
+            <th class="c">Approve</th>
+            <th class="c">Comment</th>
+            <th class="c">Audit</th>
+            <th class="c">AI Config</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>ადმინისტრატორი<span class="en">System Admin</span></td>
+            <td class="c"><span class="cell full">●</span></td>
+            <td class="c"><span class="cell full">●</span></td>
+            <td class="c"><span class="cell full">●</span></td>
+            <td class="c"><span class="cell full">●</span></td>
+            <td class="c"><span class="cell full">●</span></td>
+            <td class="c"><span class="cell full">●</span></td>
+            <td class="c"><span class="cell full">●</span></td>
+            <td class="c"><span class="cell full">●</span></td>
+          </tr>
+          <tr>
+            <td>ავტორი<span class="en">Task Creator</span></td>
+            <td class="c"><span class="cell full">●</span></td>
+            <td class="c"><span class="cell full">●</span></td>
+            <td class="c"><span class="cell partial">◐</span></td>
+            <td class="c"><span class="cell partial">◐</span></td>
+            <td class="c"><span class="cell none">○</span></td>
+            <td class="c"><span class="cell full">●</span></td>
+            <td class="c"><span class="cell none">○</span></td>
+            <td class="c"><span class="cell none">○</span></td>
+          </tr>
+          <tr>
+            <td>ძირ. განმახორციელებელი<span class="en">Owner</span></td>
+            <td class="c"><span class="cell none">○</span></td>
+            <td class="c"><span class="cell full">●</span></td>
+            <td class="c"><span class="cell full">●</span></td>
+            <td class="c"><span class="cell none">○</span></td>
+            <td class="c"><span class="cell none">○</span></td>
+            <td class="c"><span class="cell full">●</span></td>
+            <td class="c"><span class="cell none">○</span></td>
+            <td class="c"><span class="cell none">○</span></td>
+          </tr>
+          <tr>
+            <td>კურატორი<span class="en">Curator</span></td>
+            <td class="c"><span class="cell none">○</span></td>
+            <td class="c"><span class="cell full">●</span></td>
+            <td class="c"><span class="cell none">○</span></td>
+            <td class="c"><span class="cell none">○</span></td>
+            <td class="c"><span class="cell full">●</span></td>
+            <td class="c"><span class="cell full">●</span></td>
+            <td class="c"><span class="cell partial">◐</span></td>
+            <td class="c"><span class="cell none">○</span></td>
+          </tr>
+          <tr>
+            <td>ჩართული მხარე<span class="en">Stakeholder</span></td>
+            <td class="c"><span class="cell none">○</span></td>
+            <td class="c"><span class="cell full">●</span></td>
+            <td class="c"><span class="cell none">○</span></td>
+            <td class="c"><span class="cell none">○</span></td>
+            <td class="c"><span class="cell none">○</span></td>
+            <td class="c"><span class="cell full">●</span></td>
+            <td class="c"><span class="cell none">○</span></td>
+            <td class="c"><span class="cell none">○</span></td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div style="display:flex;gap:48px;margin-top:32px;font-family:'JetBrains Mono',monospace;font-size:13px;letter-spacing:0.16em;text-transform:uppercase;color:var(--cream-dim);">
+        <span><span class="cell full" style="display:inline-flex;width:22px;height:22px;font-size:11px;margin-right:10px;vertical-align:middle;">●</span> Full</span>
+        <span><span class="cell partial" style="display:inline-flex;width:22px;height:22px;font-size:11px;margin-right:10px;vertical-align:middle;">◐</span> Conditional</span>
+        <span><span class="cell none" style="display:inline-flex;width:22px;height:22px;font-size:11px;margin-right:10px;vertical-align:middle;">○</span> Restricted</span>
+        <span style="margin-left:auto;">Space Isolation · Action Logging · Timestamp Trace</span>
+      </div>
+    </div>
+    <div class="footer"><span>UTMS · ACCESS CONTROL</span><span>§ 04</span></div>
+  </section>
+
+  <!-- 6. STATE MACHINE -->
+  <section data-screen-label="06 Lifecycle">
+    <div class="chrome">
+      <span>05 / სასიცოცხლო ციკლი</span>
+      <span>State Machine</span>
+    </div>
+    <div class="frame">
+      <div class="eyebrow"><span class="num">§ 05</span><span class="bar"></span><span>ამოცანის სტატუსები</span></div>
+      <h2>შვიდი მდგომარეობა, ერთი მკაცრი მიმართულება.</h2>
+
+      <div class="sm-grid">
+        <div class="sm-node">
+          <div>
+            <div class="idx">01 · DRAFT</div>
+            <h3>პროექტი</h3>
+            <div class="en">Draft</div>
+            <p class="meta">საწყისი ეტაპი. ხილვადია მხოლოდ ავტორისთვის. არ აისახება აგრეგირებულ ანგარიშგებაში.</p>
+          </div>
+          <div class="actor">→ Author</div>
+        </div>
+        <div class="sm-node">
+          <div>
+            <div class="idx">02 · PENDING</div>
+            <h3>შესრულების მოლოდინში</h3>
+            <div class="en">Pending Impl.</div>
+            <p class="meta">გააქტიურებულია, თუმცა დაწყების კალენდარული ვადა ჯერ არ დამდგარა.</p>
+          </div>
+          <div class="actor">→ Author</div>
+        </div>
+        <div class="sm-node">
+          <div>
+            <div class="idx">03 · ACTIVE</div>
+            <h3>მიმდინარე</h3>
+            <div class="en">In Progress</div>
+            <p class="meta">აქტიური ფაზა — დროის ათვლა და ანგარიშგებაში ასახვა. KPI რეგულარული განახლება.</p>
+          </div>
+          <div class="actor">⚙ Auto / Owner</div>
+        </div>
+        <div class="sm-node paused">
+          <div>
+            <div class="idx">04 · LOCKED</div>
+            <h3>ცვლილების მოლოდინში</h3>
+            <div class="en">Pending CR</div>
+            <p class="meta">Change Request — ამოცანა იბლოკება რედაქტირებისთვის კურატორის გადაწყვეტილებამდე.</p>
+          </div>
+          <div class="actor">→ Curator</div>
+        </div>
+        <div class="sm-node">
+          <div>
+            <div class="idx">05 · REVIEW</div>
+            <h3>დამტკიცების მოლოდინში</h3>
+            <div class="en">Pending Approval</div>
+            <p class="meta">სამუშაოს დასრულების დეკლარაცია. რედაქტირება იზღუდება, კურატორი ვალიდირებს.</p>
+          </div>
+          <div class="actor">→ Curator</div>
+        </div>
+        <div class="sm-node terminal">
+          <div>
+            <div class="idx">06 · FINAL</div>
+            <h3>დამტკიცებული</h3>
+            <div class="en">Approved</div>
+            <p class="meta">Read-only ყველასთვის. ფიქსირდება არქივში და სემესტრულ Snapshot-ში.</p>
+          </div>
+          <div class="actor">⚙ Auto</div>
+        </div>
+        <div class="sm-node paused">
+          <div>
+            <div class="idx">07 · PAUSED</div>
+            <h3>შეჩერებული</h3>
+            <div class="en">Suspended</div>
+            <p class="meta">დროებითი შეჩერება — ვადების კონტროლი წყდება, ანგარიშგებაში ასახვა გრძელდება.</p>
+          </div>
+          <div class="actor">→ Owner</div>
+        </div>
+      </div>
+
+      <div class="sm-legend">
+        <span><span class="sw" style="background:var(--gold);"></span>აქტიური ნაკადი</span>
+        <span><span class="sw" style="background:var(--rust);"></span>დაბლოკილი / შეჩერებული</span>
+        <span><span class="sw" style="background:var(--green);"></span>დასრულებული</span>
+        <span style="margin-left:auto;">წაშლა შეუძლებელია → Draft-ის გარდა · დაბრუნება Draft-ში დაუშვებელია</span>
+      </div>
+    </div>
+    <div class="footer"><span>UTMS · LIFECYCLE</span><span>§ 05</span></div>
+  </section>
+
+  <!-- 7. TASK ANATOMY -->
+  <section data-screen-label="07 Anatomy">
+    <div class="chrome">
+      <span>06 / მონაცემთა მოდელი</span>
+      <span>ამოცანის ანატომია</span>
+    </div>
+    <div class="frame">
+      <div class="eyebrow"><span class="num">§ 06</span><span class="bar"></span><span>Object Schema</span></div>
+      <h2>ერთი ამოცანა — ექვსი მონაცემთა ბლოკი.</h2>
+
+      <div class="anatomy">
+        <div class="field-list">
+          <div class="field">
+            <span class="k">01 · ID</span>
+            <span class="v"><b>იდენტიფიკაცია & ლოკალიზაცია</b><span>უნიკალური ალფანუმერული კოდი ფორმატით <span class="mono gold">SPACE-YYYY-INCREMENT</span>, ავტომატური ასოცირება დეპარტამენტთან.</span></span>
+          </div>
+          <div class="field">
+            <span class="k">02 · CONTENT</span>
+            <span class="v"><b>დეკლარაციული ბლოკი</b><span>დასახელება + დეტალური აღწერა Rich Text სტანდარტით (ცხრილები, ჰიპერბმულები).</span></span>
+          </div>
+          <div class="field">
+            <span class="k">03 · ROLES</span>
+            <span class="v"><b>როლები & პასუხისმგებლობა</b><span>Creator, Owner, Curator (იერარქიულად დანიშნული) და Stakeholders-ის მასივი.</span></span>
+          </div>
+          <div class="field">
+            <span class="k">04 · TIME</span>
+            <span class="v"><b>დროითი ვალიდაცია</b><span>start_date / end_date — ISO 8601. ქვე-ამოცანა მკაცრად მშობელი ამოცანის ჩარჩოებში.</span></span>
+          </div>
+          <div class="field">
+            <span class="k">05 · FINANCE</span>
+            <span class="v"><b>ფინანსური სეგმენტი</b><span>allocated_budget ეროვნულ ვალუტაში (₾). ქვე-ამოცანების კასკადური აგრეგაცია.</span></span>
+          </div>
+          <div class="field" style="border-bottom:none;">
+            <span class="k">06 · KPI</span>
+            <span class="v"><b>ეფექტურობის ინდიკატორები</b><span>Base · Target · Current — რეალურ დროში პროგრესული ვიზუალიზაცია.</span></span>
+          </div>
+        </div>
+
+        <div class="schema-card">
+          <div class="h"><span>task.json</span><span>schema/v1</span></div>
+          <div class="row"><span class="key">uid</span><span class="val">"FAC-2025-00184"</span></div>
+          <div class="row"><span class="key">title</span><span class="val">"კონფერენცია…"</span></div>
+          <div class="row"><span class="key">space</span><span class="val">"FAC.CS"</span></div>
+          <div class="row"><span class="key">creator_id</span><span class="val">"u_8821"</span></div>
+          <div class="row"><span class="key">primary_performer</span><span class="val">"u_9043"</span></div>
+          <div class="row"><span class="key">curator_id</span><span class="val">"u_4112"</span></div>
+          <div class="row"><span class="key">stakeholders[]</span><span class="val">3 users</span></div>
+          <div class="row"><span class="key">start_date</span><span class="val">"2025-10-01"</span></div>
+          <div class="row"><span class="key">end_date</span><span class="val">"2026-02-15"</span></div>
+          <div class="row"><span class="key">allocated_budget</span><span class="val">₾ 42,000</span></div>
+          <div class="row"><span class="key">kpi.base</span><span class="val">0</span></div>
+          <div class="row"><span class="key">kpi.target</span><span class="val">5</span></div>
+          <div class="row"><span class="key">kpi.current</span><span class="val">2</span></div>
+          <div class="row"><span class="key">status</span><span class="val">"IN_PROGRESS"</span></div>
+          <div class="row"><span class="key">tags[]</span><span class="val">["კვლევა","AI"]</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="footer"><span>UTMS · DATA MODEL</span><span>§ 06</span></div>
+  </section>
+
+  <!-- 8. BUSINESS RULES -->
+  <section data-screen-label="08 Business Rules">
+    <div class="chrome">
+      <span>07 / ბიზნეს წესები</span>
+      <span>BR-01 ... BR-04</span>
+    </div>
+    <div class="frame">
+      <div class="eyebrow"><span class="num">§ 07</span><span class="bar"></span><span>ვალიდაციის წესები</span></div>
+      <h2>ოთხი წესი, რომელიც სისტემას უძრავად ინარჩუნებს.</h2>
+
+      <div class="br-grid">
+        <div class="br-card">
+          <div class="code">BR-01 · TIMELINE INTEGRITY</div>
+          <h3>დროითი მთლიანობა & კასკადი</h3>
+          <p>ქვე-ამოცანის ინტერვალი მკაცრად მშობელი ამოცანის ჩარჩოებში. მშობელი ავტომატურად ფართოვდება ქვე-ამოცანების ექსტრემუმებზე — Bottom-Up.</p>
+          <div class="formula">Parent.start = min(Sub.start) &nbsp;·&nbsp; Parent.end = max(Sub.end)</div>
+        </div>
+        <div class="br-card">
+          <div class="code">BR-02 · FISCAL GOVERNANCE</div>
+          <h3>ბიუჯეტის ჭერი</h3>
+          <p>რეკურსიული ფისკალური კონტროლი — ქვე-ამოცანების ჯამური ბიუჯეტი ვერ აღემატება მშობელი ამოცანის ლიმიტს. დეფიციტი → ოპერაცია იბლოკება.</p>
+          <div class="formula">Σ SubTask.budget &nbsp;≤&nbsp; ParentTask.budget</div>
+        </div>
+        <div class="br-card">
+          <div class="code">BR-03 · ACCOUNTABILITY</div>
+          <h3>პასუხისმგებლობის გარანტი</h3>
+          <p>Draft-იდან ტრანზიციისას, თუ assignee ცარიელია — სისტემა ავტომატურად ანიჭებს როლს creator-ს. არცერთი ამოცანა არ რჩება პასუხისმგებელის გარეშე.</p>
+          <div class="formula">if (assignee == null) → assignee = creator</div>
+        </div>
+        <div class="br-card">
+          <div class="code">BR-04 · KPI SYNCHRONIZATION</div>
+          <h3>პროგრესის ჰიბრიდული მართვა</h3>
+          <p>Calculated — ავტომატური აგრეგაცია ქვე-ამოცანებიდან. Independent — ხელით შეყვანა. ყველა Sub == Completed → მშობელი → "Ready for Verification".</p>
+          <div class="formula">Parent.progress = Σ(Sub.progress · weight) ∨ manual</div>
+        </div>
+      </div>
+    </div>
+    <div class="footer"><span>UTMS · BUSINESS RULES</span><span>§ 07</span></div>
+  </section>
+
+  <!-- 9. CHANGE REQUEST FLOW -->
+  <section data-screen-label="09 Change Request">
+    <div class="chrome">
+      <span>08 / Change Request</span>
+      <span>In-line Editing Workflow</span>
+    </div>
+    <div class="frame">
+      <div class="eyebrow"><span class="num">§ 08</span><span class="bar"></span><span>ცვლილებების მართვა</span></div>
+      <h2>In-line რედაქტირება ინტეგრირებული დადასტურებით.</h2>
+      <p class="lede" style="margin-top:24px;max-width:1500px;">ვადების თვითნებური ცვლილების პრევენციის მიზნით, თითოეული მოდიფიკაცია გადის ხუთსაფეხუროვან ფორმალურ პროცედურას — დასაბუთებიდან აუდიტის ჟურნალამდე.</p>
+
+      <div class="flow">
+        <div class="fstep">
+          <div class="fnum">01 · INPUT</div>
+          <h3>პირდაპირი რედაქტირება</h3>
+          <p>შემსრულებელი ცვლის მონაცემს in-line. AI სთავაზობს არგუმენტირებულ დასაბუთებას.</p>
+          <div class="actor">Owner</div>
+        </div>
+        <div class="fstep">
+          <div class="fnum">02 · LOCK</div>
+          <h3>Pending State</h3>
+          <p>ველი იღებს "Proposed" სტატუსს — ნარინჯისფერი ინდიკაცია. ამოცანა Locked state-ში.</p>
+          <div class="actor">System</div>
+        </div>
+        <div class="fstep">
+          <div class="fnum">03 · NOTIFY</div>
+          <h3>კურატორის ნოტიფიკაცია</h3>
+          <p>კურატორი იღებს შეტყობინებას პირდაპირი ბმულით. Side-by-side ხედი — ძველი vs. ახალი.</p>
+          <div class="actor">System → Curator</div>
+        </div>
+        <div class="fstep">
+          <div class="fnum">04 · REVIEW</div>
+          <h3>AI რეკომენდაცია</h3>
+          <p>AI აწვდის ვალიდაციის შეფასებას — მაგ. „ბიუჯეტი ჯდება ლიმიტებში". კურატორი იღებს გადაწყვეტილებას.</p>
+          <div class="actor">Curator + AI</div>
+        </div>
+        <div class="fstep">
+          <div class="fnum">05 · COMMIT</div>
+          <h3>Audit Trail</h3>
+          <p>დასტურის შემდეგ მონაცემი ხდება ძირითადი, ნარინჯისფერი ჩარჩო ქრება, ცვლილება ფიქსირდება ჟურნალში.</p>
+          <div class="actor">System</div>
+        </div>
+      </div>
+    </div>
+    <div class="footer"><span>UTMS · CHANGE REQUEST WORKFLOW</span><span>§ 08</span></div>
+  </section>
+
+  <!-- 10. VISUAL MODULES -->
+  <section data-screen-label="10 Visual Modules">
+    <div class="chrome">
+      <span>09 / ვიზუალური მოდულები</span>
+      <span>Gantt · Kanban · Dashboards</span>
+    </div>
+    <div class="frame">
+      <div class="eyebrow"><span class="num">§ 09</span><span class="bar"></span><span>ანალიტიკური რეპრეზენტაცია</span></div>
+      <h2>სამი ხედი — ერთი მონაცემთა წყაროდან.</h2>
+
+      <div class="vis-grid">
+        <div class="mock">
+          <div class="mtitle">
+            <h3>Gantt Engine — დროითი ბმები</h3>
+            <span class="tag">FS · SS · DRAG-AND-DROP</span>
+          </div>
+          <div class="gantt">
+            <div class="glabel">სემესტრის გახსნა</div>
+            <div class="gtrack"><div class="gbar b1"></div></div>
+            <div class="glabel">↳ პროგრამის შედგენა</div>
+            <div class="gtrack"><div class="gbar b2"></div></div>
+            <div class="glabel">↳ მონაწილეთა რეგისტრაცია</div>
+            <div class="gtrack"><div class="gbar b3"></div></div>
+            <div class="glabel">კონფერენცია</div>
+            <div class="gtrack"><div class="gbar b4"></div></div>
+            <div class="glabel">↳ ლექციები</div>
+            <div class="gtrack"><div class="gbar b5"></div></div>
+            <div class="glabel">გამოცემა & არქივი</div>
+            <div class="gtrack"><div class="gbar b6"></div></div>
+            <div></div>
+            <div class="gscale"><span>OCT</span><span>NOV</span><span>DEC</span><span>JAN</span><span>FEB</span><span>MAR</span></div>
+          </div>
+          <p style="font-size:15px;color:var(--cream-dim);margin-top:24px;line-height:1.5;">იერარქიული კავშირები და დამოკიდებულებები (Dependency) კრძალავს მომდევნო ფაზის დაწყებას წინა ფაზის დასრულების გარეშე.</p>
+        </div>
+
+        <div class="mock">
+          <div class="mtitle">
+            <h3>Kanban — სტატუსობრივი დაფა</h3>
+            <span class="tag">KPI · ASSIGNEE</span>
+          </div>
+          <div class="kanban">
+            <div class="kcol">
+              <div class="khead">In Progress · 4</div>
+              <div class="kcard">
+                <div class="kt">FAC-2025-0184</div>
+                <div class="kk">სასემინარო ციკლი</div>
+                <div class="kprog"><i style="width:62%"></i></div>
+              </div>
+              <div class="kcard b">
+                <div class="kt">ADM-2025-0091</div>
+                <div class="kk">ბიუჯეტის რევიზია</div>
+                <div class="kprog"><i style="width:38%"></i></div>
+              </div>
+              <div class="kcard r">
+                <div class="kt">FAC-2025-0203</div>
+                <div class="kk">ლაბორატორიული აღჭ.</div>
+                <div class="kprog"><i style="width:18%;background:var(--rust)"></i></div>
+              </div>
+            </div>
+            <div class="kcol">
+              <div class="khead">Pending Review · 2</div>
+              <div class="kcard">
+                <div class="kt">FAC-2025-0177</div>
+                <div class="kk">სტატიის გამოცემა</div>
+                <div class="kprog"><i style="width:100%"></i></div>
+              </div>
+              <div class="kcard b">
+                <div class="kt">FAC-2025-0166</div>
+                <div class="kk">სტუდენტთა გამოკითხვა</div>
+                <div class="kprog"><i style="width:100%"></i></div>
+              </div>
+            </div>
+            <div class="kcol">
+              <div class="khead">Approved · 3</div>
+              <div class="kcard g">
+                <div class="kt">FAC-2025-0142</div>
+                <div class="kk">სილაბუსების განახლება</div>
+                <div class="kprog"><i style="width:100%;background:var(--green)"></i></div>
+              </div>
+              <div class="kcard g">
+                <div class="kt">ADM-2025-0058</div>
+                <div class="kk">ვებინარის ციკლი</div>
+                <div class="kprog"><i style="width:100%;background:var(--green)"></i></div>
+              </div>
+              <div class="kcard g">
+                <div class="kt">FAC-2025-0131</div>
+                <div class="kk">გრანტის ანგარიში</div>
+                <div class="kprog"><i style="width:100%;background:var(--green)"></i></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="footer"><span>UTMS · VISUAL ANALYTICS</span><span>§ 09</span></div>
+  </section>
+
+  <!-- 11. DEEPSEEK AI -->
+  <section data-screen-label="11 AI Layer">
+    <div class="chrome">
+      <span>10 / DeepSeek</span>
+      <span>AI Layer</span>
+    </div>
+    <div class="frame">
+      <div class="eyebrow"><span class="num">§ 10</span><span class="bar"></span><span>ინტეგრირებული ინტელექტი</span></div>
+      <h2>DeepSeek — გადაწყვეტილების მხარდამჭერი ფენა.</h2>
+
+      <div class="ai-grid">
+        <div class="ai-list">
+          <div class="ai-item">
+            <span class="ic">PROMPT<br>→ TASK</span>
+            <div>
+              <h3>ამოცანის ავტო-გენერატორი</h3>
+              <p>მოკლე იდეიდან სრულყოფილი ამოცანის სტრუქტურა — ქვე-ამოცანების, თეგებისა და ვადების სუგესტიით.</p>
+            </div>
+          </div>
+          <div class="ai-item">
+            <span class="ic">RISK<br>DETECT</span>
+            <div>
+              <h3>პროგნოზული ანალიტიკა</h3>
+              <p>დედლაინის გადაცილების პროგნოზირება მიმდინარე ტემპის მიხედვით — Early Warning Signal.</p>
+            </div>
+          </div>
+          <div class="ai-item">
+            <span class="ic">BUDGET<br>OPT.</span>
+            <div>
+              <h3>რესურსების ოპტიმიზაცია</h3>
+              <p>რეკომენდაცია ბიუჯეტის გადანაწილების შესახებ სამუშაო სივრცეებს შორის.</p>
+            </div>
+          </div>
+          <div class="ai-item">
+            <span class="ic">CR<br>JUSTIFY</span>
+            <div>
+              <h3>Change Request-ის ფორმულირება</h3>
+              <p>ცვლილების მოთხოვნისას AI სთავაზობს არგუმენტირებულ ფორმულირებას შემსრულებელს და ვალიდაციის შენიშვნას კურატორს.</p>
+            </div>
+          </div>
+          <div class="ai-item" style="border-bottom:none;">
+            <span class="ic">SNAPSHOT<br>SUMMARY</span>
+            <div>
+              <h3>სემესტრის ტექსტური შეჯამება</h3>
+              <p>Snapshot-ის საფუძველზე ეფექტურობის ანგარიში ბუნებრივ ენაზე — წინა პერიოდთან Benchmarking-ით.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="terminal">
+          <div class="h"><span>deepseek.copilot</span><span>UTMS / TASK FAC-2025-0184</span></div>
+          <div><span class="prompt">›</span> <span class="hl">გამიგენერირე ქვე-ამოცანები კონფერენციისთვის</span></div>
+          <div style="margin-top:14px;" class="resp">└─ შემოთავაზებული ქვე-ამოცანები (4):</div>
+          <div class="resp">&nbsp;&nbsp;&nbsp;01 პროგრამული კომიტეტის ფორმირება <span class="gold">· 8 დღე</span></div>
+          <div class="resp">&nbsp;&nbsp;&nbsp;02 Call for Papers &amp; რეცენზია <span class="gold">· 45 დღე</span></div>
+          <div class="resp">&nbsp;&nbsp;&nbsp;03 ლოგისტიკა &amp; რეგისტრაცია <span class="gold">· 21 დღე</span></div>
+          <div class="resp">&nbsp;&nbsp;&nbsp;04 პოსტ-ივენთ პუბლიკაცია <span class="gold">· 30 დღე</span></div>
+          <div style="margin-top:18px;padding-top:14px;border-top:1px dashed var(--gold-dim);" class="resp">
+            <span class="prompt">⚠</span> <span class="hl">რისკი:</span> ფაზა 02 ფარავს ფაზა 03-ის 12 დღეს — FS კონფლიქტი.
+          </div>
+          <div class="resp" style="margin-top:8px;"><span class="prompt">›</span> სუგესტია — Parent.end_date +14 დღე</div>
+          <div style="margin-top:24px;font-size:11px;letter-spacing:0.2em;color:var(--cream-dim);">█ AI PRIVACY LAYER — PII ANONYMIZED PRE-CALL</div>
+        </div>
+      </div>
+    </div>
+    <div class="footer"><span>UTMS · AI INTEGRATION</span><span>§ 10</span></div>
+  </section>
+
+  <!-- 12. SOP PROCEDURES -->
+  <section data-screen-label="12 SOP">
+    <div class="chrome">
+      <span>11 / SOP</span>
+      <span>Standard Operating Procedures</span>
+    </div>
+    <div class="frame">
+      <div class="eyebrow"><span class="num">§ 11</span><span class="bar"></span><span>P-01 ... P-08</span></div>
+      <h2>რვა სტანდარტული პროცედურა — ინიცირებიდან არქივირებამდე.</h2>
+
+      <div class="sop-grid">
+        <div class="sop">
+          <div class="pid">P-01 · INIT</div>
+          <h3>ინიცირება & დრაფტირება</h3>
+          <p>მეტამონაცემები, ბიუჯეტის ჭერი, KPI კონფიგურაცია, Save as Draft.</p>
+          <div class="who">Task Creator</div>
+        </div>
+        <div class="sop">
+          <div class="pid">P-02 · ACTIVATE</div>
+          <h3>აქტივაცია & დელეგირება</h3>
+          <p>Assignee-ის შერჩევა, კურატორის იერარქიული ინიციალიზაცია, ნოტიფიკაცია.</p>
+          <div class="who">Creator + System</div>
+        </div>
+        <div class="sop">
+          <div class="pid">P-03 · DECOMPOSE</div>
+          <h3>ქვე-ამოცანები & ბიუჯეტი</h3>
+          <p>3-დონიანი დეკომპოზიცია, ფისკალური მმართველობა, კასკადური აგრეგაცია.</p>
+          <div class="who">Owner + Curator</div>
+        </div>
+        <div class="sop">
+          <div class="pid">P-04 · CHANGE</div>
+          <h3>ვადების ცვლილება (CR)</h3>
+          <p>ფორმალური ინიცირება, დასაბუთება, Locked state, კურატორის რევიზია.</p>
+          <div class="who">Owner → Curator</div>
+        </div>
+        <div class="sop">
+          <div class="pid">P-05 · KPI</div>
+          <h3>KPI განახლება & ტრეკინგი</h3>
+          <p>აქტუალიზაცია, Traffic Lights (🟢 70+ / 🟡 30-70 / 🔴 -30), Burn-down.</p>
+          <div class="who">Owner</div>
+        </div>
+        <div class="sop">
+          <div class="pid">P-06 · TAGS</div>
+          <h3>თეგების მართვა</h3>
+          <p>Fuzzy Search, დუბლირების პრევენცია, კატეგორიზაცია გლობალურ ჯგუფებად.</p>
+          <div class="who">All Users + AI</div>
+        </div>
+        <div class="sop">
+          <div class="pid">P-07 · SNAPSHOT</div>
+          <h3>სემესტრული Snapshot</h3>
+          <p>პერიოდის დახურვა, ბაზის ფიქსაცია, PDF/Excel რეპორტი, Benchmarking.</p>
+          <div class="who">System Admin</div>
+        </div>
+        <div class="sop">
+          <div class="pid">P-08 · APPROVE</div>
+          <h3>ვერიფიკაცია & დასრულება</h3>
+          <p>დასრულების დეკლარაცია, იერარქიული ვალიდაცია, Immutable State.</p>
+          <div class="who">Owner → Curator</div>
+        </div>
+      </div>
+    </div>
+    <div class="footer"><span>UTMS · OPERATING PROCEDURES</span><span>§ 11</span></div>
+  </section>
+
+  <!-- 13. CLOSING -->
+  <section data-screen-label="13 Summary">
+    <div class="bg-grid"></div>
+    <div class="chrome">
+      <span>12 / შემაჯამებელი</span>
+      <span>Closing</span>
+    </div>
+    <div class="frame">
+      <div class="eyebrow"><span class="num">§ 12</span><span class="bar"></span><span>შემაჯამებელი ხედვა</span></div>
+      <h2 style="font-size:78px;max-width:1500px;">UTMS აერთიანებს დისციპლინას, გამჭვირვალობას და ინტელექტს — ერთიან, აუდიტირებად პლატფორმაში.</h2>
+
+      <div class="summary">
+        <div class="pillar">
+          <div class="pnum">01 · GOVERNANCE</div>
+          <h3>დისციპლინა</h3>
+          <p>RBAC, ბიზნეს წესები და სტრუქტურირებული სასიცოცხლო ციკლი ინსტიტუციური წესრიგისთვის.</p>
+        </div>
+        <div class="pillar">
+          <div class="pnum">02 · TRANSPARENCY</div>
+          <h3>გამჭვირვალობა</h3>
+          <p>Audit Trail, Snapshot-ები და ფისკალური ჭერი — ყოველი გადაწყვეტილების ისტორიული კვალი.</p>
+        </div>
+        <div class="pillar">
+          <div class="pnum">03 · INTELLIGENCE</div>
+          <h3>ინტელექტი</h3>
+          <p>DeepSeek AI — პროგნოზული ანალიტიკა, Copilot და გადაწყვეტილების მხარდაჭერა.</p>
+        </div>
+      </div>
+
+      <div class="stats-row">
+        <div class="stat-block"><span class="big">5</span><span class="lab">მომხმარებლის როლი</span></div>
+        <div class="stat-block"><span class="big">7</span><span class="lab">სტატუსი</span></div>
+        <div class="stat-block"><span class="big">4</span><span class="lab">ბიზნეს წესი</span></div>
+        <div class="stat-block"><span class="big">8</span><span class="lab">SOP პროცედურა</span></div>
+        <div class="stat-block"><span class="big">3</span><span class="lab">ვიზუალური მოდული</span></div>
+        <div class="stat-block"><span class="big">∞</span><span class="lab">აუდიტირებადობა</span></div>
+      </div>
+    </div>
+    <div class="footer"><span>UTMS · v1.0 · TECHNICAL SPECIFICATION</span><span>FIN.</span></div>
+  </section>
+
+</deck-stage>
+
+</body>
+</html>
