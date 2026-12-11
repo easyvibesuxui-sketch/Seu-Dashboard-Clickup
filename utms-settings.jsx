@@ -742,7 +742,7 @@ const UsersPanel = ({ role, onToast }) => {
           <thead>
             <tr>
               {['მომხმარებელი','თანამდებობა','წყარო','როლი','სტატუსი'].map((c, i) => (
-                <th key={c} style={{ textAlign: i >= 2 && i <= 2 ? 'center' : 'left', padding: '12px 20px', fontFamily: 'HelveticaNeueGEO, HelveticaWorld, sans-serif', fontSize: 12, letterSpacing: '0.08em', textTransform: 'uppercase', color: 'var(--muted)', background: 'var(--panel-2)', borderBottom: '1px solid var(--line)', whiteSpace: 'nowrap' }}>{c}</th>
+                <th key={c} style={{ textAlign: i >= 2 && i <= 2 ? 'center' : 'left', padding: '12px 20px', fontFamily: 'HelveticaNeueGEO, HelveticaWorld, Noto Sans Georgian, sans-serif', fontSize: 12, letterSpacing: '0.08em', textTransform: 'uppercase', color: 'var(--muted)', background: 'var(--panel-2)', borderBottom: '1px solid var(--line)', whiteSpace: 'nowrap' }}>{c}</th>
               ))}
             </tr>
           </thead>
@@ -914,9 +914,9 @@ const RBACPanel = () => {
           <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 12.5 }}>
             <thead>
               <tr>
-                <th style={{ textAlign: 'left', padding: '14px 20px', fontFamily: 'HelveticaNeueGEO, HelveticaWorld, sans-serif', fontSize: 12, letterSpacing: '0.1em', textTransform: 'uppercase', color: 'var(--muted)', background: 'var(--panel-2)', borderBottom: '1px solid var(--line)' }}>როლი</th>
+                <th style={{ textAlign: 'left', padding: '14px 20px', fontFamily: 'HelveticaNeueGEO, HelveticaWorld, Noto Sans Georgian, sans-serif', fontSize: 12, letterSpacing: '0.1em', textTransform: 'uppercase', color: 'var(--muted)', background: 'var(--panel-2)', borderBottom: '1px solid var(--line)' }}>როლი</th>
                 {cols.map(c => (
-                  <th key={c} style={{ textAlign: 'center', padding: '14px 8px', fontFamily: 'HelveticaNeueGEO, HelveticaWorld, sans-serif', fontSize: 12, letterSpacing: '0.06em', textTransform: 'uppercase', color: 'var(--muted)', background: 'var(--panel-2)', borderBottom: '1px solid var(--line)' }}>{c}</th>
+                  <th key={c} style={{ textAlign: 'center', padding: '14px 8px', fontFamily: 'HelveticaNeueGEO, HelveticaWorld, Noto Sans Georgian, sans-serif', fontSize: 12, letterSpacing: '0.06em', textTransform: 'uppercase', color: 'var(--muted)', background: 'var(--panel-2)', borderBottom: '1px solid var(--line)' }}>{c}</th>
                 ))}
               </tr>
             </thead>

@@ -1,0 +1,7 @@
+fonts/noto-sans-georgian.woff2 and fonts/noto-serif-georgian.woff2 (Georgian subset)
+
+Noto Sans Georgian and Noto Serif Georgian
+Copyright 2022 The Noto Project Authors (https://github.com/notofonts/georgian)
+
+These fonts are licensed under the SIL Open Font License, Version 1.1.
+Full license text: https://openfontlicense.org/open-font-license-official-text/

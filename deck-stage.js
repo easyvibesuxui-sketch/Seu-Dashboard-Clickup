@@ -95,7 +95,7 @@
       display: block;
       background: #000;
       color: #fff;
-      font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Helvetica, Arial, sans-serif;
+      font-family: Noto Sans Georgian, -apple-system, BlinkMacSystemFont, "Helvetica Neue", Helvetica, Arial, sans-serif;
       overflow: hidden;
     }
     /* connectedCallback holds this until document.fonts.ready (capped 2s) so
@@ -232,7 +232,7 @@
       min-width: 16px;
       height: 16px;
       padding: 0 4px;
-      font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+      font-family: Noto Sans Georgian, ui-monospace, "SF Mono", Menlo, Consolas, monospace;
       font-size: 10px;
       line-height: 1;
       color: rgba(255,255,255,0.88);

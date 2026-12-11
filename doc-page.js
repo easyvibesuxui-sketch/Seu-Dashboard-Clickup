@@ -187,7 +187,7 @@
       background: #f5f5f4;
       padding: 48px 24px;
       box-sizing: border-box;
-      font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+      font-family: Noto Sans Georgian, -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
       --doc-page-w: 8.5in;
       --doc-page-h: 11in;
       --doc-page-margin: 0.75in;

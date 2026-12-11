@@ -32,7 +32,7 @@
 .ms-av{position:relative;display:inline-flex;flex:none;}
 .ms-av .on{position:absolute;right:0;bottom:0;width:12px;height:12px;border-radius:50%;background:var(--green);border:2px solid var(--panel);}
 .ms-jb{position:relative;display:inline-flex;align-items:center;justify-content:center;border-radius:50%;background:#0B1C3F;color:#F7C24F;flex:none;}
-.ms-jb i{position:absolute;bottom:-3px;right:-5px;font-style:normal;font-family:ui-monospace,Menlo,monospace;font-size:9px;font-weight:700;background:var(--accent);color:#261500;border-radius:6px;padding:1px 4px;border:2px solid var(--panel);line-height:1.1;}
+.ms-jb i{position:absolute;bottom:-3px;right:-5px;font-style:normal;font-family:Noto Sans Georgian,ui-monospace,Menlo,monospace;font-size:9px;font-weight:700;background:var(--accent);color:#261500;border-radius:6px;padding:1px 4px;border:2px solid var(--panel);line-height:1.1;}
 /* conversation */
 .ms-conv{position:relative;display:flex;flex-direction:column;min-height:0;min-width:0;flex:1;background:var(--panel);}
 .ms-ch{display:flex;align-items:center;gap:4px;padding:8px 8px 8px 10px;border-bottom:1px solid var(--line-2);}
