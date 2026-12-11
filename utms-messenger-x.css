@@ -138,3 +138,21 @@ mark.ms-hl{background:color-mix(in srgb,var(--accent) 38%,transparent);color:inh
 .mx-icnt button:hover{border-color:var(--primary);}
 .ms-info .ms-iact{margin-top:8px;}
 @media (prefers-reduced-motion:reduce){.mx-menu,.mx-search,.mx-sheet,.mx-note,.mx-lb,.mx-ctx,.mx-rxs button,.mx-bw.flash .ms-b{animation:none!important;}}
+/* ჩატები | თიქეთები გადამრთველი */
+.mx-seg{display:flex;gap:4px;margin:0 14px 8px;padding:3px;border-radius:12px;background:var(--panel-2);border:1px solid var(--line);flex:none;}
+.mx-seg button{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:6px;height:32px;border:0;border-radius:9px;background:transparent;color:var(--muted);font:inherit;font-size:13px;font-weight:600;cursor:pointer;}
+.mx-seg button:hover{color:var(--ink);}
+.mx-seg button.on{background:var(--panel);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.1);}
+.mx-seg button b{font-size:12px;min-width:18px;height:18px;border-radius:9px;background:var(--primary);color:var(--on-primary);display:inline-flex;align-items:center;justify-content:center;padding:0 5px;}
+.mx-tk{display:flex;align-items:center;gap:2px;}
+.mx-tk .ms-tr-row{flex:1;min-width:0;}
+.mx-tk-ic{width:36px;height:36px;border-radius:10px;flex:none;display:flex;align-items:center;justify-content:center;background:color-mix(in srgb,var(--sc) 14%,var(--panel));}
+.mx-tk-ic .st-dot{--sc:inherit;}
+.mx-tk-t{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;}
+.mx-tk .tx b{min-width:0;}
+.mx-tk .pv{font-size:12px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.mx-tk-src{flex:none;width:32px;height:32px;border-radius:9px;border:1px solid transparent;background:transparent;color:var(--muted);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;margin-right:4px;}
+.mx-tk-src:hover{background:var(--panel-2);border-color:var(--line);color:var(--ink);}
+.mx-tk-all{display:flex;align-items:center;justify-content:center;gap:6px;margin:8px 10px 12px;height:36px;border-radius:10px;border:1px dashed var(--line);background:transparent;color:var(--primary);font:inherit;font-size:13px;font-weight:600;cursor:pointer;}
+.mx-tk-all:hover{border-style:solid;background:var(--panel-2);}
+[data-theme="dark"] .mx-tk-all{color:var(--ink);}

@@ -553,10 +553,48 @@ function MsInfo({ tid, onNav, onClassic, onCall, onHide }) {
   );
 }
 
+// AI თიქეთების სია მესენჯერის გვერდით პანელში — იგივე, რაც ნავიგაციის „AI თიქეთები“
+const MX_TK_FLT = [['all', 'ყველა'], ['draft', 'დრაფტები'], ['open', 'ნაკადში']];
+function TicketList({ q, onNav, onPickThread }) {
+  useMS();
+  const [f, setF] = useStM('all');
+  const ql = (q || '').trim().toLowerCase();
+  const all = activeTasks().filter(t => !t.parent && t.aiSource);
+  const byF = (t) => f === 'all' || (f === 'draft' ? t.status === 'draft' : t.status !== 'draft');
+  const list = all.filter(t => byF(t) && (!ql || (t.title + ' ' + t.uid).toLowerCase().includes(ql)));
+  const nDraft = all.filter(t => t.status === 'draft').length;
+  return (
+    <div className="ms-list">
+      <div className="mx-chips" role="tablist" aria-label="თიქეთების ფილტრი">{MX_TK_FLT.map(([k, l]) => (
+        <button key={k} role="tab" aria-selected={f === k} className={f === k ? 'on' : ''} onClick={() => setF(k)}>{l}{k === 'draft' && nDraft ? <b>{nDraft}</b> : null}</button>))}</div>
+      {list.length ? <span className="ms-lh">AI თიქეთები · {list.length}</span> : null}
+      {list.map(t => {
+        const m = statusOf(t); const o = userById(t.owner);
+        return (
+          <div key={t.uid} className="mx-tk">
+            <button className="ms-tr-row" onClick={() => onNav({ view: 'task', taskId: t.uid })}>
+              <span className="mx-tk-ic" style={{ '--sc': m.dot }}><i className="st-dot"/></span>
+              <span className="tx"><b><span className="mx-tk-t">{t.title}</span></b>
+                <span className="pv">{t.uid} · {m.label}{o ? ' · ' + o.name.split(' ')[0] : ''}</span></span>
+            </button>
+            {t.aiSource.thread && MS.threads[t.aiSource.thread] ? (
+              <button className="mx-tk-src" onClick={() => onPickThread(t.aiSource.thread)} aria-label={'წყარო ჩატის გახსნა — ' + thName(MS.threads[t.aiSource.thread])} data-tip="წყარო ჩატი"><Icon n="msg" size={15}/></button>
+            ) : null}
+          </div>
+        );
+      })}
+      {!list.length ? <p className="ms-empty">{ql ? 'ვერაფერი მოიძებნა' : f === 'draft' ? 'დრაფტები არ არის' : 'AI თიქეთები ჯერ არ არის'}</p> : null}
+      <button className="mx-tk-all" onClick={() => onNav({ view: f === 'draft' ? 'draftbox' : 'aitickets' })}>{f === 'draft' ? 'ყველა დრაფტი' : 'სრული სია — AI თიქეთები'}<Icon n="arrow" size={13}/></button>
+    </div>
+  );
+}
+
 function MessengerPage({ onNav, onToast, role, onRole }) {
   const [tid, setTid] = useStM(MS.pageTid || 'jb');
   const [classic, setClassic] = useStM(false);
   const [q, setQ] = useStM('');
+  const [pane, setPaneRaw] = useStM(() => localStorage.getItem('utms.ms.pane') === 'tk' ? 'tk' : 'ch');
+  const setPane = (v) => { setPaneRaw(v); localStorage.setItem('utms.ms.pane', v); };
   const [mob, setMob] = useStM(false);
   const [callKey, setCallKey] = useStM(0);
   const [nw, setNw] = useStM(false);
@@ -573,9 +611,15 @@ function MessengerPage({ onNav, onToast, role, onRole }) {
     <div className={'msp' + (mob ? ' conv' : '') + (info ? ' info' : '')}>
       <div className="msp-side">
         {nw ? <NewChat onCancel={() => setNw(false)} onDone={(id) => { setNw(false); setIq(''); setTid(id); setMob(true); }}/> : <>
-          <header className="ms-hh"><h3>AI ასისტენტი · ჩატები</h3><button className="ms-ib" onClick={() => setNw(true)} aria-label="ახალი ჩატი" title="ახალი ჩატი / ჯგუფი"><Icon n="plus" size={18}/></button></header>
-          <label className="ms-search"><Icon n="search" size={15}/><input value={q} onChange={e => setQ(e.target.value)} placeholder="ძებნა მესენჯერში" aria-label="ძებნა"/></label>
-          <ThreadList active={tid} onPick={(id, q2) => { setIq(q2 || ''); setTid(id); setMob(true); }} q={q}/>
+          <header className="ms-hh"><h3>AI ასისტენტი</h3><button className="ms-ib" onClick={() => setNw(true)} aria-label="ახალი ჩატი" title="ახალი ჩატი / ჯგუფი"><Icon n="plus" size={18}/></button></header>
+          <div className="mx-seg" role="tablist" aria-label="გვერდითი პანელი">
+            <button role="tab" aria-selected={pane === 'ch'} className={pane === 'ch' ? 'on' : ''} onClick={() => setPane('ch')}><Icon n="msg" size={14}/>ჩატები{msUnread() ? <b>{msUnread()}</b> : null}</button>
+            <button role="tab" aria-selected={pane === 'tk'} className={pane === 'tk' ? 'on' : ''} onClick={() => setPane('tk')}><Icon n="bot" size={14}/>თიქეთები</button>
+          </div>
+          <label className="ms-search"><Icon n="search" size={15}/><input value={q} onChange={e => setQ(e.target.value)} placeholder={pane === 'tk' ? 'ძებნა თიქეთებში' : 'ძებნა მესენჯერში'} aria-label="ძებნა"/></label>
+          {pane === 'tk'
+            ? <TicketList q={q} onNav={onNav} onPickThread={(id) => { setPane('ch'); setIq(''); setTid(id); setMob(true); }}/>
+            : <ThreadList active={tid} onPick={(id, q2) => { setIq(q2 || ''); setTid(id); setMob(true); }} q={q}/>}
         </>}
       </div>
       <Conversation key={tid + ':' + callKey + ':' + iq} tid={tid} initQ={iq} onNav={onNav} onBack={mob && window.matchMedia('(max-width:760px)').matches ? () => setMob(false) : null} onInfo={() => setInfo(!info)}/>
