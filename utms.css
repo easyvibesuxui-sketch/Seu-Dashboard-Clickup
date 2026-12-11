@@ -1,8 +1,8 @@
-@font-face{font-family:"HelveticaNeueGEO",Noto Sans Georgian;src:url("uploads/HelveticaNeueLTGEO-45Light.otf") format("opentype");font-weight:300;font-style:normal;font-display:swap;}
-@font-face{font-family:"HelveticaNeueGEO",Noto Sans Georgian;src:url("uploads/HelveticaNeueLTGEO-55Roman.ttf") format("truetype");font-weight:400;font-style:normal;font-display:swap;}
-@font-face{font-family:"HelveticaNeueGEO",Noto Sans Georgian;src:url("uploads/HelveticaNeueLTGEO-75Bold.otf") format("opentype");font-weight:700;font-style:normal;font-display:swap;}
-@font-face{font-family:"HelveticaWorld",Noto Sans Georgian;src:url("uploads/HelveticaWorld-Regular.ttf") format("truetype");font-weight:400;font-style:normal;font-display:swap;}
-@font-face{font-family:"HelveticaWorld",Noto Sans Georgian;src:url("uploads/HelveticaWorld-Bold.ttf") format("truetype");font-weight:700;font-style:normal;font-display:swap;}
+@font-face{font-family:"HelveticaNeueGEO";src:url("uploads/HelveticaNeueLTGEO-45Light.otf") format("opentype");font-weight:300;font-style:normal;font-display:swap;}
+@font-face{font-family:"HelveticaNeueGEO";src:url("uploads/HelveticaNeueLTGEO-55Roman.ttf") format("truetype");font-weight:400;font-style:normal;font-display:swap;}
+@font-face{font-family:"HelveticaNeueGEO";src:url("uploads/HelveticaNeueLTGEO-75Bold.otf") format("opentype");font-weight:700;font-style:normal;font-display:swap;}
+@font-face{font-family:"HelveticaWorld";src:url("uploads/HelveticaWorld-Regular.ttf") format("truetype");font-weight:400;font-style:normal;font-display:swap;}
+@font-face{font-family:"HelveticaWorld";src:url("uploads/HelveticaWorld-Bold.ttf") format("truetype");font-weight:700;font-style:normal;font-display:swap;}
 /* ============================================================
    UTMS — design tokens, light + dark theme, app shell
    ============================================================ */
