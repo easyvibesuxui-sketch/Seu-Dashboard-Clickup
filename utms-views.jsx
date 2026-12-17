@@ -192,10 +192,10 @@ const wkRange = () => {
 };
 const WK = wkRange();
 const WK_TEST = {
-  pending: t => (t.status==='pending' || (t.progress===0 && !['approved','draft'].includes(t.status)))
+  pending: t => !!t.end && (t.status==='pending' || (t.progress===0 && !['approved','draft'].includes(t.status)))
     && new Date(t.start) <= WK.n7 && new Date(t.end) >= WK.today,
-  current: t => t.status==='in_progress' && new Date(t.start) <= WK.we && new Date(t.end) >= WK.ws,
-  overdue: t => t.progress < 100 && t.status!=='approved' && new Date(t.end) < WK.today,
+  current: t => !!t.end && t.status==='in_progress' && new Date(t.start) <= WK.we && new Date(t.end) >= WK.ws,
+  overdue: t => !!t.end && t.progress < 100 && t.status!=='approved' && new Date(t.end) < WK.today,
 };
 
 // ============ SMALL SHARED CONTROLS ============
@@ -267,7 +267,7 @@ const TasksView = ({ route, onNav, role = 'Administrator', onToast }) => {
   const srcBase = tasks;
   if (!isAi && src !== 'all') tasks = tasks.filter(t => srcMatch(src, t));
   const base = tasks;
-  const statusFilterOn = tab !== 'kanban' && filterStatuses.length > 0;
+  const statusFilterOn = filterStatuses.length > 0;
   if (statusFilterOn) tasks = tasks.filter(t => filterStatuses.includes(t.status));
 
   const statusCounts = {};
@@ -345,7 +345,6 @@ const TasksView = ({ route, onNav, role = 'Administrator', onToast }) => {
           );
         })}
       </div>
-      {tab !== 'gantt' ? (
       <div className="filter-bar">
         {!isAi && (
           <Dropdown icon="sparkle" active={src !== 'all'} width={240}
@@ -362,7 +361,7 @@ const TasksView = ({ route, onNav, role = 'Administrator', onToast }) => {
             </>)}
           </Dropdown>
         )}
-        {tab === 'kanban' && (
+        {tab === 'kanban' && !statusFilterOn && (
           <Dropdown icon="cog" active width={280}
             label={<span>სვეტები: <b>{kanCols.length}</b> / {statusKeys.length}</span>}>
             {() => (<>
@@ -386,7 +385,7 @@ const TasksView = ({ route, onNav, role = 'Administrator', onToast }) => {
             </>)}
           </Dropdown>
         )}
-        {tab === 'list' && (
+        {(tab !== 'kanban' || statusFilterOn) && (
           <Dropdown icon="filter" active={filterStatuses.length > 0} width={280}
             label={<span>სტატუსი: <b>{statusLabel}</b></span>}>
             {() => (<>
@@ -421,12 +420,6 @@ const TasksView = ({ route, onNav, role = 'Administrator', onToast }) => {
         <span className="wk-cap inline">მიმდინარე კვირა {WK.wkLabel} · ვადაგადაცილებული: {overdueN}</span>
         <button className="tb-btn primary fb-add" onClick={() => window.dispatchEvent(new CustomEvent('utms:newtask'))}><Icon n="plus" size={13}/> ახალი ამოცანა</button>
       </div>
-      ) : (
-        <div className="fb-gantt">
-          <p className="wk-cap">მიმდინარე კვირა {WK.wkLabel} · ვადაგადაცილებული: {overdueN}</p>
-          <button className="tb-btn primary fb-add" onClick={() => window.dispatchEvent(new CustomEvent('utms:newtask'))}><Icon n="plus" size={13}/> ახალი ამოცანა</button>
-        </div>
-      )}
 
       {base.length === 0
         ? (UTMS_TASKS.length === 0
@@ -452,7 +445,7 @@ const TasksView = ({ route, onNav, role = 'Administrator', onToast }) => {
           </div>
         : <>
             {tab === 'list' && <ListView tasks={tasks} onNav={onNav} groupBy={groupBy} role={role} onToast={onToast} onCreated={() => setVer(v => v + 1)}/>}
-            {tab === 'kanban' && <KanbanView tasks={tasks} onNav={onNav} cols={kanCols}/>}
+            {tab === 'kanban' && <KanbanView tasks={tasks} onNav={onNav} cols={statusFilterOn ? statusKeys.filter(k => filterStatuses.includes(k)) : kanCols}/>}
             {tab === 'gantt' && <GanttView tasks={tasks} onNav={onNav}/>}
           </>}
     </div>
@@ -493,9 +486,10 @@ function makeTask(group, groupBy, title){
     tags: [], progress: 0, parent: null, hasChildren: false, desc:'', isNew: true };
 }
 
-const dueDays  = (iso) => Math.round((new Date(iso) - new Date(GANTT_TODAY)) / 864e5);
-const dueRel   = (iso) => { const d = dueDays(iso); return d < 0 ? Math.abs(d) + ' დღე ვადის შემდეგ' : d === 0 ? 'დღეს' : d + ' დღეში'; };
-const dueClass = (iso) => { const d = dueDays(iso); return d < 0 ? ' late' : d <= 7 ? ' soon' : ''; };
+// ვადის გარეშე (AI დრაფტი) → null; new Date(null) 1970 წელია და ვადაგადაცილებად ჩანდა
+const dueDays  = (iso) => iso ? Math.round((new Date(iso) - new Date(GANTT_TODAY)) / 864e5) : null;
+const dueRel   = (iso) => { const d = dueDays(iso); return d === null ? 'ვადა არ არის' : d < 0 ? Math.abs(d) + ' დღე ვადის შემდეგ' : d === 0 ? 'დღეს' : d + ' დღეში'; };
+const dueClass = (iso) => { const d = dueDays(iso); return d === null ? ' none' : d < 0 ? ' late' : d <= 7 ? ' soon' : ''; };
 
 const LIST_PAGE = 20;
 const ListView = ({ tasks, onNav, groupBy = 'status', onCreated, role = 'Administrator', onToast }) => {
@@ -543,8 +537,10 @@ const ListView = ({ tasks, onNav, groupBy = 'status', onCreated, role = 'Adminis
                       onClick={() => onNav({ view:'task', taskId:t.uid })}
                       onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onNav({ view:'task', taskId:t.uid }); } }}>
                       <span className="cu-date" aria-hidden="true">
-                        <span>{GE_MON[new Date(t.end).getMonth()].replace('.','')}</span>
-                        <b>{String(new Date(t.end).getDate()).padStart(2,'0')}</b>
+                        {t.end ? <>
+                          <span>{GE_MON[new Date(t.end).getMonth()].replace('.','')}</span>
+                          <b>{String(new Date(t.end).getDate()).padStart(2,'0')}</b>
+                        </> : <b>—</b>}
                       </span>
                       <span className="cu-name">
                         {groupBy !== 'status' && <span className="st-dot" style={{ '--sc': UTMS_STATUS[t.status].dot }} title={UTMS_STATUS[t.status].label}/>}
@@ -559,7 +555,7 @@ const ListView = ({ tasks, onNav, groupBy = 'status', onCreated, role = 'Adminis
                       </span>
                       <span className="cu-c"><AvatarStack ids={[t.owner, t.curator, ...t.stakeholders]} max={3} label="გუნდი"/></span>
                       <span className={'cu-c cu-due' + dueClass(t.end)}>
-                        <em>{dueDays(t.end) < 0
+                        <em>{t.end && dueDays(t.end) < 0
                           ? <><Icon n="clock" size={10}/>{Math.abs(dueDays(t.end))} დღე</>
                           : dueRel(t.end)}</em>
                       </span>
@@ -718,12 +714,12 @@ const GanttView = ({ tasks, onNav }) => {
             <div className="track" style={{ minHeight: 52 }}>
               <span className="cell"/><span className="cell"/><span className="cell"/>
               <span className="cell"/><span className="cell"/><span className="cell"/>
-              <button className="gbar" onClick={() => onNav({ view:'task', taskId: t.uid })}
+              {t.start && t.end ? <button className="gbar" onClick={() => onNav({ view:'task', taskId: t.uid })}
                 aria-label={`${t.title} — ${t.start}-დან ${t.end}-მდე, პროგრესი ${t.progress}%`}
                 style={{ left: left+'%', width: width+'%', background: m.dot, height: isChild ? 20 : 26 }}>
                 <span className="pp" style={{ width: t.progress+'%' }}/>
                 <span className="lbltext">{t.progress}%</span>
-              </button>
+              </button> : <span className="gbar-none">ვადა არ არის</span>}
               <span className="gantt-today" style={{ left: todayPct+'%' }} aria-hidden="true"/>
             </div>
           </div>
@@ -745,6 +741,7 @@ const CalendarView = ({ onNav }) => {
   const key = (d) => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
   const events = {};
   activeTasks().filter(t => t.status !== 'draft').forEach(t => {
+    if (!t.start || !t.end) return;
     (events[t.start] = events[t.start] || []).push({ t, kind: 'start' });
     (events[t.end] = events[t.end] || []).push({ t, kind: 'end' });
   });
