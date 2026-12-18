@@ -135,16 +135,18 @@ const DraftBoxView = ({ onNav, onToast }) => {
   const [, setBump] = useStateD(0);
 
   const live = UTMS_TASKS.filter(t => isQuickDraft(t) || done.includes(t.uid));
-  let base = live;
+  let base = window.shScope ? shScope(live) : live; // "ვისი სამუშაო"
   if (scope === 'mine') base = base.filter(t => t.owner === UTMS_ME || (t.aiSource && t.aiSource.by === UTMS_ME) || (t.draft && t.draft.author === UTMS_ME));
   const list = (src === 'all' ? base : base.filter(t => draftSrcOf(t) === src))
     .sort((a, b) => (b.draft?.updated || b.ticketed?.updated || '').localeCompare(a.draft?.updated || a.ticketed?.updated || ''));
   const waiting = live.filter(isQuickDraft).length;
 
   const remove = (t) => {
-    softDeleteTask(t, 'დრაფტი წაიშალა', UTMS_ME);
-    setConfirmId(null); setBump(b => b + 1);
-    onToast(t.uid + ' — დრაფტი წაიშალა', { undo: () => { undeleteTask(t); setBump(b => b + 1); } });
+    setConfirmId(null);
+    const res = window.shDelete ? shDelete(t, 'დრაფტი წაიშალა') : (softDeleteTask(t, 'დრაფტი წაიშალა', UTMS_ME), { pending: false });
+    setBump(b => b + 1);
+    if (res.pending) { onToast(t.uid + ' — წაშლის მოთხოვნა გაიგზავნა · დასტური: ' + userById(res.to).name, { undo: () => { shCancelReq(t.uid); setBump(b => b + 1); } }); return; }
+    onToast(t.uid + ' — დრაფტი წაიშალა', { undo: () => { window.shRestore ? shRestore(t.uid) : undeleteTask(t); setBump(b => b + 1); } });
   };
 
   return (
@@ -155,12 +157,14 @@ const DraftBoxView = ({ onNav, onToast }) => {
           <div className="sub">{waiting} დრაფტი · AI-ით შექმნილი ჩატიდან, ვოისიდან, ზარიდან, ხმოვანი საუბრიდან და თიქეთის დეტალურიდან · ჯერ არ არის ნაკადში</div>
         </div>
         <div className="actions">
+          {window.ShWhose && <ShWhose/>}
           <div className="tabs" role="group" aria-label="ხედის მოცულობა">
             <button className="tab" aria-pressed={scope === 'mine'} onClick={() => setScope('mine')}><Icon n="user" size={14}/> ჩემი</button>
             <button className="tab" aria-pressed={scope === 'all'} onClick={() => setScope('all')}><Icon n="users" size={14}/> გუნდი</button>
           </div>
         </div>
       </div>
+      {window.ShWhoseBanner && <ShWhoseBanner count={base.length}/>}
 
       <div className="filter-bar dt-filters" role="group" aria-label="წყარო">
         {DRAFT_SRC.map(o => {
@@ -187,7 +191,7 @@ const DraftBoxView = ({ onNav, onToast }) => {
           const owner = userById(t.owner);
           const isDone = done.includes(t.uid);
           return (
-            <div className={'dr-card dt-card' + (isDone ? ' sent' : '')} key={t.uid}>
+            <div className={'dr-card dt-card' + (isDone ? ' sent' : '') + (t.pendingDel ? ' sh-pending' : '')} key={t.uid}>
               <div className="dr-top">
                 <span className="dt-src"><Icon n="sparkle" size={11}/>AI · {DRAFT_SRC_FROM[s]}</span>
                 <span className="dr-upd">{isDone ? 'ახლახან' : t.draft?.updated ? msFmtD(t.draft.updated) : '—'}</span>
@@ -196,6 +200,7 @@ const DraftBoxView = ({ onNav, onToast }) => {
               <div className="dt-facts">
                 <span className="dr-id">{t.uid}</span>
                 <span className="pill gray"><span className="pdot" style={{ background: sp.color }}/>{sp.name}</span>
+                {window.ShareMark && <ShareMark t={t}/>}
               </div>
               <OkDraftLine t={t}/>
               <dl className="dt-kv">
@@ -212,7 +217,7 @@ const DraftBoxView = ({ onNav, onToast }) => {
                   onDone={(x) => { setOpenId(null); setDone(d => [...d, x.uid]); onToast(x.uid + ' გადაიქცა თიქეთად — შესრულების მოლოდინში'); }}/>
               ) : confirmId === t.uid ? (
                 <div className="dt-confirm" role="alert">
-                  <span>წაიშალოს დრაფტი <b>{t.uid}</b>?</span>
+                  <span>{window.shNeedsApproval && shNeedsApproval(t) ? <>დრაფტი სხვის ანგარიშშია — გაიგზავნოს წაშლის მოთხოვნა <b>{t.uid}</b>?</> : <>წაიშალოს დრაფტი <b>{t.uid}</b>?</>}</span>
                   <button className="dr-act" onClick={() => setConfirmId(null)}><span>გაუქმება</span></button>
                   <button className="dr-act danger-solid" onClick={() => remove(t)}><Icon n="trash" size={13}/><span>დრაფტის წაშლა</span></button>
                 </div>
@@ -222,7 +227,7 @@ const DraftBoxView = ({ onNav, onToast }) => {
                   <div className="dr-actions">
                     <button className="dr-act tk" onClick={() => { setConfirmId(null); setOpenId(t.uid); }}><Icon n="send" size={13}/><span>გათიქეთება</span></button>
                     <button className="dr-act" onClick={() => onNav({ view: 'task', taskId: t.uid })}><span>გახსნა</span></button>
-                    <button className="dr-act icon danger" aria-label={'დრაფტის წაშლა — ' + t.uid} data-tip="წაშლა" onClick={() => { setOpenId(null); setConfirmId(t.uid); }}><Icon n="trash" size={14}/></button>
+                    <button className="dr-act icon danger" aria-label={'დრაფტის წაშლა — ' + t.uid} data-tip={t.pendingDel ? 'წაშლის მოლოდინში' : 'წაშლა'} disabled={!!t.pendingDel} onClick={() => { setOpenId(null); setConfirmId(t.uid); }}><Icon n="trash" size={14}/></button>
                   </div>
                 </>
               )}
@@ -243,6 +248,7 @@ const DraftsView = ({ onNav, onToast }) => {
   const [, setBump] = useStateD(0);
 
   let drafts = UTMS_TASKS.filter(t => isProjectDraft(t) && !removed.includes(t.uid));
+  if (window.shScope) drafts = shScope(drafts); // "ვისი სამუშაო"
   if (scope === 'mine') drafts = drafts.filter(t => t.owner === 'u1' || t.curator === 'u1' || (t.stakeholders || []).includes('u1'));
   const srcBase = drafts;
   if (src !== 'all') drafts = drafts.filter(t => srcMatch(src, t));
@@ -252,7 +258,16 @@ const DraftsView = ({ onNav, onToast }) => {
 
   const ready = drafts.filter(t => draftReadiness(t).pct === 100 && !sent.includes(t.uid));
   const submit = (t) => { setSent(s => [...s, t.uid]); onToast(`${t.uid} გაიგზავნა დამტკიცებაზე`); };
-  const discard = (t) => { setRemoved(r => [...r, t.uid]); onToast(`${t.uid} წაიშალა პროექტებიდან`); };
+  const discard = (t) => {
+    if (window.shDelete) {
+      const res = shDelete(t, 'პროექტი წაიშალა');
+      setBump(b => b + 1);
+      if (res.pending) { onToast(`${t.uid} — წაშლის მოთხოვნა გაიგზავნა · დასტური: ${userById(res.to).name}. ჩანაწერი რჩება, სანამ არ დაადასტურებს`, { undo: () => { shCancelReq(t.uid); setBump(b => b + 1); } }); return; }
+      onToast(`${t.uid} წაიშალა პროექტებიდან — ნაგავშია`, { undo: () => { shRestore(t.uid); setBump(b => b + 1); } });
+      return;
+    }
+    setRemoved(r => [...r, t.uid]); onToast(`${t.uid} წაიშალა პროექტებიდან`);
+  };
   const duplicate = (t) => {
     let n = UTMS_TASKS.length + 1, uid;
     do { uid = `${t.space.split('.')[0]}-2026-${String(n).padStart(4,'0')}`; n++; } while (UTMS_TASKS.some(x => x.uid === uid));
@@ -270,12 +285,14 @@ const DraftsView = ({ onNav, onToast }) => {
           <div className="sub">{drafts.length} დრაფტი · {ready.length} მზადაა გასაგზავნად · ჯერ არ არის ოპერაციულ ნაკადში</div>
         </div>
         <div className="actions">
+          {window.ShWhose && <ShWhose/>}
           <div className="tabs" role="group" aria-label="ხედის მოცულობა">
             <button className="tab" aria-pressed={scope==='mine'} onClick={()=>setScope('mine')}><Icon n="user" size={14}/> ჩემი</button>
             <button className="tab" aria-pressed={scope==='all'} onClick={()=>setScope('all')}><Icon n="users" size={14}/> გუნდი</button>
           </div>
         </div>
       </div>
+      {window.ShWhoseBanner && <ShWhoseBanner count={drafts.length}/>}
 
       <div className="filter-bar">
         <button className={'f-btn'+(sort==='updated'?' has-value':'')} onClick={()=>setSort('updated')}><Icon n="clock" size={12}/> ბოლო ცვლილება</button>
@@ -316,7 +333,7 @@ const DraftsView = ({ onNav, onToast }) => {
           const isSent = sent.includes(t.uid);
           const sp = spaceById(t.space);
           return (
-            <div className={'dr-card'+(isSent?' sent':'')} key={t.uid}>
+            <div className={'dr-card'+(isSent?' sent':'')+(t.pendingDel?' sh-pending':'')} key={t.uid}>
               <div className="dr-top">
                 <span className="dr-id">{t.uid}</span>
                 <span className="dr-upd">{t.draft?.updated || '—'}</span>
@@ -324,6 +341,7 @@ const DraftsView = ({ onNav, onToast }) => {
               <button className="dr-title" onClick={()=>onNav({ view:'task', taskId:t.uid })}><AiMark t={t}/>{t.title}</button>
               <div className="dr-meta">
                 <span className="pill gray"><span className="pdot" style={{ background: sp.color }}/>{sp.name}</span>
+                {window.ShareMark && <ShareMark t={t}/>}
                 <AvatarStack ids={[t.owner, t.curator, ...(t.stakeholders||[])]} max={3}/>
               </div>
               <div className="dr-ready">
@@ -347,7 +365,7 @@ const DraftsView = ({ onNav, onToast }) => {
                       onClick={()=>{ if (r.pct !== 100) { onToast('დაუსრულებელია — შეავსე ' + r.missing.length + ' სავალდებულო ველი: ' + r.missing.map(f=>f.label).join(', ')); return; } submit(t); }}>
                       <span>დამტკიცებაზე</span></button>
                     <button className="dr-act icon" title="დუბლირება" aria-label="დუბლირება" onClick={()=>duplicate(t)}><Icon n="copy" size={14}/></button>
-                    <button className="dr-act icon danger" title="წაშლა" aria-label="წაშლა" onClick={()=>discard(t)}><Icon n="trash" size={14}/></button>
+                    <button className="dr-act icon danger" title={t.pendingDel ? 'წაშლის მოლოდინში — ელოდება დასტურს' : 'წაშლა'} aria-label={'წაშლა — ' + t.uid} disabled={!!t.pendingDel} onClick={()=>discard(t)}><Icon n="trash" size={14}/></button>
                   </>
                 )}
               </div>

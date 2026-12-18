@@ -13,7 +13,7 @@ const readTheme = () => {
 };
 
 if (window.UTMS_DATASET === 'empty') { UTMS_TASKS.length = 0; if (window.NOTIFS) NOTIFS.length = 0; }
-// deep links for sharing a screen: #/settings/kb, #/settings/org[/units|people|strategy], #/settings/ai, #/voice, #/ai, #/draftbox …
+// deep links for sharing a screen: #/settings/access[/approvals|log|backup], #/tasks/u2, #/settings/kb, #/settings/org[/units|people|strategy], #/settings/ai, #/voice, #/ai, #/draftbox …
 const HASH_VIEWS = ['dashboard', 'tasks', 'aitickets', 'drafts', 'draftbox', 'calendar', 'archive', 'analytics', 'notifs'];
 const readHashRoute = () => {
   const h = (location.hash || '').replace(/^#\/?/, ''); if (!h) return null;
@@ -22,6 +22,8 @@ const readHashRoute = () => {
   if (a === 'voice') { MS.pageTid = 'jb'; return { view: 'ai', voice: true, k: 1 }; }
   if (a === 'ai') return { view: 'ai', k: 1 };
   if (a === 'task' && b) return { view: 'task', taskId: decodeURIComponent(b) };
+  // #/tasks/u2 — open someone's shared work ("ვისი სამუშაო"), only if they share it with me
+  if (b && ['tasks', 'aitickets', 'drafts', 'draftbox'].includes(a) && window.shSetWhose) shSetWhose(decodeURIComponent(b), true);
   return HASH_VIEWS.includes(a) ? { view: a } : null;
 };
 const HASH_ROUTE = readHashRoute();
@@ -40,6 +42,8 @@ function App() {
   const [role, setRole] = useStateA('Administrator');
   window.UTMS_ROLE = role; // the voice assistant acts as the current role's persona (AI ticket rules)
   const [obOn, setObOn] = useStateA(() => !obDone() && !HASH_ROUTE);
+  const [, shBump] = useStateA(0); // shared access / delete approval / backup changes re-render the shell
+  useEffectA(() => { const h = () => shBump(x => x + 1); window.addEventListener('utms:share', h); return () => window.removeEventListener('utms:share', h); }, []);
   useEffectA(() => {
     const h = () => setObOn(true);
     window.addEventListener('utms:tour', h);
@@ -62,7 +66,7 @@ function App() {
   };
   const saveEdit = () => {
     if (window.UTMS_DATASET === 'error') { showToast('შენახვა ვერ მოხერხდა — ' + UTMS_DATASET_ERR.code + '. ცვლილებები ჯერ არ დაკარგულა, სცადე ხელახლა.', { tone: 'err' }); return; }
-    if (editDirty) { const t = (window.UTMS_TASKS || []).find(x => x.uid === route.taskId); if (t && t.aiSource) t.aiSource.edited = true; }
+    if (editDirty) { const t = (window.UTMS_TASKS || []).find(x => x.uid === route.taskId); if (t && t.aiSource) t.aiSource.edited = true; if (t && window.shOnEdit) shOnEdit(t); }
     editSnap.current = null; setEditDirty(false); setEditOn(false);
     showToast('ცვლილებები შენახულია');
   };
@@ -133,6 +137,8 @@ function App() {
   window.utmsToast = showToast;
   const undoToast = () => { const u = toast && toast.undo; toastT.current.forEach(clearTimeout); setToast(t => t ? { ...t, undo: null, out: true } : t); setTimeout(() => setToast(null), 320); u && u(); };
   const handleCreate = (task) => {
+    const acc = window.shOnCreate ? shOnCreate(task) : null;
+    if (acc && acc !== window.shMe()) { showToast(`შექმნილია დრაფტი ${task.uid} — ანგარიში: ${(userById(acc) || {}).name || acc}`); nav({ view: 'drafts' }); return; }
     showToast(`შექმნილია დრაფტი ${task.uid} — იხ. „პროექტები“`);
     nav({ view: 'drafts' });
   };
@@ -172,7 +178,7 @@ function App() {
           onOpenAI={() => setAiOpen(true)} onNewTask={() => setNewTaskOpen(true)}
           onMenu={() => setSideOpen(true)} onToast={showToast}
           role={role} onRole={changeRole}/>
-        <main className="content" id="main" tabIndex={-1}>{body}</main>
+        <main className="content" id="main" tabIndex={-1}>{window.ShActAsBar && <ShActAsBar/>}{body}</main>
       </div>
       <MessengerPanel open={aiOpen} onClose={() => setAiOpen(false)} onExpand={() => nav({ view: 'ai', k: Date.now() })} onNav={nav}/>
       <CreateTaskModal open={newTaskOpen} onClose={() => setNewTaskOpen(false)} onCreate={handleCreate} role={role}/>

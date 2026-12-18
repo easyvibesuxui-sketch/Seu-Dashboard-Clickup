@@ -72,6 +72,7 @@ function taskRights(role, t) {
   const root = st.root, archived = st.state === 'archived';
   const isAdmin = p.key === 'Administrator';
   const mineDraft = t.status === 'draft' && (t.owner === UTMS_ME || (t.draft && t.draft.author === UTMS_ME));
+  const shDel = window.shDelRight ? shDelRight(t) : null; // shared access: assistant / pending delete request
   return {
     p, st, root, archived, isAdmin,
     bundle: [root, ...acKids(root)].length,
@@ -85,6 +86,7 @@ function taskRights(role, t) {
         : { ok: true },
     del: archived
       ? { ok: false, why: 'არქივირებული ჩანაწერი არ იშლება — ჯერ საჭიროა არქივიდან აღდგენა.' }
+      : shDel ? shDel
       : isAdmin
         ? { ok: true }
         : (mineDraft && p.remove)
@@ -113,6 +115,9 @@ const TaskActionDialog = ({ kind, t, rights, onClose, onDone, onToast }) => {
     document.addEventListener('keydown', esc);
     return () => { cancelAnimationFrame(id); document.removeEventListener('keydown', esc); };
   }, []);
+  // someone else's account: the delete becomes a request that the account owner approves
+  const pend = kind === 'del' && !!window.shNeedsApproval && shNeedsApproval(t);
+  const accName = pend ? ((userById(shAccountOf(t)) || {}).name || '') : '';
   const needReason = kind === 'arch' || (kind === 'del' && t.status !== 'draft');
   const ready = kind === 'dup' ? !!title.trim() : (!needReason || !!reason.trim());
 
@@ -130,6 +135,10 @@ const TaskActionDialog = ({ kind, t, rights, onClose, onDone, onToast }) => {
       const n = unarchiveNode(t);
       onToast(`${rights.root.uid} დაბრუნდა არქივიდან — ${n} ჩანაწერი აქტიურია`);
       onDone({ kind });
+    } else if (window.shDelete) {
+      const res = shDelete(t, reason.trim());
+      if (res.pending) { onToast(`${t.uid} — წაშლის მოთხოვნა გაიგზავნა · დასტური: ${accName}. ჩანაწერი რჩება, სანამ არ დაადასტურებს`); onDone({ kind: 'delreq' }); }
+      else { onToast(`${t.uid} წაშლილია — ${res.n} ჩანაწერი · აღდგენა არქივის „წაშლილი“ ჩანართიდან`); onDone({ kind }); }
     } else {
       const n = softDeleteTask(t, reason.trim());
       onToast(`${t.uid} წაშლილია — ${n} ჩანაწერი · აღდგენა არქივის „წაშლილი“ ჩანართიდან`);
@@ -194,11 +203,18 @@ const TaskActionDialog = ({ kind, t, rights, onClose, onDone, onToast }) => {
           )}
 
           {kind === 'del' && (<>
+            {pend ? (
+              <div className="ta-warn sh-warn">
+                <span className="ic"><Icon n="users" size={15}/></span>
+                <div><b>ეს ჩანაწერი სხვის ანგარიშშია — {accName}</b>
+                  <span>ჩანაწერი არ წაიშლება: გამოჩნდება „წაშლის მოლოდინში“ და {accName} მიიღებს შეტყობინებას. დადასტურების შემდეგ გადავა ნაგავში, უარყოფის შემდეგ დაბრუნდება.</span></div>
+              </div>
+            ) : (
             <div className="ta-warn">
               <span className="ic"><Icon n="ban" size={15}/></span>
               <div><b>ჩანაწერი ქრება ყველა სამუშაო ხედიდან</b>
                 <span>სია, Kanban, Gantt, კალენდარი, დეშბორდი და ძებნა მას აღარ აჩვენებს.</span></div>
-            </div>
+            </div>)}
             <DSec icon="info" title="შეჯამება">
             <div className="ta-sum">
               <div className="r"><span>ტიპი</span><b>Soft delete — ჩანაწერი რჩება ბაზაში (is_deleted)</b></div>
@@ -217,7 +233,7 @@ const TaskActionDialog = ({ kind, t, rights, onClose, onDone, onToast }) => {
         </div>
         <div className="modal-f">
           <button className="tb-btn outline" onClick={onClose}>გაუქმება</button>
-          <button className={'tb-btn ' + (meta.danger ? 'danger' : 'primary')} style={{ marginLeft:'auto' }} disabled={!ready} onClick={run}>{meta.cta}</button>
+          <button className={'tb-btn ' + (meta.danger ? 'danger' : 'primary')} style={{ marginLeft:'auto' }} disabled={!ready} onClick={run}>{pend ? 'წაშლის მოთხოვნის გაგზავნა' : meta.cta}</button>
         </div>
       </div>
     </div>

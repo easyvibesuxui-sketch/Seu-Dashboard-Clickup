@@ -7,6 +7,7 @@ const NotificationsView = ({ onNav, onToast }) => {
   const [tab, setTab] = useStateNt('all');
   const [kind, setKind] = useStateNt('all');
   const [q, setQ] = useStateNt('');
+  const NOTIFS = window.utmsNotifs ? utmsNotifs() : window.NOTIFS; // + shared-access events of the current user
   const isNew = (n) => readIds.indexOf(n.id) < 0;
   const unread = NOTIFS.filter(isNew);
   const ql = q.trim().toLowerCase();
@@ -62,12 +63,13 @@ const NotificationsView = ({ onNav, onToast }) => {
                 const nw = isNew(n);
                 return (
                   <div key={n.id} className={'nt-row' + (nw ? ' unread' : '')}>
-                    <button className="nt-main" onClick={() => { markRead([n.id]); onNav({ view: 'task', taskId: n.taskId }); }}>
+                    <button className="nt-main" onClick={() => { markRead([n.id]); onNav(n.go || { view: 'task', taskId: n.taskId }); }}>
                       <span className="av" style={{ background: n.color }} aria-hidden="true">{n.av}</span>
                       <span className="tx"><span className="ln"><b>{n.b}</b> {n.tx}</span>
                         <span className="meta"><span className="kd"><Icon n={k.i} size={11}/> {k.l}</span><span>{n.t}</span></span>
                       </span>
                     </button>
+                    {n.act && window.ShNotifActs && <ShNotifActs n={n} onToast={onToast}/>}
                     <button className="nt-tog" onClick={() => nw ? markRead([n.id]) : unmarkRead([n.id])}
                       aria-label={nw ? 'წაკითხულად მონიშვნა' : 'წაუკითხავად მონიშვნა'} data-tip={nw ? 'წაკითხულად' : 'წაუკითხავად'}>
                       <span className={'d' + (nw ? ' on' : '')}/>

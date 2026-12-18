@@ -259,6 +259,7 @@ const TasksView = ({ route, onNav, role = 'Administrator', onToast }) => {
 
   // AI თიქეთების გვერდზე დრაფტებიც ჩანს — თიქეთი დრაფტად იქმნება
   let tasks = activeTasks().filter(t => !t.parent && (isAi ? !!t.aiSource : t.status !== 'draft'));
+  if (window.shScope) tasks = shScope(tasks); // "ვისი სამუშაო": a shared person's account
   if (route.space) tasks = tasks.filter(t => t.space === route.space);
   if (route.statuses) tasks = tasks.filter(t => route.statuses.includes(t.status));
   if (route.owner) tasks = tasks.filter(t => involves(t, route.owner));
@@ -314,6 +315,7 @@ const TasksView = ({ route, onNav, role = 'Administrator', onToast }) => {
           <p className="sub">{subParts.join(' · ')}</p>
         </div>
         <div className="actions">
+          {window.ShWhose && <ShWhose/>}
           {route.space && role === 'Administrator' && (
             <button className="tb-btn outline" onClick={() => setEditSp(true)}><Icon n="pencil" size={13}/> სივრცის რედაქტირება</button>
           )}
@@ -331,6 +333,7 @@ const TasksView = ({ route, onNav, role = 'Administrator', onToast }) => {
         </div>
       </div>
 
+      {window.ShWhoseBanner && <ShWhoseBanner count={base.length}/>}
       <div className="st-panels" role="group" aria-label="სტატუსის ფილტრი">
         <button className={'st-panel all' + (filterStatuses.length ? '' : ' act')} aria-pressed={!filterStatuses.length}
           title="სრული სია — ფილტრის გარეშე" onClick={clearAll}>
@@ -582,7 +585,7 @@ const ListView = ({ tasks, onNav, groupBy = 'status', onCreated, role = 'Adminis
                       <span className="cu-name">
                         {groupBy !== 'status' && <span className="st-dot" style={{ '--sc': UTMS_STATUS[t.status].dot }} title={UTMS_STATUS[t.status].label}/>}
                         <span className="ti">
-                          <span className="nm"><AiMark t={t}/><span>{t.title}</span>{isCrossSpace(t) && <CrossSpaceChip tip={false}/>}</span>
+                          <span className="nm"><AiMark t={t}/><span>{t.title}</span>{isCrossSpace(t) && <CrossSpaceChip tip={false}/>}{window.ShareMark && <ShareMark t={t}/>}</span>
                           <span className="id">
                             <span>{t.uid}</span>
                             {groupBy !== 'space' && <span className="cu-dep"><i/>{t.space}</span>}
@@ -703,6 +706,7 @@ const KanbanView = ({ tasks, onNav, cols = KAN_DEFAULT }) => {
                 title={KAN_MOVES[t.status] ? 'გადაათრიე სტატუსის შესაცვლელად' : undefined}>
                 <span className="kid">{t.uid}</span>
                 <span className="knm"><AiMark t={t}/>{t.title}</span>
+                {window.ShareMark && (t.pendingDel || (t.createdBy && t.createdBy !== shAccountOf(t))) && <span className="ktags sh-ktags"><ShareMark t={t}/></span>}
                 <span className="ktags">
                   <SpacePill id={t.space}/>
                   {t.priority === 'high' && <span className="pill rose"><span className="pdot"/>მაღალი</span>}
@@ -746,7 +750,7 @@ const GanttView = ({ tasks, onNav }) => {
           <div className="gantt-row" key={t.uid}>
             <div className={'lbl' + (isChild ? ' sub' : '')}>
               <span className="id">{t.uid}</span>
-              <span className="nm">{isChild ? '↳ ' : ''}<AiMark t={t}/>{t.title}</span>
+              <span className="nm">{isChild ? '↳ ' : ''}<AiMark t={t}/>{t.title}{window.ShareMark && <ShareMark t={t}/>}</span>
             </div>
             <div className="track" style={{ minHeight: 52 }}>
               <span className="cell"/><span className="cell"/><span className="cell"/>
@@ -979,6 +983,7 @@ const TaskDetailView = ({ taskId, onNav, onToast, role = 'Administrator', editOn
 
       <ArchiveBanner t={t} onNav={onNav} onToast={onToast} onChange={touch}/>
       {!editOn && <DraftTicketBanner t={t} onChange={touch} onToast={onToast}/>}
+      {window.SharePendingBanner && <SharePendingBanner t={t} onChange={touch} onToast={onToast}/>}
 
       {t.deleted && (
         <div className="ed-banner locked">
@@ -1003,6 +1008,7 @@ const TaskDetailView = ({ taskId, onNav, onToast, role = 'Administrator', editOn
               <StatusEditor t={t} onChange={touch} onToast={onToast} edit={ed} canChange={mayEdit && !t.deleted}/>
               {t.priority === 'high' && <span className="pill rose"><span className="pdot"/>მაღალი პრიორიტეტი</span>}
               {isCrossSpace(t) && <CrossSpaceChip/>}
+              {window.ShareMark && <ShareMark t={t}/>}
               <span><AvatarStack ids={[t.owner, t.curator, ...t.stakeholders]} max={5} label="მონაწილეები"/></span>
               {t.tags.map(tg => <Tag key={tg}>{tg}</Tag>)}
             </div>

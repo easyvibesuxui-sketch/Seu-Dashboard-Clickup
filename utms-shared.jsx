@@ -337,6 +337,7 @@ const RoleSwitch = ({ role, onRole, top, onNav, theme, onTheme }) => {
             </div>
             <div className="rp-links">
               <button className="rp-link" role="menuitem" onClick={() => { setOpen(false); onNav && onNav({ view: 'settings', sec: 'me' }); }}><Icon n="user" size={13}/>ჩემი პროფილი და პირადი პარამეტრები</button>
+              <button className="rp-link" role="menuitem" onClick={() => { setOpen(false); onNav && onNav({ view: 'settings', sec: 'access' }); }}><Icon n="users" size={13}/>წვდომა და ასისტენტი</button>
               {onTheme && <div className="rp-theme" role="radiogroup" aria-label="თემა">
                 <span className="rp-theme-l"><Icon n={theme === 'light' ? 'sun' : 'moon'} size={13}/>თემა</span>
                 <div className="rp-theme-row">{(window.UTMS_THEMES || []).map(t => (
@@ -494,14 +495,16 @@ const Topbar = ({ route, onNav, onOpenAI, onNewTask, onMenu, theme, onTheme, onT
   const [bell, setBell] = useState(false);
   const [readIds, markRead] = useNotifRead();
   const [more, setMore] = useState(false);
-  const unread = NOTIFS.filter(n => readIds.indexOf(n.id) < 0);
-  const markAll = () => { markRead(NOTIFS.map(n => n.id)); onToast && onToast('ყველა შეტყობინება წაკითხულად მოინიშნა'); };
+  const NL = window.utmsNotifs ? utmsNotifs() : NOTIFS; // + shared-access events of the current user
+  const unread = NL.filter(n => readIds.indexOf(n.id) < 0);
+  const markAll = () => { markRead(NL.map(n => n.id)); onToast && onToast('ყველა შეტყობინება წაკითხულად მოინიშნა'); };
   useEsc(bell, () => setBell(false));
   useEsc(more, () => setMore(false));
   const t = route.view === 'task' ? UTMS_TASKS.find(x => x.uid === route.taskId) : null;
   const space = route.view === 'tasks' && route.space ? spaceById(route.space) : null;
   const meta = (route.view === 'settings' && route.sec === 'me')
     ? ['ჩემი პროფილი', 'პირადი პარამეტრები']
+    : (route.view === 'settings' && route.sec === 'access') ? ['წვდომა და ასისტენტი', 'პირადი — ყველა მომხმარებლისთვის']
     : (ROUTE_TITLES[route.view] || ROUTE_TITLES.dashboard);
   const title = space ? space.name : (t ? t.uid : meta[0]);
   const sub = space ? 'სამუშაო სივრცე' : (t ? t.title : meta[1]);
@@ -548,12 +551,12 @@ const Topbar = ({ route, onNav, onOpenAI, onNewTask, onMenu, theme, onTheme, onT
                     : <span className="pop-done">ყველა წაკითხულია</span>}
                 </div>
                 <div className="pop-l">
-                  {!NOTIFS.length && <p className="pop-empty">შეტყობინებები ჯერ არ არის</p>}
-                  {NOTIFS.slice(0, 5).map((n) => {
+                  {!NL.length && <p className="pop-empty">შეტყობინებები ჯერ არ არის</p>}
+                  {NL.slice(0, 5).map((n) => {
                     const isNew = readIds.indexOf(n.id) < 0;
                     return (
                       <button key={n.id} className={'pop-i' + (isNew ? ' unread' : '')}
-                        onClick={() => { markRead([n.id]); setBell(false); onNav({ view: 'task', taskId: n.taskId }); }}>
+                        onClick={() => { markRead([n.id]); setBell(false); onNav(n.go || { view: 'task', taskId: n.taskId }); }}>
                         <span className="av" style={{ background: n.color }} aria-hidden="true">{n.av}</span>
                         <span className="tx"><b>{n.b}</b> {n.tx}<span className="t">{n.t}</span></span>
                         {isNew && <span className="nt-dot" aria-label="წაუკითხავი"/>}

@@ -1,4 +1,4 @@
-// UTMS — Settings view: Spaces, AI Gateway (+ voice modes), AI knowledge, Org structure, RBAC, Notifications, Security, IdP
+// UTMS — Settings view: Access & assistant (utms-share.jsx), Spaces, AI Gateway (+ voice modes), AI knowledge, Org structure, RBAC, Notifications, Security, IdP
 // All defaults grounded in the Technical Specification v1.0.
 
 const { useState: useStateS, useEffect: useEffectS } = React;
@@ -138,10 +138,11 @@ const SettingsView = ({ onToast, sec: initSec, role, tab, focus }) => {
   useEffectS(() => { setDirty(false); }, [sec]);
   // panels that save on their own (data-nodirty, AI knowledge, org structure) don't raise the save dock
   const mark = (e) => { if (e && e.target && e.target.closest && e.target.closest('[data-nodirty]')) return; setDirty(true); };
-  const selfSaving = sec === 'audit' || sec === 'kb' || sec === 'org';
+  const selfSaving = sec === 'audit' || sec === 'kb' || sec === 'org' || sec === 'access';
   const dirtyProps = selfSaving ? { key: sec } : { key: sec + ':' + rev, onChangeCapture: mark, onInputCapture: mark,
     onClickCapture: (e) => { if (e.target.closest && e.target.closest('.sw:not([disabled]), [role="radio"], [role="switch"], .seg button, .chip')) mark(e); } };
   const nav = [
+    { k: 'access',   icon: 'users',  label: 'წვდომა და ასისტენტი' },
     { k: 'spaces',   icon: 'folder', label: 'სამუშაო სივრცეები' },
     { k: 'ai',       icon: 'sparkle', label: 'AI Gateway' },
     { k: 'kb',       icon: 'book',   label: 'AI ცოდნა' },
@@ -159,7 +160,7 @@ const SettingsView = ({ onToast, sec: initSec, role, tab, focus }) => {
       <div className="page-head">
         <div>
           <h1>{sec === 'me' ? 'ჩემი პროფილი და პირადი პარამეტრები' : 'პარამეტრები'}</h1>
-          <p className="sub">{sec === 'me' ? 'პირადი მონაცემები და ინდივიდუალური პრეფერენციები — მოქმედებს მხოლოდ ჩემს ანგარიშზე' : 'სისტემის კონფიგურაცია — ხელმისაწვდომია მხოლოდ ადმინისტრატორისთვის'}</p>
+          <p className="sub">{sec === 'me' ? 'პირადი მონაცემები და ინდივიდუალური პრეფერენციები — მოქმედებს მხოლოდ ჩემს ანგარიშზე' : sec === 'access' ? 'წვდომა და ასისტენტი, წაშლის დასტური, ბექაფი — პირადი, ხელმისაწვდომია ყველა მომხმარებლისთვის' : 'სისტემის კონფიგურაცია — ხელმისაწვდომია მხოლოდ ადმინისტრატორისთვის'}</p>
         </div>
         <div className="actions"></div>
       </div>
@@ -179,6 +180,7 @@ const SettingsView = ({ onToast, sec: initSec, role, tab, focus }) => {
         </nav>
 
         <div className="set-body" {...dirtyProps}>
+          {sec === 'access'   && <ShAccessPanel onToast={onToast} tab={tab}/>}
           {sec === 'spaces'   && <SpacesPanel onToast={onToast}/>}
           {sec === 'ai'       && <AIGatewayPanel role={role}/>}
           {sec === 'kb'       && <KnowledgePanel role={role} onToast={onToast}/>}
