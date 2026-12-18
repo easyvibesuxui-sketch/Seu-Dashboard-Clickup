@@ -220,7 +220,7 @@ function VoiceConv({ onClose, onNav }) {
   const [made, setMade] = useStV(null);
   const [note, setNote] = useStV(null);
   const [usedKb, setUsedKb] = useStV(null);
-  const timers = useRfV([]), box = useRfV(null), recRef = useRfV(null), stepRef = useRfV(0), fieldsRef = useRfV({}), scriptRef = useRfV(null), startBtn = useRfV(null);
+  const timers = useRfV([]), box = useRfV(null), cardRef = useRfV(null), recRef = useRfV(null), stepRef = useRfV(0), fieldsRef = useRfV({}), scriptRef = useRfV(null), startBtn = useRfV(null);
   const M = vcModeOf(mode);
   const kaVoice = !!vcKaVoice();
 
@@ -230,6 +230,7 @@ function VoiceConv({ onClose, onNav }) {
   useEfV(() => { if (phase === 'setup' && startBtn.current) startBtn.current.focus(); }, []);
   useEfV(() => { if (phase !== 'live') return; const iv = setInterval(() => setSecs(s => s + 1), 1000); return () => clearInterval(iv); }, [phase]);
   useEfV(() => { const el = box.current; if (el) el.scrollTop = el.scrollHeight; }, [lines, busy]);
+  useEfV(() => { if (phase === 'live' || phase === 'setup') return; const t = setTimeout(() => { const el = cardRef.current; if (el) el.scrollTop = el.scrollHeight; }, 60); return () => clearTimeout(t); }, [phase]);
   useEfV(() => { if (!note) return; const t = setTimeout(() => setNote(null), 4200); return () => clearTimeout(t); }, [note]);
   useEfV(() => { try { window.speechSynthesis && speechSynthesis.getVoices(); } catch (e) {} }, []);
 
@@ -394,7 +395,7 @@ function VoiceConv({ onClose, onNav }) {
               ) : null}
             </section>
 
-            <aside className={'vc-card' + (phase === 'done' ? ' done' : '')} aria-label="შეთანხმების ბარათი">
+            <aside ref={cardRef} className={'vc-card' + (phase === 'done' ? ' done' : '')} aria-label="შეთანხმების ბარათი">
               <div className="vc-ch"><Icon n="handshake" size={16}/><b>შეთანხმების ბარათი</b><span className="mono">{filled}/{VC_FIELDS.length}</span></div>
               <div className="vc-bar" aria-hidden="true"><i style={{ width: Math.round(filled / VC_FIELDS.length * 100) + '%' }}/></div>
               <dl className="vc-kv">
