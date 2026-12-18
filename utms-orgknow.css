@@ -149,8 +149,9 @@
 .ok-chip.sm{padding:2px 8px;font-size:11.5px;gap:4px;}
 .ok-chip.still{cursor:default;}
 .ok-chip.still:hover{box-shadow:none;}
-.ok-why{display:flex !important;gap:6px;align-items:flex-start;line-height:1.45;font-size:13px;color:var(--ink-2);}
+.ok-why{display:flex !important;flex-wrap:nowrap !important;gap:6px;align-items:flex-start;line-height:1.45;font-size:13px;color:var(--ink-2);}
 .ok-why svg{flex:none;margin-top:2px;color:var(--accent-deep);}
+.ok-why > span{min-width:0;flex:1 1 auto;}
 .ok-sf{display:flex !important;gap:8px;align-items:center;flex-wrap:wrap;}
 .ok-sf-n{font-size:12px;color:var(--muted);flex-basis:100%;}
 .ok-dl{display:flex;flex-direction:column;gap:6px;align-items:flex-start;margin:2px 0 4px;}
