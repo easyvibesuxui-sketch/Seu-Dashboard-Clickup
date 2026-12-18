@@ -131,7 +131,7 @@ const MePanel = ({ onToast }) => {
 };
 
 // ---------- main ----------
-const SettingsView = ({ onToast, sec: initSec, role }) => {
+const SettingsView = ({ onToast, sec: initSec, role, tab, focus }) => {
   const [sec, setSec] = useStateS(initSec || 'spaces');
   const [dirty, setDirty] = useStateS(false);
   const [rev, setRev] = useStateS(0);
@@ -145,7 +145,7 @@ const SettingsView = ({ onToast, sec: initSec, role }) => {
     { k: 'spaces',   icon: 'folder', label: 'სამუშაო სივრცეები' },
     { k: 'ai',       icon: 'sparkle', label: 'AI Gateway' },
     { k: 'kb',       icon: 'book',   label: 'AI ცოდნა' },
-    { k: 'org',      icon: 'org',    label: 'ორგ. სტრუქტურა' },
+    { k: 'org',      icon: 'org',    label: 'ორგ. ცოდნა' },
     { k: 'users',    icon: 'user',   label: 'მომხმარებლები' },
     { k: 'rbac',     icon: 'check',  label: 'როლები & წვდომა' },
     { k: 'notif',    icon: 'bell',   label: 'შეტყობინებები' },
@@ -182,7 +182,7 @@ const SettingsView = ({ onToast, sec: initSec, role }) => {
           {sec === 'spaces'   && <SpacesPanel onToast={onToast}/>}
           {sec === 'ai'       && <AIGatewayPanel role={role}/>}
           {sec === 'kb'       && <KnowledgePanel role={role} onToast={onToast}/>}
-          {sec === 'org'      && <OrgPanel role={role} onToast={onToast}/>}
+          {sec === 'org'      && <OrgKnowPanel role={role} onToast={onToast} tab={tab} focus={focus}/>}
           {sec === 'users'    && <UsersPanel role={role} onToast={onToast}/>}
           {sec === 'rbac'     && <RBACPanel/>}
           {sec === 'notif'    && <NotifPanel/>}

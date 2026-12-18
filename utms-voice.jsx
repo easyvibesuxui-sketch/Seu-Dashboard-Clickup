@@ -156,6 +156,12 @@ function vcScript(persona) {
   const organiser = conf && conf.owner === owner ? ' — კონფერენციის ორგანიზატორიც ისაა' : '';
   const kb = kbList.find(e => e.who && (e.tag === 'consent' || /თანხმობ/.test(e.text)));
   const space = (spaceById('FAC.CS') || {}).name || 'FAC.CS';
+  // organization knowledge (AIL-168): duty behind the suggested owner, action-plan item behind the deadline
+  const what0 = 'AI კონფერენციის მონაწილეების უკუკავშირის გამოკითხვა';
+  const why = window.okWhySay ? okWhySay(owner, what0) : '';
+  const okS = window.okSuggestFor ? okSuggestFor({ title: what0, desc: '', owner, end: '2026-02-22', by: persona }) : null;
+  const plan = okS && okS.best && okS.due && okS.due.kind === 'ok'
+    ? ' სამოქმედო გეგმით ეს ღონისძიება ' + okS.best.a.code + '-ს ეკუთვნის და ' + okDueLabel(okS.best.a.due) + '-ში უნდა დასრულდეს — 22 თებერვალი ჯდება.' : '';
   return [
     { ai: 'გამარჯობა, ' + me + '. ბონდი ვარ. ერთად გავიაზროთ იდეა: დაგისვამ კითხვებს და როცა შევთანხმდებით, შეთანხმებას თიქეთის AI-ს გადავცემ — ის დრაფტს შექმნის. რაზე ვისაუბროთ?',
       say: 'მინდა, AI კონფერენციის მონაწილეებისგან უკუკავშირი შევაგროვოთ მოკლე გამოკითხვით.',
@@ -163,10 +169,10 @@ function vcScript(persona) {
     { ai: 'კარგი იდეაა. შედეგი რისთვის გვჭირდება — შემდეგი კონფერენციის გასაუმჯობესებლად თუ დეკანატის ანგარიშისთვის? და რამდენი პასუხი ჩაითვლება წარმატებად?',
       say: 'ორივესთვის. 150 მონაწილიდან მინიმუმ 100 პასუხი გვინდა.',
       fill: { kpi: { label: 'მიღებული პასუხი', target: 100 } } },
-    { ai: 'ჩავწერე: KPI — 100 პასუხი. ახლა ვადა. კონფერენცია 15 თებერვალს მთავრდება — გამოკითხვა ერთ კვირაში დავხუროთ, 22 თებერვალს? და რამდენად სასწრაფოა?',
+    { ai: 'ჩავწერე: KPI — 100 პასუხი. ახლა ვადა. კონფერენცია 15 თებერვალს მთავრდება — გამოკითხვა ერთ კვირაში დავხუროთ, 22 თებერვალს?' + plan + ' და რამდენად სასწრაფოა?',
       say: 'კი, 22 თებერვალი კარგია. პრიორიტეტი საშუალო იყოს.',
       fill: { end: '2026-02-22', priority: 'med' } },
-    { ai: 'ვინ შეასრულოს? ' + org + vcFirst(owner) + ' შემოგთავაზებ' + organiser + '.',
+    { ai: 'ვინ შეასრულოს? ' + org + vcFirst(owner) + ' შემოგთავაზებ' + organiser + '.' + (why ? ' ' + why + '.' : ''),
       say: vcFirst(owner) + ' იყოს. ნინოც ჩართე, ანალიტიკაში დაეხმარება.',
       fill: { owner, stakeholders: owner === 'u3' ? [] : ['u3'], space: 'FAC.CS' } },
     { ai: 'ჩავწერე, სივრცე — „' + space + '“. ' + (kb
@@ -310,7 +316,7 @@ function VoiceConv({ onClose, onNav }) {
       t.aiSource.agreement = Object.assign({}, f); t.aiSource.mode = M.k;
       const k = kbAdd({ text: '„' + f.what + '“ — შემსრულებელი ' + ((userById(f.owner) || {}).name || '—') + (st.length ? ', ჩართული: ' + st.join(', ') : '') + '.', who: f.owner, src: 'conv', ref: t.uid });
       msPush('jb', { from: 'jb', log: true, text: 'ხმოვანი საუბრიდან (' + M.label + ') შეთანხმება გადავეცი თიქეთის AI-ს — შეიქმნა დრაფტი.', task: t.uid });
-      setMade({ uid: t.uid, kb: k.text });
+      setMade({ uid: t.uid, kb: k.text, link: window.okLinkOf ? okLinkOf(t) : null });
       setPhase('done');
     }, 1500);
   };
@@ -405,6 +411,20 @@ function VoiceConv({ onClose, onNav }) {
                   </div>
                 ))}
               </dl>
+              {fields.what && window.okSuggestFor ? (() => {
+                const s = okSuggestFor({ title: fields.what, desc: '', owner: fields.owner, end: fields.end, by: persona });
+                const why = fields.owner ? okWhyText(fields.owner, fields.what, true) : '';
+                if (!s.best && !why) return null;
+                return (
+                  <div className="vc-okx" aria-label="ორგანიზაციის ცოდნით">
+                    <span className="vc-okx-h"><Icon n="target" size={13}/>ორგანიზაციის ცოდნით</span>
+                    {s.best ? <span><OkChip code={s.best.a.code} small still/></span> : null}
+                    {why ? <span><b>რატომ ეს შემსრულებელი:</b> {why}</span> : null}
+                    {s.misrouted && s.top ? <span className="vc-okx-w">ფუნქციებით უფრო ეკუთვნის: {(userById(s.top.uid) || {}).name}</span> : null}
+                    {s.due && s.due.kind === 'late' ? <span className="vc-okx-w">ვადა გვიანაა ღონისძიების ვადაზე ({okDueLabel(s.best.a.due)})</span> : s.due && fields.end ? <span>ვადა ჯდება ღონისძიების ვადაში — {okDueLabel(s.best.a.due)}</span> : null}
+                  </div>
+                );
+              })() : null}
               {usedKb && phase !== 'done' ? <p className="vc-kbused"><Icon n="book" size={13}/>ასისტენტმა გამოიყენა AI ცოდნა</p> : null}
               {phase === 'live' ? (
                 <div className="vc-cf">
@@ -417,6 +437,7 @@ function VoiceConv({ onClose, onNav }) {
                 <div className="vc-done" role="status">
                   <div className="vc-ok"><Icon n="checkc" size={16}/><span><b>დრაფტი შეიქმნა · {made.uid}</b><small>წყარო: ხმოვანი საუბრიდან · „დრაფტებში“ ელოდება გათიქეთებას</small></span></div>
                   <div className="vc-learn"><Icon n="book" size={13}/><span><b>AI ცოდნას დაემატა:</b> {made.kb}</span></div>
+                  {made.link && window.OkChip ? <div className="vc-learn"><Icon n="target" size={13}/><span><b>სტრატეგიული კავშირი შენახულია:</b> <OkChip code={made.link} small still/></span></div> : null}
                   <div className="vc-dacts">
                     <button className="tb-btn primary sm" onClick={() => go({ view: 'draftbox' })}><Icon n="draft" size={13}/> დრაფტებში</button>
                     <button className="tb-btn outline sm" onClick={() => go({ view: 'task', taskId: made.uid })}>დრაფტის გახსნა</button>

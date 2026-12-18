@@ -13,12 +13,12 @@ const readTheme = () => {
 };
 
 if (window.UTMS_DATASET === 'empty') { UTMS_TASKS.length = 0; if (window.NOTIFS) NOTIFS.length = 0; }
-// deep links for sharing a screen: #/settings/kb, #/settings/org, #/settings/ai, #/voice, #/ai, #/draftbox …
+// deep links for sharing a screen: #/settings/kb, #/settings/org[/units|people|strategy], #/settings/ai, #/voice, #/ai, #/draftbox …
 const HASH_VIEWS = ['dashboard', 'tasks', 'aitickets', 'drafts', 'draftbox', 'calendar', 'archive', 'analytics', 'notifs'];
 const readHashRoute = () => {
   const h = (location.hash || '').replace(/^#\/?/, ''); if (!h) return null;
-  const [a, b] = h.split('/');
-  if (a === 'settings') return { view: 'settings', sec: b || 'spaces' };
+  const [a, b, c] = h.split('/');
+  if (a === 'settings') return { view: 'settings', sec: b || 'spaces', tab: c ? decodeURIComponent(c) : undefined };
   if (a === 'voice') { MS.pageTid = 'jb'; return { view: 'ai', voice: true, k: 1 }; }
   if (a === 'ai') return { view: 'ai', k: 1 };
   if (a === 'task' && b) return { view: 'task', taskId: decodeURIComponent(b) };
@@ -159,7 +159,7 @@ function App() {
         </UtStateBox></div>
     : <AnalyticsView onNav={nav}/>;
   else if (route.view === 'ai') body = <MessengerPage key={'msp' + (route.k || 0)} onNav={nav} onToast={showToast} role={role} onRole={changeRole} voice={!!route.voice}/>;
-  else if (route.view === 'settings') body = <SettingsView key={route.sec || 'spaces'} sec={route.sec} onToast={showToast} role={role}/>;
+  else if (route.view === 'settings') body = <SettingsView key={(route.sec || 'spaces') + ':' + (route.tab || '') + ':' + (route.focus || '')} sec={route.sec} tab={route.tab} focus={route.focus} onToast={showToast} role={role}/>;
   else body = <DashboardView key={role} onNav={nav} role={role}/>;
 
   return (

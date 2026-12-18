@@ -152,6 +152,7 @@ function msCreateTask(d, src, mode) {
     aiSource: { via: src.via || 'messenger', from: src.from, by: src.by, kind: src.kind, thread: src.thread, label: MS_LABEL, at: msNow(), record: src.record || msSnapRecord(src), extracted: { title: d.title, owner: d.owner || src.user || MS_ME, end, priority: d.priority || 'med', budget: d.budget || 0, desc: d.desc || '' } },
   };
   UTMS_TASKS.unshift(t);
+  try { window.okAttach && window.okAttach(t); } catch (e) {} // org knowledge: suggested strategy link
   try { seedTask(t); logAdd(t, 'ai', (asTicket ? 'თიქეთი' : 'დრაფტი') + ' შექმნა ჯეიმს ბონდმა — ' + (src.from ? 'თიქეთის დეტალურიდან (' + src.from + ') · ' : '') + ({ voice: 'ვოის მესიჯიდან', chat: 'ჩატის საუბრიდან', call: 'ზარის ჩანაწერიდან', conv: 'ხმოვანი საუბრიდან — შეთანხმება გადასცა თიქეთის AI-ს' }[src.kind] || 'მესენჯერიდან')); } catch (e) {}
   MS.created.unshift({ uid: t.uid, thread: src.thread, kind: src.kind, at: msNow() });
   return t;

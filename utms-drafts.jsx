@@ -197,6 +197,7 @@ const DraftBoxView = ({ onNav, onToast }) => {
                 <span className="dr-id">{t.uid}</span>
                 <span className="pill gray"><span className="pdot" style={{ background: sp.color }}/>{sp.name}</span>
               </div>
+              <OkDraftLine t={t}/>
               <dl className="dt-kv">
                 <div><dt>შემსრულებელი</dt><dd>{owner ? <><Avatar user={owner}/>{owner.name}</> : <span className="dt-miss">არ არის</span>}</dd></div>
                 <div><dt>ვადა</dt><dd>{t.end ? msFmtD(t.end) : <span className="dt-miss">არ არის</span>}</dd></div>

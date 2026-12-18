@@ -234,6 +234,7 @@ const GROUP_OPTS = [
   { k:'space',    label:'სივრცე' },
   { k:'owner',    label:'შემსრულებელი' },
   { k:'priority', label:'პრიორიტეტი' },
+  { k:'goal',     label:'სტრატეგიული მიზანი' },
 ];
 
 // ამოცანის წყარო — AI თიქეთი (ჯეიმს ბონდი, მესენჯერიდან) თუ ხელით შექმნილი
@@ -248,6 +249,7 @@ const TasksView = ({ route, onNav, role = 'Administrator', onToast }) => {
   const isAi = !!route.ai;
   const [tab, setTab] = useStateV('list');
   const [src, setSrc] = useStateV('all');
+  const [stf, setStf] = useStateV(route.goal || ''); // strategy filter: '' | 'g:<goal>' | 'a:<action>' | 'none'
   const [scope, setScope] = useStateV(route.scope || 'all');
   const [filterStatuses, setFilterStatuses] = useStateV([]);
   const [groupBy, setGroupBy] = useStateV('status');
@@ -266,6 +268,8 @@ const TasksView = ({ route, onNav, role = 'Administrator', onToast }) => {
   }
   const srcBase = tasks;
   if (!isAi && src !== 'all') tasks = tasks.filter(t => srcMatch(src, t));
+  const stBase = tasks;
+  if (stf) tasks = tasks.filter(t => okFilterMatch(stf, t));
   const base = tasks;
   const statusFilterOn = filterStatuses.length > 0;
   if (statusFilterOn) tasks = tasks.filter(t => filterStatuses.includes(t.status));
@@ -284,11 +288,12 @@ const TasksView = ({ route, onNav, role = 'Administrator', onToast }) => {
   if (isAi) subParts.push('ჯეიმს ბონდმა შექმნა მესენჯერის საუბრებიდან, ვოის მესიჯებიდან და ზარებიდან');
   else if (!route.space && !route.owner && !route.tag) subParts.push(scope === 'mine' ? 'სადაც მე ვარ owner, curator ან stakeholder' : 'ყველა სამუშაო სივრცე');
   if (!isAi && src !== 'all') subParts.push(SRC_OPTS.find(o => o.k === src).label);
+  if (stf) subParts.push('სტრატეგია: ' + okFilterLabel(stf));
   if (statusFilterOn) subParts.push(filterStatuses.length <= 2
     ? filterStatuses.map(k => UTMS_STATUS[k].label).join(', ')
     : filterStatuses.length + ' სტატუსი');
 
-  const clearAll = () => { setFilterStatuses([]); setSrc('all'); };
+  const clearAll = () => { setFilterStatuses([]); setSrc('all'); setStf(''); };
   // list filter (dropdown): multi-select — toggle one status in/out, keep the bar's order
   const toggleStatus = (k) => setFilterStatuses(cur => cur.includes(k)
     ? cur.filter(x => x !== k)
@@ -361,6 +366,28 @@ const TasksView = ({ route, onNav, role = 'Administrator', onToast }) => {
             </>)}
           </Dropdown>
         )}
+        <Dropdown icon="target" active={!!stf} width={380}
+          label={<span>სტრატეგია: <b>{okFilterLabel(stf)}</b></span>}>
+          {(close) => (<div style={{ maxHeight: 'min(60vh, 520px)', overflowY: 'auto' }}>
+            <div className="drop-h">სტრატეგიული მიზანი / ღონისძიება</div>
+            <DropRow selected={!stf} onClick={() => { setStf(''); close(); }}><span>ყველა</span><span className="mono" style={{ marginLeft: 'auto', flex: 'none', fontSize: 12, color: 'var(--muted-2)' }}>{stBase.length}</span></DropRow>
+            {((UTMS_OKN().strat || {}).goals || []).map(g => (
+              <React.Fragment key={g.code}>
+                <DropRow selected={stf === 'g:' + g.code} onClick={() => { setStf('g:' + g.code); close(); }}>
+                  <span style={{ display: 'flex', flexDirection: 'column', minWidth: 0, flex: 1 }}><b>მიზანი {g.code}</b><small style={{ color: 'var(--muted)', whiteSpace: 'normal', lineHeight: 1.35 }}>{g.name}</small></span>
+                  <span className="mono" style={{ marginLeft: 'auto', flex: 'none', fontSize: 12, color: 'var(--muted-2)' }}>{stBase.filter(t => okFilterMatch('g:' + g.code, t)).length}</span>
+                </DropRow>
+                {g.objectives.flatMap(o => o.actions).filter(a => stBase.some(t => okFilterMatch('a:' + a.code, t))).map(a => (
+                  <DropRow key={a.code} selected={stf === 'a:' + a.code} onClick={() => { setStf('a:' + a.code); close(); }}>
+                    <span style={{ paddingLeft: 14, display: 'flex', gap: 6, minWidth: 0, flex: 1 }}><span className="mono" style={{ fontSize: 12, color: 'var(--muted)' }}>{a.code}</span><span style={{ whiteSpace: 'normal', lineHeight: 1.35, fontSize: 12.5 }}>{a.name}</span></span>
+                    <span className="mono" style={{ marginLeft: 'auto', flex: 'none', fontSize: 12, color: 'var(--muted-2)' }}>{stBase.filter(t => okFilterMatch('a:' + a.code, t)).length}</span>
+                  </DropRow>
+                ))}
+              </React.Fragment>
+            ))}
+            <DropRow selected={stf === 'none'} onClick={() => { setStf('none'); close(); }}><span>კავშირის გარეშე</span><span className="mono" style={{ marginLeft: 'auto', flex: 'none', fontSize: 12, color: 'var(--muted-2)' }}>{stBase.filter(t => okFilterMatch('none', t)).length}</span></DropRow>
+          </div>)}
+        </Dropdown>
         {tab === 'kanban' && !statusFilterOn && (
           <Dropdown icon="cog" active width={280}
             label={<span>სვეტები: <b>{kanCols.length}</b> / {statusKeys.length}</span>}>
@@ -428,6 +455,10 @@ const TasksView = ({ route, onNav, role = 'Administrator', onToast }) => {
                 text="ჯეიმს ბონდი თიქეთს ქმნის მესენჯერის ვოის მესიჯიდან, ჩატის საუბრიდან ან ზარის ჩანაწერიდან — შექმნილი აქ გამოჩნდება.">
                 <button className="tb-btn outline" onClick={() => onNav({ view: 'ai' })}><Icon n="sparkle" size={13}/> AI ასისტენტი</button>
               </UtStateBox>
+            : stf && stBase.length > 0 ? <UtStateBox icon="st-inbox" title="ამ სტრატეგიულ პუნქტზე ამოცანა არ არის"
+                text="აირჩიე სხვა მიზანი ან ღონისძიება, ან დააბრუნე ყველა ამოცანა.">
+                <button className="tb-btn outline" onClick={() => setStf('')}>ყველა ამოცანა</button>
+              </UtStateBox>
             : src !== 'all' && srcBase.length > 0 ? <UtStateBox icon="st-inbox" title="ამ წყაროთი ამოცანა არ არის"
                 text="შეცვალე „წყარო“ ფილტრში ან დააბრუნე ყველა ამოცანა.">
                 <button className="tb-btn outline" onClick={() => setSrc('all')}>ყველა ამოცანა</button>
@@ -465,6 +496,12 @@ function buildGroups(tasks, groupBy){
   if (groupBy === 'owner') {
     const ids = [...new Set(tasks.map(t=>t.owner))];
     return ids.map(id => { const u = userById(id); return { key:id, label:u.name, sub:roleKa(u.role), color:u.color, tasks: tasks.filter(t=>t.owner===id) }; }).filter(g=>g.tasks.length);
+  }
+  if (groupBy === 'goal') {
+    const gs = ((UTMS_OKN().strat || {}).goals || []);
+    const out = gs.map(g => ({ key: 'g' + g.code, label: 'მიზანი ' + g.code + ' · ' + g.name, sub: 'სტრატეგია', color: 'var(--accent)', tasks: tasks.filter(t => (okGoalOf(t) || {}).code === g.code) }));
+    out.push({ key: 'g-none', label: 'სტრატეგიასთან კავშირის გარეშე', sub: '', color: 'var(--muted-2)', tasks: tasks.filter(t => !okGoalOf(t)) });
+    return out.filter(g => g.tasks.length);
   }
   if (groupBy === 'priority') {
     return ['high','med','low'].map(p => ({ key:p, label:PRIORITY_META[p].label, sub:'პრიორიტეტი', color:PRIORITY_META[p].color, tasks: tasks.filter(t=>t.priority===p) })).filter(g=>g.tasks.length);
@@ -972,6 +1009,7 @@ const TaskDetailView = ({ taskId, onNav, onToast, role = 'Administrator', editOn
           </div>
 
           <AiSourceSection t={t} role={role}/>
+          {isDraft && <OkSuggestBlock t={t} role={role} onChange={touch} onToast={onToast}/>}
 
           <div className={'td-fields' + (ed ? ' editing' : '')}>
             <div className="td-field">
@@ -987,6 +1025,7 @@ const TaskDetailView = ({ taskId, onNav, onToast, role = 'Administrator', editOn
                 <InProgressActions t={t} onChange={touch} onToast={onToast}/>
               </span>
             </div>
+            <OkWhyField t={t}/>
             <div className="td-field">
               <span className="k">კურატორი</span>
               <span className="v">
@@ -1039,6 +1078,7 @@ const TaskDetailView = ({ taskId, onNav, onToast, role = 'Administrator', editOn
                 logAdd(t, UTMS_ME, 'ჩართული მხარეები: ' + (nv.map(id => ((isGroupId(id) ? groupById(id) : userById(id)) || {}).name).filter(Boolean).join(', ') || '—')); touch();
               }}/> : <StakeholderChips ids={t.stakeholders}/>}</span>
             </div>
+            <OkStrategyField t={t} role={role} onChange={touch} onToast={onToast}/>
           </div>
 
           {isCrossSpace(t) && <CrossSpaceApproval t={t}/>}
