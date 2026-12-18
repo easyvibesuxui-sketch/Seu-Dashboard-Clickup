@@ -125,7 +125,7 @@ function msSnapRecord(src) {
 // AI თიქეთის უფლება — ადმინის წესები (პარამეტრები › მომხმარებლები › AI თიქეთები).
 // DM-ში ადრესატი თანამოსაუბრეა, ჯგუფურ ჩატში — ყველა წევრი.
 function msAiTargets(tid) { const th = MS.threads[tid]; if (!th || th.kind === 'agent') return []; return th.kind === 'group' ? th.members : [th.user]; }
-const MS_SRC_FROM = { chat: 'ჩატიდან', voice: 'ვოისიდან', call: 'ზარიდან', detail: 'თიქეთის დეტალურიდან' };
+const MS_SRC_FROM = { chat: 'ჩატიდან', voice: 'ვოისიდან', call: 'ზარიდან', detail: 'თიქეთის დეტალურიდან', conv: 'ხმოვანი საუბრიდან' };
 // why `who` may not create an AI ticket from `src` for `targets` (null → allowed)
 function aiDenyFor(who, src, targets) {
   if (!aiIsCreator(who)) return 'AI თიქეთის შექმნის უფლება არ გაქვს — ადმინისტრატორს მენეჯერად არ მოუნიშნიხარ.';
@@ -152,11 +152,11 @@ function msCreateTask(d, src, mode) {
     aiSource: { via: src.via || 'messenger', from: src.from, by: src.by, kind: src.kind, thread: src.thread, label: MS_LABEL, at: msNow(), record: src.record || msSnapRecord(src), extracted: { title: d.title, owner: d.owner || src.user || MS_ME, end, priority: d.priority || 'med', budget: d.budget || 0, desc: d.desc || '' } },
   };
   UTMS_TASKS.unshift(t);
-  try { seedTask(t); logAdd(t, 'ai', (asTicket ? 'თიქეთი' : 'დრაფტი') + ' შექმნა ჯეიმს ბონდმა — ' + (src.from ? 'თიქეთის დეტალურიდან (' + src.from + ') · ' : '') + ({ voice: 'ვოის მესიჯიდან', chat: 'ჩატის საუბრიდან', call: 'ზარის ჩანაწერიდან' }[src.kind] || 'მესენჯერიდან')); } catch (e) {}
+  try { seedTask(t); logAdd(t, 'ai', (asTicket ? 'თიქეთი' : 'დრაფტი') + ' შექმნა ჯეიმს ბონდმა — ' + (src.from ? 'თიქეთის დეტალურიდან (' + src.from + ') · ' : '') + ({ voice: 'ვოის მესიჯიდან', chat: 'ჩატის საუბრიდან', call: 'ზარის ჩანაწერიდან', conv: 'ხმოვანი საუბრიდან — შეთანხმება გადასცა თიქეთის AI-ს' }[src.kind] || 'მესენჯერიდან')); } catch (e) {}
   MS.created.unshift({ uid: t.uid, thread: src.thread, kind: src.kind, at: msNow() });
   return t;
 }
-const MS_SRC = { voice: 'ვოის მესიჯიდან', chat: 'ჩატის საუბრიდან', call: 'ზარის ჩანაწერიდან' };
+const MS_SRC = { voice: 'ვოის მესიჯიდან', chat: 'ჩატის საუბრიდან', call: 'ზარის ჩანაწერიდან', conv: 'ხმოვანი საუბრიდან' };
 // Posts the card to the employee chat (hyperlink) and logs it into Bond's thread
 function msAnnounce(t, tid, kind, fromBondThread) {
   const th0 = MS.threads[tid];

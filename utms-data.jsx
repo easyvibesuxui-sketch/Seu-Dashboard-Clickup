@@ -446,9 +446,10 @@ const AI_SOURCES = [
   { k: 'voice',  label: 'ვოისი',             icon: 'play' },
   { k: 'call',   label: 'ზარი',              icon: 'clock' },
   { k: 'detail', label: 'თიქეთის დეტალური', icon: 'list' },
+  { k: 'conv',   label: 'ხმოვანი საუბარი',   icon: 'waves' },
 ];
 const AI_POLICY = {
-  u4: { src: ['chat', 'voice', 'call', 'detail'], to: ['d:კომპ. მეცნ. ფაკულტეტი', 'u:u5'] },
+  u4: { src: ['chat', 'voice', 'call', 'detail', 'conv'], to: ['d:კომპ. მეცნ. ფაკულტეტი', 'u:u5'] },
   u6: { src: ['voice', 'detail'], to: ['d:კვლევითი ცენტრი'] },
 };
 const aiPeople = () => [...USERS.map(u => ({ ...u, ...((window.UTMS_USER_META || {})[u.id] || {}) })), ...(window.UTMS_ORG_STAFF || [])];
@@ -464,7 +465,7 @@ function aiRuleFor(creator, target){
     || (r.startsWith('g:') && groupMembers(groupById(r.slice(2)) || { members: [] }).includes(target))
     || (r.startsWith('d:') && deptOf(target) === r.slice(2))) || null;
 }
-// may `creator` create AI tickets from this source ('chat'|'voice'|'call'|'detail')?
+// may `creator` create AI tickets from this source ('chat'|'voice'|'call'|'detail'|'conv')?
 function aiCanSrc(creator, src){ return aiIsAdmin(creator) || ((AI_POLICY[creator] || {}).src || []).includes(src); }
 function aiCanCreate(creator, targets){ return [].concat(targets).filter(Boolean).every(t => !!aiRuleFor(creator, t)); }
 function aiRuleLabel(r){

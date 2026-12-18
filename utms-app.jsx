@@ -13,10 +13,22 @@ const readTheme = () => {
 };
 
 if (window.UTMS_DATASET === 'empty') { UTMS_TASKS.length = 0; if (window.NOTIFS) NOTIFS.length = 0; }
+// deep links for sharing a screen: #/settings/kb, #/settings/org, #/settings/ai, #/voice, #/ai, #/draftbox …
+const HASH_VIEWS = ['dashboard', 'tasks', 'aitickets', 'drafts', 'draftbox', 'calendar', 'archive', 'analytics', 'notifs'];
+const readHashRoute = () => {
+  const h = (location.hash || '').replace(/^#\/?/, ''); if (!h) return null;
+  const [a, b] = h.split('/');
+  if (a === 'settings') return { view: 'settings', sec: b || 'spaces' };
+  if (a === 'voice') { MS.pageTid = 'jb'; return { view: 'ai', voice: true, k: 1 }; }
+  if (a === 'ai') return { view: 'ai', k: 1 };
+  if (a === 'task' && b) return { view: 'task', taskId: decodeURIComponent(b) };
+  return HASH_VIEWS.includes(a) ? { view: a } : null;
+};
+const HASH_ROUTE = readHashRoute();
 const DS_DATA_VIEWS = ['dashboard', 'tasks', 'aitickets', 'drafts', 'draftbox', 'task', 'calendar', 'archive', 'analytics', 'search', 'notifs'];
 
 function App() {
-  const [route, setRoute] = useStateA({ view: 'dashboard' });
+  const [route, setRoute] = useStateA(HASH_ROUTE || { view: 'dashboard' });
   const [aiOpen, setAiOpen] = useStateA(false);
   const [newTaskOpen, setNewTaskOpen] = useStateA(false);
   const [toast, setToast] = useStateA(null);
@@ -26,7 +38,8 @@ function App() {
   const toggleSideWide = () => setSideWide(v => { const n = !v; try { localStorage.setItem(SIDE_KEY, n ? '1' : '0'); } catch (e) {} return n; });
   const [narrow, setNarrow] = useStateA(() => window.matchMedia('(max-width:1024px)').matches);
   const [role, setRole] = useStateA('Administrator');
-  const [obOn, setObOn] = useStateA(() => !obDone());
+  window.UTMS_ROLE = role; // the voice assistant acts as the current role's persona (AI ticket rules)
+  const [obOn, setObOn] = useStateA(() => !obDone() && !HASH_ROUTE);
   useEffectA(() => {
     const h = () => setObOn(true);
     window.addEventListener('utms:tour', h);
@@ -96,6 +109,7 @@ function App() {
   }, []);
 
   const nav = (r) => {
+    if (location.hash) { try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {} }
     setSideOpen(false);
     setAiOpen(false);
     // a card always opens as its profile (view mode); edit mode only when asked for ({ edit: true })
@@ -144,7 +158,7 @@ function App() {
           <button className="tb-btn outline" onClick={() => nav({ view: 'archive' })}>წინა სემესტრების არქივი</button>
         </UtStateBox></div>
     : <AnalyticsView onNav={nav}/>;
-  else if (route.view === 'ai') body = <MessengerPage key={'msp' + (route.k || 0)} onNav={nav} onToast={showToast} role={role} onRole={changeRole}/>;
+  else if (route.view === 'ai') body = <MessengerPage key={'msp' + (route.k || 0)} onNav={nav} onToast={showToast} role={role} onRole={changeRole} voice={!!route.voice}/>;
   else if (route.view === 'settings') body = <SettingsView key={route.sec || 'spaces'} sec={route.sec} onToast={showToast} role={role}/>;
   else body = <DashboardView key={role} onNav={nav} role={role}/>;
 

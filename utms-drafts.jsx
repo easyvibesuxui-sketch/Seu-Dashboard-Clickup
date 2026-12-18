@@ -28,9 +28,10 @@ const DRAFT_SRC = [
   { k: 'voice', label: 'ვოისი' },
   { k: 'call', label: 'ზარი' },
   { k: 'detail', label: 'თიქეთის დეტალური' },
+  { k: 'conv', label: 'ხმოვანი საუბარი' },
 ];
 const draftSrcOf = (t) => { const a = t.aiSource || {}; return a.via === 'detail' ? 'detail' : (a.kind || 'chat'); };
-const DRAFT_SRC_FROM = { chat: 'ჩატიდან', voice: 'ვოისიდან', call: 'ზარიდან', detail: 'თიქეთის დეტალურიდან' };
+const DRAFT_SRC_FROM = { chat: 'ჩატიდან', voice: 'ვოისიდან', call: 'ზარიდან', detail: 'თიქეთის დეტალურიდან', conv: 'ხმოვანი საუბრიდან' };
 // თიქეთად გადაქცევისთვის აუცილებელი ველები
 const TICKET_REQ = [
   { k: 'title', label: 'სათაური', ok: t => !!(t.title || '').trim() },
@@ -44,6 +45,7 @@ function draftToTicket(t, patch, by) {
   t.ticketed = { at: nowLabel(), by: by || UTMS_ME, from: 'draft', updated: t.draft && t.draft.updated };
   delete t.draft;
   logAdd(t, by || UTMS_ME, 'დრაფტი გადაიქცა თიქეთად — შესრულების მოლოდინში');
+  try { window.kbLearnFromTicket && window.kbLearnFromTicket(t); } catch (e) {} // shared AI knowledge learns from created tickets
   return t;
 }
 
@@ -150,7 +152,7 @@ const DraftBoxView = ({ onNav, onToast }) => {
       <div className="page-head">
         <div>
           <h1>დრაფტები</h1>
-          <div className="sub">{waiting} დრაფტი · AI-ით შექმნილი ჩატიდან, ვოისიდან, ზარიდან და თიქეთის დეტალურიდან · ჯერ არ არის ნაკადში</div>
+          <div className="sub">{waiting} დრაფტი · AI-ით შექმნილი ჩატიდან, ვოისიდან, ზარიდან, ხმოვანი საუბრიდან და თიქეთის დეტალურიდან · ჯერ არ არის ნაკადში</div>
         </div>
         <div className="actions">
           <div className="tabs" role="group" aria-label="ხედის მოცულობა">

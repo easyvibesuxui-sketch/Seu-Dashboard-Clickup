@@ -445,7 +445,7 @@ const AiAccessPanel = ({ role, onToast }) => {
     .filter(u => !ql || (aiIsAdmin(u.id) && 'ყველა თანამშრომელი'.includes(ql)) || u.name.toLowerCase().includes(ql) || (u.dept || '').toLowerCase().includes(ql) || ((P[u.id] || {}).to || []).some(r => aiRuleLabel(r).toLowerCase().includes(ql)));
   const candidates = people.filter(u => !aiIsCreator(u.id) && (!aq.trim() || (u.name + ' ' + (u.title || '') + ' ' + (u.dept || '')).toLowerCase().includes(aq.trim().toLowerCase())))
     .sort((a, b) => a.name.localeCompare(b.name, 'ka'));
-  const addCreator = (u) => { P[u.id] = { src: ['chat', 'voice', 'call', 'detail'], to: [] }; setAddOpen(false); setAq(''); bump(); toast(u.name + ' — მოინიშნა მენეჯერად. მიაბი ადამიანები, ვისთვისაც შექმნის AI თიქეთს.'); };
+  const addCreator = (u) => { P[u.id] = { src: ['chat', 'voice', 'call', 'detail', 'conv'], to: [] }; setAddOpen(false); setAq(''); bump(); toast(u.name + ' — მოინიშნა მენეჯერად. მიაბი ადამიანები, ვისთვისაც შექმნის AI თიქეთს.'); };
   const setRules = (uid, rules) => { P[uid] = { ...P[uid], to: rules }; bump(); };
   const flipSrc = (u, k) => {
     const cur = P[u.id].src || [];
@@ -460,7 +460,7 @@ const AiAccessPanel = ({ role, onToast }) => {
       <SecHead title="AI თიქეთების უფლებები" sub={`${admins.length + Object.keys(P).filter(id => !aiIsAdmin(id)).length} მენეჯერი · მართავს ადმინისტრატორი`}/>
       <div className="grp-info">
         <Icon n="bot" size={15}/>
-        <span>მონიშნე <b>მენეჯერი</b> და მიუწერე: <b>საიდან</b> შეუძლია ბონდით AI თიქეთის შექმნა — ჩატი, ვოისი, ზარი, თიქეთის დეტალური — და <b>ვისთვის</b>: კონკრეტული ადამიანები, ჯგუფები ან დეპარტამენტები. ადმინისტრატორს სრული უფლება აქვს ყოველთვის. ჯგუფურ ჩატში უფლება საჭიროა ყველა წევრზე. ცვლილება მაშინვე მოქმედებს.</span>
+        <span>მონიშნე <b>მენეჯერი</b> და მიუწერე: <b>საიდან</b> შეუძლია ბონდით AI თიქეთის შექმნა — ჩატი, ვოისი, ზარი, თიქეთის დეტალური, ხმოვანი საუბარი — და <b>ვისთვის</b>: კონკრეტული ადამიანები, ჯგუფები ან დეპარტამენტები. ადმინისტრატორს სრული უფლება აქვს ყოველთვის. ჯგუფურ ჩატში უფლება საჭიროა ყველა წევრზე. ცვლილება მაშინვე მოქმედებს.</span>
       </div>
       {!admin && (
         <div className="grp-lock" role="note">

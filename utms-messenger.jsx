@@ -188,9 +188,10 @@ function CallOverlay({ th, onEnd, onNav }) {
 }
 
 const MS_DM_CMDS = ['შეადგინე თასქი ამ ჩატიდან', 'ვადა გადაწიე 3 დღით', 'პრიორიტეტი მაღალი', 'სტატუსი', 'სტატისტიკა'];
-function Conversation({ tid, onNav, compact, onBack, onExpand, onClose, onInfo, initQ }) {
+function Conversation({ tid, onNav, compact, onBack, onExpand, onClose, onInfo, initQ, initVoice }) {
   useMS();
   const th = MS.threads[tid];
+  const [voice, setVoice] = useStM(!!initVoice && th.kind === 'agent');
   const [val, setVal] = useStM('');
   const [rec, setRec] = useStM(null);
   const [call, setCall] = useStM(false);
@@ -269,6 +270,7 @@ function Conversation({ tid, onNav, compact, onBack, onExpand, onClose, onInfo, 
   const newJb = () => { const had = th.msgs.some(m => m.from === MS_ME); mxJbNew(); closeSearch(); setSheet(null); setReply(null); setEdit(null); say(had ? 'ახალი ჩატი · წინა შენახულია ისტორიაში' : 'ახალი ჩატი დაიწყო'); };
   const items = [
     { k: 'srch', i: 'search', l: 'ძებნა ჩატში', run: openSearch },
+    agent ? { k: 'voice', i: 'waves', l: 'ხმოვანი საუბარი', run: () => setVoice(true) } : null,
     agent ? { k: 'new', i: 'compose', l: 'ახალი ჩატი', run: newJb } : null,
     agent ? { k: 'hist', i: 'history', l: 'ჩატების ისტორია', hint: MS.jbHist.length, run: () => setSheet({ k: 'hist' }) } : null,
     { k: 'media', i: 'image', l: 'მედია, ფაილები, ლინკები', run: () => setSheet({ k: 'media' }) },
@@ -299,6 +301,7 @@ function Conversation({ tid, onNav, compact, onBack, onExpand, onClose, onInfo, 
         <div className="ms-cha">
           {th.kind === 'dm' && !th.blocked ? <button className="ms-ib" onClick={() => setCall(true)} aria-label="ზარი" title="ზარი — ჩაწერით და თიქეთის შექმნით"><MI n="phone" size={18}/></button> : null}
           {!agent && !compact ? <button className="ms-ib ai" onClick={() => send('@ბონდი შეადგინე თასქი ამ ჩატიდან')} title="ბონდი: ჩატიდან თასქი"><Icon n="sparkle" size={17}/></button> : null}
+          {agent ? <button className="ms-ib vc-trig" onClick={() => setVoice(true)} aria-label="ხმოვანი საუბარი" title="ხმოვანი საუბარი AI ასისტენტთან — Claude, Gemini ან ჰიბრიდი"><MI n="waves" size={17}/></button> : null}
           {agent ? <button className="ms-ib" onClick={newJb} aria-label="ახალი ჩატი" title="ახალი ჩატი ბონდთან"><MI n="compose" size={17}/></button> : null}
           {agent ? <button className={'ms-ib' + (sheet && sheet.k === 'hist' ? ' on' : '')} onClick={() => setSheet(sheet && sheet.k === 'hist' ? null : { k: 'hist' })} aria-label="ჩატების ისტორია" title="ჩატების ისტორია"><MI n="history" size={17}/></button> : null}
           {!compact ? <button className={'ms-ib' + (srch ? ' on' : '')} onClick={() => srch ? closeSearch() : openSearch()} aria-label="ძებნა ჩატში" title="ძებნა ჩატში"><Icon n="search" size={17}/></button> : null}
@@ -325,7 +328,8 @@ function Conversation({ tid, onNav, compact, onBack, onExpand, onClose, onInfo, 
         </div>
       ) : null}
       <div className="ms-msgs" ref={sc}>
-        {agent ? <div className="ms-intro"><JBAvatar size={56}/><b>{MS_JB.name}</b><span>ვოისი, ჩატი ან ზარი → თიქეთი. მომნიშნე <span className="ms-at">@ბონდი</span> ნებისმიერ ჩატში.</span></div> : null}
+        {agent ? <div className="ms-intro"><JBAvatar size={56}/><b>{MS_JB.name}</b><span>ვოისი, ჩატი ან ზარი → თიქეთი. მომნიშნე <span className="ms-at">@ბონდი</span> ნებისმიერ ჩატში.</span>
+          <button className="vc-cta" onClick={() => setVoice(true)}><MI n="waves" size={16}/><span><b>ხმოვანი საუბარი</b><small>ვისაუბროთ იდეაზე — შეთანხმება გახდება დრაფტი</small></span><Icon n="chev" size={14}/></button></div> : null}
         {!th.msgs.length && !agent ? <p className="mx-emp">შეტყობინებები არ არის — დაწერე პირველი.</p> : null}
         {th.msgs.map((m, i) => <MsgRow key={m.id} m={m} th={th} prev={th.msgs[i - 1]} onNav={onNav} x={x} onChip={(c) => c.startsWith('@') ? setVal(c + ' ') : send(c)}/>)}
         {th.typing ? <div className="ms-row head"><span className="ms-ga">{th.typing === 'jb' ? <JBAvatar size={28}/> : <MAv user={th.typing} size={28}/>}</span><div className={'ms-b typing' + (th.typing === 'jb' ? ' agent' : '')}><i/><i/><i/></div></div> : null}
@@ -383,6 +387,7 @@ function Conversation({ tid, onNav, compact, onBack, onExpand, onClose, onInfo, 
       {sheet && sheet.k === 'hist' ? <MxHistory onClose={() => setSheet(null)} onNew={newJb}/> : null}
       {sheet && sheet.k === 'img' ? <MxLightbox m={sheet.m} onClose={() => setSheet(sheet.back ? { k: sheet.back } : null)} onJump={(mid) => { setSheet(null); setTimeout(() => jump(mid), 60); }}/> : null}
       {call ? <CallOverlay th={th} onEnd={() => setCall(false)} onNav={onNav}/> : null}
+      {voice && agent ? <VoiceConv onClose={() => setVoice(false)} onNav={onNav}/> : null}
     </div>
   );
 }
@@ -543,6 +548,7 @@ function MsInfo({ tid, onNav, onClassic, onCall, onHide }) {
             <li><MI n="mic" size={14}/>ვოისის მოსმენა → თიქეთი</li>
             <li><Icon n="msg" size={14}/>ჩატის საუბარი → თიქეთი</li>
             <li><MI n="phone" size={14}/>ზარის ჩაწერა → თიქეთი</li>
+            <li><MI n="waves" size={14}/>ხმოვანი საუბარი → შეთანხმება → დრაფტი</li>
             <li><Icon n="pencil" size={14}/>@ბონდი — რედაქტირება ჩატიდან</li>
             <li><Icon n="chart" size={14}/>სტატისტიკა და სტატუსები</li>
           </ul>
@@ -603,8 +609,8 @@ function TicketList({ q, onNav, onPickThread }) {
   );
 }
 
-function MessengerPage({ onNav, onToast, role, onRole }) {
-  const [tid, setTid] = useStM(MS.pageTid || 'jb');
+function MessengerPage({ onNav, onToast, role, onRole, voice }) {
+  const [tid, setTid] = useStM(voice ? 'jb' : (MS.pageTid || 'jb'));
   const [classic, setClassic] = useStM(false);
   const [q, setQ] = useStM('');
   const [pane, setPaneRaw] = useStM(() => localStorage.getItem('utms.ms.pane') === 'tk' ? 'tk' : 'ch');
@@ -636,13 +642,13 @@ function MessengerPage({ onNav, onToast, role, onRole }) {
             : <ThreadList active={tid} onPick={(id, q2) => { setIq(q2 || ''); setTid(id); setMob(true); }} q={q}/>}
         </>}
       </div>
-      <Conversation key={tid + ':' + callKey + ':' + iq} tid={tid} initQ={iq} onNav={onNav} onBack={mob && window.matchMedia('(max-width:760px)').matches ? () => setMob(false) : null} onInfo={() => setInfo(!info)}/>
+      <Conversation key={tid + ':' + callKey + ':' + iq} tid={tid} initQ={iq} initVoice={voice && tid === 'jb'} onNav={onNav} onBack={mob && window.matchMedia('(max-width:760px)').matches ? () => setMob(false) : null} onInfo={() => setInfo(!info)}/>
       {info ? <MsInfo tid={tid} onNav={onNav} onHide={() => setInfo(false)} onClassic={() => setClassic(true)} onCall={() => { const b = document.querySelector('.msp .ms-ch [aria-label="ზარი"]'); b && b.click(); }}/> : null}
     </div>
   );
 }
 
-const AI_SRC_KA = { voice: 'ვოის მესიჯიდან', chat: 'ჩატის საუბრიდან', call: 'ზარის ჩანაწერიდან' };
+const AI_SRC_KA = { voice: 'ვოის მესიჯიდან', chat: 'ჩატის საუბრიდან', call: 'ზარის ჩანაწერიდან', conv: 'ხმოვანი საუბრიდან' };
 function AiMark({ t }) {
   if (!t || !t.aiSource) return null;
   const fresh = !t.aiSource.edited;
@@ -655,7 +661,7 @@ function AiMark({ t }) {
     </span>
   );
 }
-const AI_REC_TI = { voice: 'ვოის მესიჯი', chat: 'ჩატის მიმოწერა', call: 'ზარის ჩანაწერი' };
+const AI_REC_TI = { voice: 'ვოის მესიჯი', chat: 'ჩატის მიმოწერა', call: 'ზარის ჩანაწერი', conv: 'ხმოვანი საუბარი' };
 const AI_PRI_KA = { high: 'მაღალი', med: 'საშუალო', low: 'დაბალი' };
 const aiDur = (s) => Math.floor((s || 0) / 60) + ':' + String((s || 0) % 60).padStart(2, '0');
 const aiWho = (id) => id === MS_ME ? 'თქვენ' : id === 'jb' ? MS_JB.name : ((userById(id) || {}).name || '—');
@@ -692,7 +698,7 @@ function AiSourceDrawer({ t, open, onClose }) {
 // the source record of an AI ticket: where it came from, the original recording / chat, what AI extracted
 function AiSourceContent({ t }) {
   const s = t.aiSource, th = MS.threads[s.thread];
-  const where = th ? (th.kind === 'group' ? th.title : aiWho(th.user)) : '—';
+  const where = th ? (th.kind === 'group' ? th.title : th.kind === 'agent' ? MS_JB.name : aiWho(th.user)) : '—';
   const rec = s.record, x = s.extracted;
   const Line = ({ from, at, text }) => (
     <div className={'aisd-ln' + (from === MS_ME ? ' me' : '')}>
@@ -717,6 +723,10 @@ function AiSourceContent({ t }) {
               <div className="aisd-play"><span className="pb"><Icon n="play" size={18}/></span><span className="wv" aria-hidden="true">{Array.from({ length: 36 }, (_, i) => <i key={i} style={{ height: 4 + ((i * 7) % 13) + 'px' }}></i>)}</span><span className="d">{aiDur(rec.dur)}</span></div>
               <div className="aisd-lbl">ტრანსკრიპტი · {aiWho(rec.from)} · {rec.at}</div>
               <blockquote className="aisd-q">{rec.transcript}</blockquote>
+            </>
+            : s.kind === 'conv' ? <>
+              <div className="aisd-lbl">ხმოვანი საუბარი ბონდთან · {((window.VC_MODE_LABEL || {})[rec.mode]) || rec.mode || ''} · {rec.at} · ტრანსკრიპტი</div>
+              {(rec.lines || []).map((l, i) => <Line key={i} from={l.from} text={l.text}/>)}
             </>
             : s.kind === 'call' ? <>
               <div className="aisd-lbl">ზარი · {rec.at} · ჩაწერილი · ტრანსკრიპტი</div>

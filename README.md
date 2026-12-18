@@ -36,6 +36,12 @@ python3 -m http.server 8000
 
 Helvetica Neue LT GEO და Helvetica World ფასიანი (Monotype / Linotype) ფონტებია, ამიტომ რეპოში განზრახ არ არის და `.gitignore`-შია. ლოკალურად ჩადე `uploads/`-ში ამ სახელებით: `HelveticaNeueLTGEO-45Light.otf`, `HelveticaNeueLTGEO-55Roman.ttf`, `HelveticaNeueLTGEO-75Bold.otf`, `HelveticaWorld-Regular.ttf`, `HelveticaWorld-Bold.ttf`. მათ გარეშე ქართული ტექსტი Noto Sans Georgian-ით (ან Noto Serif Georgian-ით) იხატება: `ka-fallback.css` + `fonts/`. ყველა font stack-ში ეს ფონტი უნდა ეწეროს, რომ ქართული ასოები სისტემურ ფონტზე არ გადავიდეს (მფლობელის წესი). ახალ გვერდს `<link rel="stylesheet" href="ka-fallback.css">` დაუმატე.
 
+## ხმოვანი AI ასისტენტი (პროტოტიპი)
+
+`utms-voice.jsx` + `utms-voice.css`: ხმოვანი საუბარი ბონდთან (Claude / Gemini / ჰიბრიდი), შეთანხმების ბარათი → თიქეთის AI ქმნის დრაფტს („დრაფტები“, წყარო „ხმოვანი საუბრიდან“). საუბარი სცენარით მიდის, რეალური მოდელი არ არის ჩართული. პარამეტრებში: AI Gateway › ხმოვანი რეჟიმები, „AI ცოდნა“, „ორგ. სტრუქტურა“ (ცვლილებები ინახება localStorage-ში).
+
+პირდაპირი ბმულები: `#/voice`, `#/settings/ai`, `#/settings/kb`, `#/settings/org`, `#/draftbox`.
+
 ## დიზაინის წესები
 
 იხ. `CLAUDE.md`: იასამნისფერი / იისფერი / ინდიგო ფერები აკრძალულია; აქცენტი — SEU-ს ყვითელი `#F2AE1F`, მეორადი — ნავი `#021B50`.

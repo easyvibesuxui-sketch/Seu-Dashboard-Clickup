@@ -1,4 +1,4 @@
-// UTMS — Settings view: Spaces, AI Gateway, RBAC, Notifications, Security, IdP
+// UTMS — Settings view: Spaces, AI Gateway (+ voice modes), AI knowledge, Org structure, RBAC, Notifications, Security, IdP
 // All defaults grounded in the Technical Specification v1.0.
 
 const { useState: useStateS, useEffect: useEffectS } = React;
@@ -136,12 +136,16 @@ const SettingsView = ({ onToast, sec: initSec, role }) => {
   const [dirty, setDirty] = useStateS(false);
   const [rev, setRev] = useStateS(0);
   useEffectS(() => { setDirty(false); }, [sec]);
-  const mark = () => setDirty(true);
-  const dirtyProps = sec === 'audit' ? { key: 'audit' } : { key: sec + ':' + rev, onChangeCapture: mark, onInputCapture: mark,
-    onClickCapture: (e) => { if (e.target.closest && e.target.closest('.sw:not([disabled]), [role="radio"], [role="switch"], .seg button, .chip')) mark(); } };
+  // panels that save on their own (data-nodirty, AI knowledge, org structure) don't raise the save dock
+  const mark = (e) => { if (e && e.target && e.target.closest && e.target.closest('[data-nodirty]')) return; setDirty(true); };
+  const selfSaving = sec === 'audit' || sec === 'kb' || sec === 'org';
+  const dirtyProps = selfSaving ? { key: sec } : { key: sec + ':' + rev, onChangeCapture: mark, onInputCapture: mark,
+    onClickCapture: (e) => { if (e.target.closest && e.target.closest('.sw:not([disabled]), [role="radio"], [role="switch"], .seg button, .chip')) mark(e); } };
   const nav = [
     { k: 'spaces',   icon: 'folder', label: 'სამუშაო სივრცეები' },
     { k: 'ai',       icon: 'sparkle', label: 'AI Gateway' },
+    { k: 'kb',       icon: 'book',   label: 'AI ცოდნა' },
+    { k: 'org',      icon: 'org',    label: 'ორგ. სტრუქტურა' },
     { k: 'users',    icon: 'user',   label: 'მომხმარებლები' },
     { k: 'rbac',     icon: 'check',  label: 'როლები & წვდომა' },
     { k: 'notif',    icon: 'bell',   label: 'შეტყობინებები' },
@@ -176,7 +180,9 @@ const SettingsView = ({ onToast, sec: initSec, role }) => {
 
         <div className="set-body" {...dirtyProps}>
           {sec === 'spaces'   && <SpacesPanel onToast={onToast}/>}
-          {sec === 'ai'       && <AIGatewayPanel/>}
+          {sec === 'ai'       && <AIGatewayPanel role={role}/>}
+          {sec === 'kb'       && <KnowledgePanel role={role} onToast={onToast}/>}
+          {sec === 'org'      && <OrgPanel role={role} onToast={onToast}/>}
           {sec === 'users'    && <UsersPanel role={role} onToast={onToast}/>}
           {sec === 'rbac'     && <RBACPanel/>}
           {sec === 'notif'    && <NotifPanel/>}
@@ -419,7 +425,7 @@ const SpacesPanel = ({ onToast }) => {
 };
 
 // ---------- AI Gateway ----------
-const AIGatewayPanel = () => {
+const AIGatewayPanel = ({ role }) => {
   const [provider, setProvider] = useStateS('tbd');
   const [residency, setResidency] = useStateS('eu_ge');
   const [rate, setRate] = useStateS(10);
@@ -460,6 +466,8 @@ const AIGatewayPanel = () => {
           </SetRow>
         </div>
       </div>
+
+      <VcModesCard role={role}/>
 
       <div className="card">
         <SecHead title="Gateway — ტექნიკური ლიმიტები"/>
