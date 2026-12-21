@@ -187,7 +187,7 @@ Georgian strings are quoted from the code with an English gloss. In this chapter
 - **The fallback file.** `ka-fallback.css` declares both Noto families from `fonts/*.woff2`. It uses `font-display:swap` and a Georgian-only `unicode-range`, so Latin keeps its own face (`ka-fallback.css:4-5`). Licence: `LICENSES/noto-georgian-OFL.txt`.
 - **Stacks in the code.** The stacks list `HelveticaNeueGEO`, then `HelveticaWorld`, then `Noto Sans Georgian`, then system fonts (`utms.css:109`, `:116`, `:1706`).
 - **When Helvetica is missing.** The paid Helvetica files are not in the repo (`utms.css:1-5`, `.gitignore`), so in practice Georgian renders in Noto.
-- **Which pages comply.** All app, deck, audit and direction pages link `ka-fallback.css` (for example `UTMS Dashboard.html:5`). The stale standalone bundle does not: its stack is `"HelveticaNeueGEO","HelveticaWorld",system-ui,…` with no Noto (`UTMS Dashboard (standalone).html:388`).
+- **Which pages comply.** All app, deck, audit and direction pages link `ka-fallback.css` (for example `UTMS Dashboard.html:5`). The old standalone bundle, which did not (its stack had no Noto), has been removed from the repository.
 - **Rebuild requirements.**
   - Self-host the Noto Georgian subsets.
   - Name them in every stack, including inline `fontFamily` styles (for example `utms-dashboard.jsx:696`).

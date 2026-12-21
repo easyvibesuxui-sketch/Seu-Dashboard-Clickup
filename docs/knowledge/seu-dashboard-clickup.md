@@ -21,7 +21,7 @@ README-ს მიხედვით: UTMS-ის (University Task Management Sys
 
 ## 2. რა გაკეთდა
 - **საწყისი იმპორტი** (`1b0d7d8`): ექსპორტირებული დიზაინ-პროექტი. აპლიკაცია, პრეზენტაციები, UX აუდიტის გვერდები, სტილები, lottie, სქრინშოტები.
-- **გვერდები:** `UTMS Dashboard.html` (მთავარი აპი, `utms-*.jsx` / `utms-*.css`), `UTMS Dashboard (standalone).html` (ერთფაილიანი), `UTMS Deck.html` / `v2` / `v3` (პრეზენტაციები), `UTMS UX Audit.html`, `UTMS Before-After.html`, `direction-A-light.html` / `B-nested` / `C-dark-rail` (ვიზუალური მიმართულებები), `screenshots/*.html` (desktop/mobile ჩარჩოები).
+- **გვერდები:** `UTMS Dashboard.html` (მთავარი აპი, `utms-*.jsx` / `utms-*.css`), `UTMS Deck.html` / `v2` / `v3` (პრეზენტაციები), `UTMS UX Audit.html`, `UTMS Before-After.html`, `direction-A-light.html` / `B-nested` / `C-dark-rail` (ვიზუალური მიმართულებები), `screenshots/*.html` (desktop/mobile ჩარჩოები).
 - **აპის ეკრანები** (`utms-app.jsx`, hash routing): dashboard, ამოცანები (სია / Kanban / Gantt), AI თიქეთები, დრაფტები, draftbox, ამოცანის ბარათი, კალენდარი, ძიება, შეტყობინებები, არქივი, ანალიტიკა, მესენჯერი AI ასისტენტით (Bond), პარამეტრები, onboarding.
 - **როლები (6):** Administrator, Head (სამსახურის უფროსი / დეკანი), Author, Owner (ძირ. შემსრულებელი), Curator, Stakeholder (ჩართული მხარე, read-only).
 - **სტატუსები (7):** პროექტი (draft), შესრულების მოლოდინში, მიმდინარე, ცვლილების მოლოდინში, დამტკიცების მოლოდინში, დამტკიცებული, შეჩერებული.
@@ -57,7 +57,7 @@ README-ს მიხედვით: UTMS-ის (University Task Management Sys
 
 ## 5. რა დარჩა
 - ექსპორტისას ნაწილი ფაილი არ ჩამოიტვირთა (README): `uploads/` და `screenshots/audit/crops/`, `screenshots/audit/oct/` და სხვა სქრინშოტები. `UTMS UX Audit.html` და `UTMS Before-After.html` ბოლომდე არ ჩანს.
-- `UTMS Dashboard (standalone).html` მხოლოდ `1b0d7d8`-შია შეცვლილი; შემდეგი ფუნქციები მასში არ არის.
+- ძველი `UTMS Dashboard (standalone).html` (ფასიანი Helvetica ფონტებით) repo-დან წაიშალა მფლობელის გადაწყვეტილებით (AIL-257).
 - Backend, ავტორიზაცია და რეალური AI არ არის; ყველაფერი `localStorage`-შია. XLSX/DOCX/PDF ატვირთვა სიმულირებულია.
 - Helvetica-ს ლიცენზია და ფაილები: Pages-ზე ტექსტი Noto-თი იხატება.
 - React development build და ბრაუზერში Babel პროტოტიპისთვისაა; production-ისთვის build საჭირო იქნება.

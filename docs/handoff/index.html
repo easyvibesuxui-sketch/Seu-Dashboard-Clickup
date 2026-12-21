@@ -22271,9 +22271,9 @@ td:first-child code{white-space:nowrap} img{max-width:100%} td img{width:24px;he
 <td>ttf<code>, which </code>.gitignore<code>excludes on purpose (README "ფონტები" (fonts) section). Without them, Georgian text falls back to Noto Sans Georgian via</code>ka-fallback.css`</td>
 </tr>
 <tr class="even">
-<td>The 2.6 MB standalone HTML</td>
-<td><code>UTMS Dashboard (standalone).html</code> is 2,662,673 bytes. It was last changed in the first commit <code>1b0d7d8</code>, so it predates all later work (handover <code>docs/knowledge/seu-dashboard-clickup.md:59</code>). Line 376 is a gzip+base64 asset manifest: 14 JS modules, 6 woff2 (JetBrains Mono), and <strong>3 <code>font/otf</code> + 2 <code>font/ttf</code> files that the inlined CSS maps to <code>HelveticaNeueGEO</code> / <code>HelveticaWorld</code></strong> (line 388). So the paid fonts sit inside a public repo file. Its old CSS uses an orange accent <code>#F0890C</code>, violet tokens <code>#6B4BD6</code>, and a font stack without Noto Georgian, and it does not link <code>ka-fallback.css</code></td>
-<td>Do not use it as a reference. Delete it, or rebuild it without the licensed fonts</td>
+<td>The old standalone HTML (removed)</td>
+<td><code>UTMS Dashboard (standalone).html</code> (2.6 MB, last changed in the first commit <code>1b0d7d8</code>) bundled the licensed Helvetica fonts (3 <code>font/otf</code> + 2 <code>font/ttf</code> mapped to <code>HelveticaNeueGEO</code> / <code>HelveticaWorld</code>) and an outdated design (orange accent <code>#F0890C</code>, violet tokens <code>#6B4BD6</code>, no Noto Georgian, no <code>ka-fallback.css</code>). It was deleted from the repository after this handoff was published (owner decision, AIL-257) and is not in the ZIP</td>
+<td>Do not restore it. If a single-file build is ever needed, generate it from the current source with Noto only</td>
 </tr>
 <tr class="odd">
 <td>Layered CSS patches</td>
@@ -22583,7 +22583,7 @@ td:first-child code{white-space:nowrap} img{max-width:100%} td img{width:24px;he
 <li><strong>The fallback file.</strong> <code>ka-fallback.css</code> declares both Noto families from <code>fonts/*.woff2</code>. It uses <code>font-display:swap</code> and a Georgian-only <code>unicode-range</code>, so Latin keeps its own face (<code>ka-fallback.css:4-5</code>). Licence: <code>LICENSES/noto-georgian-OFL.txt</code>.</li>
 <li><strong>Stacks in the code.</strong> The stacks list <code>HelveticaNeueGEO</code>, then <code>HelveticaWorld</code>, then <code>Noto Sans Georgian</code>, then system fonts (<code>utms.css:109</code>, <code>:116</code>, <code>:1706</code>).</li>
 <li><strong>When Helvetica is missing.</strong> The paid Helvetica files are not in the repo (<code>utms.css:1-5</code>, <code>.gitignore</code>), so in practice Georgian renders in Noto.</li>
-<li><strong>Which pages comply.</strong> All app, deck, audit and direction pages link <code>ka-fallback.css</code> (for example <code>UTMS Dashboard.html:5</code>). The stale standalone bundle does not: its stack is <code>"HelveticaNeueGEO","HelveticaWorld",system-ui,…</code> with no Noto (<code>UTMS Dashboard (standalone).html:388</code>).</li>
+<li><strong>Which pages comply.</strong> All app, deck, audit and direction pages link <code>ka-fallback.css</code> (for example <code>UTMS Dashboard.html:5</code>). The old standalone bundle, which did not (its stack had no Noto), has been removed from the repository.</li>
 <li><strong>Rebuild requirements.</strong>
 <ul>
 <li>Self-host the Noto Georgian subsets.</li>
