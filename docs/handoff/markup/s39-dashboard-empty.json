@@ -1,0 +1,135 @@
+{
+ "id": "s39-dashboard-empty",
+ "boxes": [
+  {
+   "n": 1,
+   "name": "Sidebar navigation",
+   "sel": ".app-side",
+   "cls": "app-side",
+   "x": 0,
+   "y": 0,
+   "w": 104,
+   "h": 2734
+  },
+  {
+   "n": 2,
+   "name": "Topbar",
+   "sel": ".topbar",
+   "cls": "topbar",
+   "x": 104,
+   "y": 0,
+   "w": 1336,
+   "h": 65
+  },
+  {
+   "n": 3,
+   "name": "Page header",
+   "sel": ".page-head",
+   "cls": "page-head",
+   "x": 138,
+   "y": 95,
+   "w": 1268,
+   "h": 76
+  },
+  {
+   "n": 4,
+   "name": "Stat card",
+   "sel": ".stat-card",
+   "cls": "stat-card an-tile",
+   "x": 138,
+   "y": 596,
+   "w": 305,
+   "h": 152
+  },
+  {
+   "n": 5,
+   "name": "State box (UtStateBox)",
+   "sel": ".st-state",
+   "cls": "st-state",
+   "x": 492,
+   "y": 193,
+   "w": 560,
+   "h": 302
+  },
+  {
+   "n": 6,
+   "name": "State actions",
+   "sel": ".st-acts",
+   "cls": "st-acts",
+   "x": 694,
+   "y": 412,
+   "w": 157,
+   "h": 38
+  },
+  {
+   "n": 7,
+   "name": "Card",
+   "sel": ".card",
+   "cls": "card",
+   "x": 138,
+   "y": 940,
+   "w": 1268,
+   "h": 337
+  },
+  {
+   "n": 8,
+   "name": "Activity feed item",
+   "sel": ".feed-item",
+   "cls": "feed-item",
+   "x": 161,
+   "y": 2445,
+   "w": 579,
+   "h": 42
+  },
+  {
+   "n": 9,
+   "name": "Analytics tile",
+   "sel": ".an-tile",
+   "cls": "stat-card an-tile",
+   "x": 459,
+   "y": 596,
+   "w": 305,
+   "h": 152
+  },
+  {
+   "n": 10,
+   "name": "Avatar stack",
+   "sel": ".stack-avatars",
+   "cls": "stack-avatars",
+   "x": 1236,
+   "y": 140,
+   "w": 40,
+   "h": 24
+  },
+  {
+   "n": 11,
+   "name": "Primary button",
+   "sel": ".tb-btn.primary",
+   "cls": "tb-btn icon primary",
+   "x": 1311,
+   "y": 13,
+   "w": 38,
+   "h": 38
+  },
+  {
+   "n": 12,
+   "name": "Outline button",
+   "sel": ".tb-btn.outline",
+   "cls": "tb-btn outline",
+   "x": 1296,
+   "y": 133,
+   "w": 110,
+   "h": 38
+  },
+  {
+   "n": 13,
+   "name": "Messenger trigger (FAB)",
+   "sel": ".ms-trigger",
+   "cls": "ai-trigger ms-trigger",
+   "x": 1360,
+   "y": 2655,
+   "w": 54,
+   "h": 54
+  }
+ ]
+}

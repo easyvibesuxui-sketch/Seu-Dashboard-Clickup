@@ -1,0 +1,135 @@
+{
+ "id": "s05-aitickets",
+ "boxes": [
+  {
+   "n": 1,
+   "name": "Sidebar navigation",
+   "sel": ".app-side",
+   "cls": "app-side",
+   "x": 0,
+   "y": 0,
+   "w": 104,
+   "h": 1249
+  },
+  {
+   "n": 2,
+   "name": "Topbar",
+   "sel": ".topbar",
+   "cls": "topbar",
+   "x": 104,
+   "y": 0,
+   "w": 1336,
+   "h": 65
+  },
+  {
+   "n": 3,
+   "name": "Page header",
+   "sel": ".page-head",
+   "cls": "page-head",
+   "x": 138,
+   "y": 95,
+   "w": 1268,
+   "h": 159
+  },
+  {
+   "n": 4,
+   "name": "Whose-work switcher",
+   "sel": ".sh-whose",
+   "cls": "sh-whose",
+   "x": 138,
+   "y": 214,
+   "w": 322,
+   "h": 36
+  },
+  {
+   "n": 5,
+   "name": "Status summary panels",
+   "sel": ".st-panels",
+   "cls": "st-panels",
+   "x": 138,
+   "y": 275,
+   "w": 1268,
+   "h": 90
+  },
+  {
+   "n": 6,
+   "name": "Tabs",
+   "sel": "[role=tablist]",
+   "cls": "tabs",
+   "x": 663,
+   "y": 211,
+   "w": 271,
+   "h": 42
+  },
+  {
+   "n": 7,
+   "name": "Filter bar",
+   "sel": ".filter-bar",
+   "cls": "filter-bar",
+   "x": 138,
+   "y": 382,
+   "w": 1268,
+   "h": 38
+  },
+  {
+   "n": 8,
+   "name": "List group header",
+   "sel": ".cu-group-h",
+   "cls": "cu-group-h",
+   "x": 153,
+   "y": 501,
+   "w": 1238,
+   "h": 38
+  },
+  {
+   "n": 9,
+   "name": "Task row (list)",
+   "sel": ".cu-row",
+   "cls": "cu-row",
+   "x": 153,
+   "y": 549,
+   "w": 1238,
+   "h": 72
+  },
+  {
+   "n": 10,
+   "name": "Avatar stack",
+   "sel": ".stack-avatars",
+   "cls": "stack-avatars",
+   "x": 791,
+   "y": 573,
+   "w": 40,
+   "h": 24
+  },
+  {
+   "n": 11,
+   "name": "Primary button",
+   "sel": ".tb-btn.primary",
+   "cls": "tb-btn icon primary",
+   "x": 1311,
+   "y": 13,
+   "w": 38,
+   "h": 38
+  },
+  {
+   "n": 12,
+   "name": "USelect dropdown",
+   "sel": ".u-sel",
+   "cls": "u-sel sel sh-whose-sel",
+   "x": 250,
+   "y": 214,
+   "w": 210,
+   "h": 36
+  },
+  {
+   "n": 13,
+   "name": "Messenger trigger (FAB)",
+   "sel": ".ms-trigger",
+   "cls": "ai-trigger ms-trigger",
+   "x": 1360,
+   "y": 1169,
+   "w": 54,
+   "h": 54
+  }
+ ]
+}

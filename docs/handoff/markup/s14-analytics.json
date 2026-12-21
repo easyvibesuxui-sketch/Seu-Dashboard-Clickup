@@ -1,0 +1,125 @@
+{
+ "id": "s14-analytics",
+ "boxes": [
+  {
+   "n": 1,
+   "name": "Sidebar navigation",
+   "sel": ".app-side",
+   "cls": "app-side",
+   "x": 0,
+   "y": 0,
+   "w": 104,
+   "h": 2214
+  },
+  {
+   "n": 2,
+   "name": "Topbar",
+   "sel": ".topbar",
+   "cls": "topbar",
+   "x": 104,
+   "y": 0,
+   "w": 1336,
+   "h": 65
+  },
+  {
+   "n": 3,
+   "name": "Page header",
+   "sel": ".page-head",
+   "cls": "page-head",
+   "x": 138,
+   "y": 95,
+   "w": 1268,
+   "h": 97
+  },
+  {
+   "n": 4,
+   "name": "Stat card",
+   "sel": ".stat-card",
+   "cls": "stat-card an-tile",
+   "x": 138,
+   "y": 289,
+   "w": 305,
+   "h": 152
+  },
+  {
+   "n": 5,
+   "name": "Card",
+   "sel": ".card",
+   "cls": "card",
+   "x": 138,
+   "y": 627,
+   "w": 625,
+   "h": 377
+  },
+  {
+   "n": 6,
+   "name": "Task row (compact)",
+   "sel": ".task-row",
+   "cls": "task-row",
+   "x": 794,
+   "y": 1419,
+   "w": 579,
+   "h": 86
+  },
+  {
+   "n": 7,
+   "name": "Analytics tile",
+   "sel": ".an-tile",
+   "cls": "stat-card an-tile",
+   "x": 459,
+   "y": 289,
+   "w": 305,
+   "h": 152
+  },
+  {
+   "n": 8,
+   "name": "Status / priority pill",
+   "sel": ".pill",
+   "cls": "pill amber",
+   "x": 1263,
+   "y": 1449,
+   "w": 72,
+   "h": 24
+  },
+  {
+   "n": 9,
+   "name": "Avatar stack",
+   "sel": ".stack-avatars",
+   "cls": "stack-avatars",
+   "x": 793,
+   "y": 231,
+   "w": 40,
+   "h": 24
+  },
+  {
+   "n": 10,
+   "name": "Primary button",
+   "sel": ".tb-btn.primary",
+   "cls": "tb-btn icon primary",
+   "x": 1311,
+   "y": 13,
+   "w": 38,
+   "h": 38
+  },
+  {
+   "n": 11,
+   "name": "Outline button",
+   "sel": ".tb-btn.outline",
+   "cls": "tb-btn outline",
+   "x": 1296,
+   "y": 153,
+   "w": 110,
+   "h": 38
+  },
+  {
+   "n": 12,
+   "name": "Messenger trigger (FAB)",
+   "sel": ".ms-trigger",
+   "cls": "ai-trigger ms-trigger",
+   "x": 1360,
+   "y": 2135,
+   "w": 54,
+   "h": 54
+  }
+ ]
+}

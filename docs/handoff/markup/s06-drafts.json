@@ -1,0 +1,105 @@
+{
+ "id": "s06-drafts",
+ "boxes": [
+  {
+   "n": 1,
+   "name": "Sidebar navigation",
+   "sel": ".app-side",
+   "cls": "app-side",
+   "x": 0,
+   "y": 0,
+   "w": 104,
+   "h": 909
+  },
+  {
+   "n": 2,
+   "name": "Topbar",
+   "sel": ".topbar",
+   "cls": "topbar",
+   "x": 104,
+   "y": 0,
+   "w": 1336,
+   "h": 65
+  },
+  {
+   "n": 3,
+   "name": "Page header",
+   "sel": ".page-head",
+   "cls": "page-head",
+   "x": 138,
+   "y": 95,
+   "w": 1268,
+   "h": 63
+  },
+  {
+   "n": 4,
+   "name": "Whose-work switcher",
+   "sel": ".sh-whose",
+   "cls": "sh-whose",
+   "x": 889,
+   "y": 118,
+   "w": 322,
+   "h": 36
+  },
+  {
+   "n": 5,
+   "name": "Filter bar",
+   "sel": ".filter-bar",
+   "cls": "filter-bar",
+   "x": 138,
+   "y": 179,
+   "w": 1268,
+   "h": 36
+  },
+  {
+   "n": 6,
+   "name": "Status / priority pill",
+   "sel": ".pill",
+   "cls": "pill gray",
+   "x": 159,
+   "y": 311,
+   "w": 152,
+   "h": 24
+  },
+  {
+   "n": 7,
+   "name": "Avatar stack",
+   "sel": ".stack-avatars",
+   "cls": "stack-avatars",
+   "x": 492,
+   "y": 311,
+   "w": 40,
+   "h": 24
+  },
+  {
+   "n": 8,
+   "name": "Primary button",
+   "sel": ".tb-btn.primary",
+   "cls": "tb-btn icon primary",
+   "x": 1311,
+   "y": 13,
+   "w": 38,
+   "h": 38
+  },
+  {
+   "n": 9,
+   "name": "USelect dropdown",
+   "sel": ".u-sel",
+   "cls": "u-sel sel sh-whose-sel",
+   "x": 1001,
+   "y": 118,
+   "w": 210,
+   "h": 36
+  },
+  {
+   "n": 10,
+   "name": "Messenger trigger (FAB)",
+   "sel": ".ms-trigger",
+   "cls": "ai-trigger ms-trigger",
+   "x": 1360,
+   "y": 829,
+   "w": 54,
+   "h": 54
+  }
+ ]
+}

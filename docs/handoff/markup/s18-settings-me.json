@@ -1,0 +1,105 @@
+{
+ "id": "s18-settings-me",
+ "boxes": [
+  {
+   "n": 1,
+   "name": "Sidebar navigation",
+   "sel": ".app-side",
+   "cls": "app-side",
+   "x": 0,
+   "y": 0,
+   "w": 104,
+   "h": 2070
+  },
+  {
+   "n": 2,
+   "name": "Topbar",
+   "sel": ".topbar",
+   "cls": "topbar",
+   "x": 104,
+   "y": 0,
+   "w": 1336,
+   "h": 65
+  },
+  {
+   "n": 3,
+   "name": "Page header",
+   "sel": ".page-head",
+   "cls": "page-head",
+   "x": 138,
+   "y": 95,
+   "w": 1268,
+   "h": 97
+  },
+  {
+   "n": 4,
+   "name": "Settings card",
+   "sel": ".set-body .card",
+   "cls": "card",
+   "x": 138,
+   "y": 213,
+   "w": 1268,
+   "h": 459
+  },
+  {
+   "n": 5,
+   "name": "Card",
+   "sel": ".card",
+   "cls": "card",
+   "x": 138,
+   "y": 690,
+   "w": 1268,
+   "h": 375
+  },
+  {
+   "n": 6,
+   "name": "Status / priority pill",
+   "sel": ".pill",
+   "cls": "pill indigo",
+   "x": 1255,
+   "y": 286,
+   "w": 128,
+   "h": 24
+  },
+  {
+   "n": 7,
+   "name": "Primary button",
+   "sel": ".tb-btn.primary",
+   "cls": "tb-btn icon primary",
+   "x": 1311,
+   "y": 13,
+   "w": 38,
+   "h": 38
+  },
+  {
+   "n": 8,
+   "name": "Outline button",
+   "sel": ".tb-btn.outline",
+   "cls": "tb-btn outline",
+   "x": 1245,
+   "y": 503,
+   "w": 138,
+   "h": 38
+  },
+  {
+   "n": 9,
+   "name": "USelect dropdown",
+   "sel": ".u-sel",
+   "cls": "u-sel sel",
+   "x": 1275,
+   "y": 770,
+   "w": 108,
+   "h": 36
+  },
+  {
+   "n": 10,
+   "name": "Messenger trigger (FAB)",
+   "sel": ".ms-trigger",
+   "cls": "ai-trigger ms-trigger",
+   "x": 1360,
+   "y": 1991,
+   "w": 54,
+   "h": 54
+  }
+ ]
+}

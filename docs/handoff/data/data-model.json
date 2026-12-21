@@ -1,0 +1,3386 @@
+{
+  "$comment": "SEU UTMS data model derived from the React prototype (read-only analysis). Each field: type, required (true = present on every instance in the prototype), enum (when closed), description, sample (from mock data). 'proposed': true marks fields/entities that do NOT exist in the prototype and are recommended for the real system. Types use the prototype's JS shapes; see docs/handoff/md/11-data-model.md for prose and file:line sources.",
+  "generatedFrom": "utms-*.jsx in the SEU UTMS prototype repository",
+  "version": 1,
+  "entities": {
+    "User": {
+      "group": "Identity & organization",
+      "proposed": false,
+      "description": "A person. The prototype splits people over three in-memory lists: 6 core users (`USERS`, ids `u1..u6`), their profile extension (`USER_META`), and 9 more staff (`ORG_STAFF`, ids `s1..s9`). `userById()` (utms-data.jsx:335) merges USERS + ORG_STAFF and also resolves group ids to a pseudo-user.",
+      "sources": [
+        "utms-data.jsx:4-11 (USERS)",
+        "utms-settings.jsx:521-528 (USER_META)",
+        "utms-settings.jsx:529-539 (ORG_STAFF)",
+        "utms-settings.jsx:676-680 (invite)",
+        "utms-settings.jsx:1119 (window exports)"
+      ],
+      "fields": {
+        "id": {
+          "type": "string",
+          "required": true,
+          "description": "`u<n>` core user, `s<n>` staff, `inv<timestamp>` invited (utms-settings.jsx:677)",
+          "sample": "u1"
+        },
+        "name": {
+          "type": "string",
+          "required": true,
+          "description": "Georgian full name",
+          "sample": "თამარ ქორელი"
+        },
+        "initials": {
+          "type": "string",
+          "required": true,
+          "description": "2 Georgian letters; computed by `geInitials()` for staff (utms-settings.jsx:542)",
+          "sample": "თქ"
+        },
+        "color": {
+          "type": "string (hex)",
+          "required": true,
+          "description": "avatar colour",
+          "sample": "#1D4E89"
+        },
+        "role": {
+          "type": "enum Role.key",
+          "required": true,
+          "enum": [
+            "Administrator",
+            "Head",
+            "Author",
+            "Owner",
+            "Curator",
+            "Stakeholder"
+          ],
+          "description": "Administrator · Head · Author · Owner · Curator · Stakeholder (see Role)",
+          "sample": "Administrator"
+        },
+        "email": {
+          "type": "string (email)",
+          "required": false,
+          "description": "from USER_META / ORG_STAFF; unique (invite rejects duplicates, utms-settings.jsx:560)",
+          "sample": "t.koreli@university.ge"
+        },
+        "title": {
+          "type": "string",
+          "required": false,
+          "description": "job title (თანამდებობა)",
+          "sample": "ციფრული სერვისების უფროსი"
+        },
+        "dept": {
+          "type": "string",
+          "required": false,
+          "description": "department NAME, not an id; one of DEPT_OPTS (utms-settings.jsx:540); matched against AI-policy rules `d:<dept>`",
+          "sample": "IT ადმინისტრაცია"
+        },
+        "src": {
+          "type": "enum",
+          "required": false,
+          "enum": [
+            "sso",
+            "manual"
+          ],
+          "description": "`sso` (synced from IdP) | `manual` (invited by hand)",
+          "sample": "sso"
+        },
+        "mgr": {
+          "type": "string → User.id",
+          "required": false,
+          "description": "direct manager (from SSO 'direct manager'); drives subordinate scope and org-unit membership",
+          "sample": "u4"
+        },
+        "active": {
+          "type": "boolean",
+          "required": false,
+          "description": "set in Users panel (utms-settings.jsx:667,690); not on the seed objects",
+          "sample": "true"
+        },
+        "pending": {
+          "type": "boolean",
+          "required": false,
+          "description": "true for an invited, not yet confirmed user (utms-settings.jsx:679,691)",
+          "sample": "true"
+        },
+        "prefs": {
+          "type": "UserPreferences",
+          "required": false,
+          "description": "only set on invited users: `defaultPrefsFor(role)` (utms-settings.jsx:679)",
+          "sample": "{lang:'ka',...}"
+        },
+        "createdAt": {
+          "type": "datetime",
+          "required": false,
+          "proposed": true,
+          "description": "not in prototype",
+          "sample": "2026-01-14T09:00:00Z"
+        },
+        "externalId": {
+          "type": "string",
+          "required": false,
+          "proposed": true,
+          "description": "IdP subject / SCIM id; the UI references SSO + SCIM sync (utms-audit.jsx:39)",
+          "sample": "—"
+        }
+      },
+      "relations": [
+        "User.role → Role.key",
+        "User.mgr → User.id (self-reference)",
+        "User.dept ≈ OrgUnit.name (string match, no FK)",
+        "User ∈ Group.members",
+        "OrgUnit.head → User.id"
+      ],
+      "notes": [
+        "The signed-in user is hard-coded to `u1` in seven places: `ME` (utms-task-panels.jsx:4, exported as `UTMS_ME` :538), `AI_ME` (utms-ai.jsx:6), `MS_ME` (utms-messenger-core.jsx:3), `SH_ME0` (utms-share.jsx:8), `AN_ME` (utms-analytics-views.jsx:6), `CURRENT_USER` (utms-views.jsx:229). Role switching swaps a *persona* (ROLE_DEFAULTS.persona) only in dashboard/voice; the server must derive the actor from the session."
+      ]
+    },
+    "UserPreferences": {
+      "group": "Identity & organization",
+      "proposed": false,
+      "description": "Per-user settings. Defaults come from `USER_STD_PREFS` merged with the role defaults. In the UI (MePanel) the toggles are local React state and are not saved.",
+      "sources": [
+        "utms-data.jsx:401 (USER_STD_PREFS)",
+        "utms-data.jsx:417-420 (defaultPrefsFor)",
+        "utms-settings.jsx:34-38 (MePanel toggles, not persisted)"
+      ],
+      "fields": {
+        "lang": {
+          "type": "enum",
+          "required": true,
+          "enum": [
+            "ka"
+          ],
+          "description": "`ka` only value used",
+          "sample": "ka"
+        },
+        "start": {
+          "type": "string",
+          "required": true,
+          "description": "start page route",
+          "sample": "dashboard"
+        },
+        "dateFmt": {
+          "type": "enum",
+          "required": true,
+          "enum": [
+            "dmy"
+          ],
+          "description": "`dmy`",
+          "sample": "dmy"
+        },
+        "tz": {
+          "type": "string (IANA tz)",
+          "required": true,
+          "description": "",
+          "sample": "Asia/Tbilisi"
+        },
+        "inapp": {
+          "type": "boolean",
+          "required": true,
+          "description": "in-app notifications",
+          "sample": "true"
+        },
+        "digest": {
+          "type": "boolean",
+          "required": true,
+          "description": "email digest; false for Stakeholder (utms-data.jsx:408)",
+          "sample": "true"
+        },
+        "push": {
+          "type": "boolean",
+          "required": true,
+          "description": "true for Administrator, Curator",
+          "sample": "false"
+        },
+        "mentions": {
+          "type": "boolean",
+          "required": true,
+          "description": "",
+          "sample": "true"
+        },
+        "dash": {
+          "type": "string → DashboardPreset.id",
+          "required": true,
+          "description": "from ROLE_DEFAULTS[role].dash",
+          "sample": "admin"
+        },
+        "scope": {
+          "type": "enum",
+          "required": true,
+          "enum": [
+            "system",
+            "curated",
+            "subordinates",
+            "own"
+          ],
+          "description": "`system` 'მთელი სისტემა' (whole system) · `curated` 'ჩემი კურაციის გუნდი' (my curated team) · `subordinates` 'დაქვემდებარებული ერთეული' (subordinate unit) · `own` 'ჩემი სამუშაო' (my work) — SCOPE_META utms-data.jsx:410-415",
+          "sample": "system"
+        },
+        "theme": {
+          "type": "enum",
+          "required": false,
+          "enum": [
+            "light",
+            "dark",
+            "dim",
+            "skeuo"
+          ],
+          "description": "currently client-only (`utms.theme.v1`): light 'ღია' · dark 'მუქი' · dim 'გრაფიტი' · skeuo (utms-app.jsx:6)",
+          "sample": "light"
+        }
+      },
+      "relations": [
+        "UserPreferences.userId → User.id (proposed 1:1)"
+      ],
+      "notes": []
+    },
+    "Role": {
+      "group": "Identity & organization",
+      "proposed": false,
+      "description": "RBAC role. Static configuration, not user data. `canEditTask()` (utms-data.jsx:422) and `taskRights()` (utms-actions.jsx:69) implement the rules.",
+      "sources": [
+        "utms-data.jsx:377-397 (ROLE_PERMS, ROLE_ORDER)",
+        "utms-data.jsx:402-409 (ROLE_DEFAULTS)",
+        "utms-settings.jsx:513-520 (ROLE_OPTS)",
+        "utms-data.jsx:483 (ROLE_KA)"
+      ],
+      "fields": {
+        "key": {
+          "type": "enum",
+          "required": true,
+          "enum": [
+            "Administrator",
+            "Head",
+            "Author",
+            "Owner",
+            "Curator",
+            "Stakeholder"
+          ],
+          "description": "Administrator 'ადმინისტრატორი' · Head 'სამსახურის უფროსი / დეკანი' (head of service / dean) · Author 'ავტორი' · Owner 'ძირ. შემსრულებელი' (main executor) · Curator 'კურატორი' · Stakeholder 'ჩართული მხარე' (involved party)",
+          "sample": "Owner"
+        },
+        "label": {
+          "type": "string",
+          "required": true,
+          "description": "Georgian label",
+          "sample": "ძირ. შემსრულებელი"
+        },
+        "short": {
+          "type": "string",
+          "required": true,
+          "description": "",
+          "sample": "Owner"
+        },
+        "scope": {
+          "type": "enum | false",
+          "required": true,
+          "enum": [
+            "all",
+            "own",
+            "draft",
+            false
+          ],
+          "description": "which tasks the role may edit: `all` · `own` (task.owner = me) · `draft` (own drafts only) · `false` (none)",
+          "sample": "own"
+        },
+        "addSub": {
+          "type": "boolean",
+          "required": true,
+          "description": "may add sub-tasks",
+          "sample": "false"
+        },
+        "addKpi": {
+          "type": "boolean",
+          "required": true,
+          "description": "may add KPI records",
+          "sample": "true"
+        },
+        "remove": {
+          "type": "boolean",
+          "required": true,
+          "description": "may delete",
+          "sample": "false"
+        },
+        "note": {
+          "type": "string",
+          "required": true,
+          "description": "explanation shown in the locked banner",
+          "sample": "მონაცემთა შეყვანა და KPI ფიქსაცია საკუთარ ამოცანებზე. ქვეამოცანის შექმნა — არა."
+        },
+        "persona": {
+          "type": "string → User.id",
+          "required": true,
+          "description": "ROLE_DEFAULTS: the demo user shown when the role switcher selects this role",
+          "sample": "u6"
+        },
+        "dash": {
+          "type": "string → DashboardPreset.id",
+          "required": true,
+          "description": "ROLE_DEFAULTS default dashboard preset",
+          "sample": "myday"
+        },
+        "color": {
+          "type": "string (hex)",
+          "required": false,
+          "description": "ROLE_OPTS badge colour",
+          "sample": "#10B981"
+        }
+      },
+      "relations": [
+        "User.role → Role.key",
+        "RoleDefault (dashboard/analytics) keyed by role id"
+      ],
+      "notes": [
+        "Analytics uses a DIFFERENT role list (AN_ROLES, utms-analytics-views.jsx:9-16: Administrator, Rector, Dean, Finance, Curator, Stakeholder). Rector/Dean/Finance do not exist in ROLE_PERMS; dashboard maps Head→Dean (`dbRdKey`, utms-dashboard.jsx:67). ROLE_KA (utms-data.jsx:483) translates Owner as 'შემსრულებელი' while ROLE_PERMS uses 'ძირ. შემსრულებელი'. The product doc (utms.md) says 5 roles; code has 6 (Head added)."
+      ]
+    },
+    "Organization": {
+      "group": "Identity & organization",
+      "proposed": false,
+      "description": "Tenant shown in the org switcher. Switching only changes local state and shows a toast; no data is scoped by it.",
+      "sources": [
+        "utms-shared.jsx:230-234 (UTMS_ORGS)",
+        "utms-shared.jsx:236-244 (OrgSwitcher)"
+      ],
+      "fields": {
+        "id": {
+          "type": "string",
+          "required": true,
+          "description": "",
+          "sample": "seu"
+        },
+        "short": {
+          "type": "string",
+          "required": true,
+          "description": "",
+          "sample": "SEU"
+        },
+        "name": {
+          "type": "string",
+          "required": true,
+          "description": "",
+          "sample": "SEU — მთავარი კამპუსი"
+        },
+        "meta": {
+          "type": "string",
+          "required": true,
+          "description": "subtitle",
+          "sample": "UTMS · უნივერსიტეტი"
+        },
+        "color": {
+          "type": "string",
+          "required": true,
+          "description": "CSS colour",
+          "sample": "var(--accent)"
+        }
+      },
+      "relations": [
+        "(proposed) every tenant-owned table carries orgId → Organization.id"
+      ],
+      "notes": []
+    },
+    "Space": {
+      "group": "Identity & organization",
+      "proposed": false,
+      "description": "Work space ('სამუშაო სივრცე') — faculty, administration or research centre. Every task belongs to one space; the task uid prefix comes from the space id (`FAC.CS` → `FAC`).",
+      "sources": [
+        "utms-data.jsx:13-18 (SPACES)",
+        "utms-settings.jsx:204-252 (NewSpaceDrawer create/edit)",
+        "utms-settings.jsx:338-361 (SpacesPanel, delete/restore)"
+      ],
+      "fields": {
+        "id": {
+          "type": "string",
+          "required": true,
+          "description": "upper-case code; dotted = child space (`FAC.CS` child of `FAC`); parent is encoded only in the id (utms-settings.jsx:221,229)",
+          "sample": "FAC.CS"
+        },
+        "name": {
+          "type": "string",
+          "required": true,
+          "description": "",
+          "sample": "კომპიუტერული მეცნ."
+        },
+        "color": {
+          "type": "string (hex)",
+          "required": true,
+          "description": "one of SPACE_COLORS (utms-settings.jsx:202)",
+          "sample": "#1D4E89"
+        },
+        "curator": {
+          "type": "string → User.id",
+          "required": false,
+          "description": "default curator; only on spaces created in the drawer; default `u1`",
+          "sample": "u1"
+        },
+        "limit": {
+          "type": "number (GEL)",
+          "required": false,
+          "description": "budget limit; default 10000 (utms-settings.jsx:214); captured on create, not editable, not enforced",
+          "sample": "10000"
+        },
+        "isolation": {
+          "type": "boolean",
+          "required": false,
+          "description": "space isolation (data visible only to members); default true",
+          "sample": "true"
+        },
+        "active": {
+          "type": "boolean",
+          "required": false,
+          "description": "default true",
+          "sample": "true"
+        },
+        "deletedAt": {
+          "type": "string (display)",
+          "required": false,
+          "description": "set when moved to the in-memory space trash `window.UTMS_SPACES_TRASH` (utms-settings.jsx:345)",
+          "sample": "14 იან., 10:22"
+        },
+        "parentId": {
+          "type": "string → Space.id",
+          "required": false,
+          "proposed": true,
+          "description": "make the parent explicit instead of parsing the id",
+          "sample": "FAC"
+        }
+      },
+      "relations": [
+        "Task.space → Space.id",
+        "OrgUnit.space → Space.id (root units only)",
+        "SavedView.layout.spaces[] → Space.id"
+      ],
+      "notes": [
+        "UI caps spaces at 100 ('/ 100 ლიმიტი', utms-settings.jsx:365)."
+      ]
+    },
+    "OrgUnit": {
+      "group": "Identity & organization",
+      "proposed": false,
+      "description": "Node of the organization tree: faculty/service → department → unit ('ფაკულტეტი/სამსახური → დეპარტამენტი → ერთეული'). Seeded 'from SSO'. Membership is derived: head + people whose `mgr` is the head (`ostMembers`, utms-voice.jsx:97).",
+      "sources": [
+        "utms-voice.jsx:69-82 (OST_SEED, key utms.org.v1)",
+        "utms-voice.jsx:83-114 (ost* helpers)",
+        "utms-orgknow.jsx:357-376 (upload build)",
+        "utms-voice.jsx:590-640 (OrgPanel add/edit/delete)"
+      ],
+      "fields": {
+        "id": {
+          "type": "string",
+          "required": true,
+          "description": "",
+          "sample": "o-cs-se"
+        },
+        "name": {
+          "type": "string",
+          "required": true,
+          "description": "",
+          "sample": "პროგრამული ინჟინერიის დეპარტამენტი"
+        },
+        "kind": {
+          "type": "enum",
+          "required": false,
+          "enum": [
+            "faculty",
+            "service"
+          ],
+          "description": "root nodes only: `faculty` 'ფაკულტეტი' | `service` 'სამსახური'. Depth label: 0 → faculty/service, 1 → 'დეპარტამენტი' (department), ≥2 → 'ერთეული' (unit) (utms-voice.jsx:90)",
+          "sample": "faculty"
+        },
+        "head": {
+          "type": "string → User.id",
+          "required": true,
+          "description": "unit head (may be empty string after upload if not matched)",
+          "sample": "u2"
+        },
+        "parent": {
+          "type": "string → OrgUnit.id | null",
+          "required": true,
+          "description": "null for root",
+          "sample": "o-cs"
+        },
+        "space": {
+          "type": "string → Space.id",
+          "required": false,
+          "description": "root units mapped to a space",
+          "sample": "FAC.CS"
+        },
+        "src": {
+          "type": "enum",
+          "required": true,
+          "enum": [
+            "sso",
+            "upload",
+            "manual"
+          ],
+          "description": "`sso` (seed) · `upload` (file import, utms-orgknow.jsx:365) · `manual` (added in Settings › Org structure, utms-voice.jsx:619)",
+          "sample": "sso"
+        }
+      },
+      "relations": [
+        "OrgUnit.parent → OrgUnit.id",
+        "OrgUnit.head → User.id",
+        "OrgUnit.space → Space.id",
+        "UnitDuty.unitId → OrgUnit.id",
+        "StrategyAction.unit / co[] → OrgUnit.id"
+      ],
+      "notes": [
+        "Deleting a unit re-parents its children to the deleted unit's parent (utms-voice.jsx:631)."
+      ]
+    },
+    "Group": {
+      "group": "Identity & organization",
+      "proposed": false,
+      "description": "User group ('მომხმარებელთა ჯგუფი'). Managed only by Administrator. Can be chosen ONLY as a stakeholder ('ჩართული მხარე'), never as owner. Group ids are mixed into `Task.stakeholders` and expanded with `stakeholderIds()`.",
+      "sources": [
+        "utms-data.jsx:20-29 (GROUPS)",
+        "utms-data.jsx:325-334 (group helpers)",
+        "utms-groups.jsx:150 (save)",
+        "utms-groups.jsx:240 (GroupsPanel)"
+      ],
+      "fields": {
+        "id": {
+          "type": "string",
+          "required": true,
+          "description": "always prefixed `g-` (isGroupId)",
+          "sample": "g-deans"
+        },
+        "name": {
+          "type": "string",
+          "required": true,
+          "description": "",
+          "sample": "დეკანები"
+        },
+        "ab": {
+          "type": "string",
+          "required": true,
+          "description": "2-letter abbreviation shown as initials",
+          "sample": "დკ"
+        },
+        "color": {
+          "type": "string (hex)",
+          "required": true,
+          "description": "one of GROUP_COLORS (utms-groups.jsx:6)",
+          "sample": "#F59E0B"
+        },
+        "members": {
+          "type": "string[] → User.id",
+          "required": true,
+          "description": "empty for dynamic group",
+          "sample": "['u4','s7']"
+        },
+        "dynamic": {
+          "type": "boolean",
+          "required": false,
+          "description": "true → all active users automatically (`g-all`)",
+          "sample": "true"
+        },
+        "preset": {
+          "type": "boolean",
+          "required": false,
+          "description": "system/typical group ('ტიპური')",
+          "sample": "true"
+        },
+        "desc": {
+          "type": "string",
+          "required": true,
+          "description": "",
+          "sample": "ფაკულტეტების დეკანები და მათი მოადგილეები."
+        }
+      },
+      "relations": [
+        "Group.members[] → User.id (M:N, proposed join table group_member)",
+        "Task.stakeholders[] may contain Group.id",
+        "AiTicketPolicy.to[] may contain `g:<Group.id>`"
+      ],
+      "notes": []
+    },
+    "Task": {
+      "group": "Work items",
+      "proposed": false,
+      "description": "The single work-item record. 'Project' ('პროექტი'), 'draft' ('დრაფტი'), 'AI ticket' ('AI თიქეთი'), 'task' and 'sub-task' are all Task rows distinguished by `status`, `aiSource`, `quick` and `parent` (see 'Task kinds' below). Primary key is `uid`.",
+      "sources": [
+        "utms-data.jsx:41-322 (TASKS seed, 29 items)",
+        "utms-dataset.jsx:63-89 (generator)",
+        "utms-views.jsx:1330-1336 (CreateTaskModal)",
+        "utms-views.jsx:516-527 (list quick add)",
+        "utms-views.jsx:856-866 (SubTaskAdd)",
+        "utms-messenger-core.jsx:141-158 (AI-created)",
+        "utms-share.jsx:90-115 (assistant-created)"
+      ],
+      "fields": {
+        "uid": {
+          "type": "string",
+          "required": true,
+          "description": "`<SPACE-PREFIX>-<YYYY>-<NNNN>`; sub-task = parent uid + `.<n>` (utms-views.jsx:857). Generated client-side and NOT collision-safe across users",
+          "sample": "FAC-2025-0184"
+        },
+        "title": {
+          "type": "string",
+          "required": true,
+          "description": "",
+          "sample": "საერთაშორისო კონფერენცია — AI განათლებაში"
+        },
+        "space": {
+          "type": "string → Space.id",
+          "required": true,
+          "description": "",
+          "sample": "FAC.CS"
+        },
+        "status": {
+          "type": "enum TaskStatus",
+          "required": true,
+          "enum": [
+            "draft",
+            "pending",
+            "in_progress",
+            "pending_cr",
+            "pending_review",
+            "approved",
+            "suspended"
+          ],
+          "description": "draft 'პროექტი' · pending 'შესრულების მოლოდინში' · in_progress 'მიმდინარე' · pending_cr 'ცვლილების მოლოდინში' · pending_review 'დამტკიცების მოლოდინში' · approved 'დამტკიცებული' · suspended 'შეჩერებული' (utms-data.jsx:31-39)",
+          "sample": "in_progress"
+        },
+        "priority": {
+          "type": "enum",
+          "required": true,
+          "enum": [
+            "high",
+            "med",
+            "low"
+          ],
+          "description": "high 'მაღალი' · med 'საშუალო' · low 'დაბალი' (utms-search.jsx:4, utms-voice.jsx:136)",
+          "sample": "high"
+        },
+        "owner": {
+          "type": "string → User.id",
+          "required": true,
+          "description": "main executor ('ძირ. შემსრულებელი'); never a group",
+          "sample": "u2"
+        },
+        "curator": {
+          "type": "string → User.id",
+          "required": true,
+          "description": "approver; create modal forbids owner = curator (utms-views.jsx:1330)",
+          "sample": "u4"
+        },
+        "stakeholders": {
+          "type": "string[] → User.id | Group.id",
+          "required": true,
+          "description": "involved parties ('ჩართული მხარეები'); may be empty",
+          "sample": "['g-deans','u1','u3','u6']"
+        },
+        "departments": {
+          "type": "{id: Space.id, lead: User.id}[]",
+          "required": false,
+          "description": "multi-department ticket, equal co-owners; fallback = [{id: space, lead: owner}] (utms-data.jsx:343)",
+          "sample": "[{id:'FAC.CS',lead:'u2'},{id:'RES',lead:'u6'}]"
+        },
+        "lineManager": {
+          "type": "string → User.id",
+          "required": false,
+          "description": "line manager of a cross-space sub-task owner; read-only 'Informed' (utms-views.jsx:131)",
+          "sample": "u5"
+        },
+        "start": {
+          "type": "date (YYYY-MM-DD)",
+          "required": true,
+          "description": "set to today on pending→in_progress (utms-views.jsx:74)",
+          "sample": "2025-10-01"
+        },
+        "end": {
+          "type": "date (YYYY-MM-DD)",
+          "required": true,
+          "description": "deadline; set to today on 'declare done' (utms-views.jsx:96)",
+          "sample": "2026-02-15"
+        },
+        "budget": {
+          "type": "number (GEL ₾)",
+          "required": true,
+          "description": "0 = not set; `fmtMoney()` prints '₾ 42,000'",
+          "sample": "42000"
+        },
+        "spent": {
+          "type": "number (GEL ₾)",
+          "required": true,
+          "description": "actual spend",
+          "sample": "26040"
+        },
+        "kpi": {
+          "type": "Kpi",
+          "required": true,
+          "description": "primary KPI; after `seedTask()` it is the same object as kpis[0]",
+          "sample": "{label:'გამოქვეყნებული სტატია',base:0,target:5,current:3}"
+        },
+        "kpis": {
+          "type": "Kpi[]",
+          "required": false,
+          "description": "created lazily by `seedTask()` (utms-task-panels.jsx:16)",
+          "sample": "[{id:'k-1-…',label:'…'}]"
+        },
+        "tags": {
+          "type": "string[]",
+          "required": true,
+          "description": "free text",
+          "sample": "['კვლევა','AI','კონფერენცია']"
+        },
+        "progress": {
+          "type": "integer 0-100",
+          "required": true,
+          "description": "manually set; forced to 100 on approve",
+          "sample": "60"
+        },
+        "parent": {
+          "type": "string → Task.uid | null",
+          "required": true,
+          "description": "null for root",
+          "sample": "null"
+        },
+        "hasChildren": {
+          "type": "boolean",
+          "required": true,
+          "description": "denormalised flag",
+          "sample": "true"
+        },
+        "desc": {
+          "type": "string",
+          "required": false,
+          "description": "description",
+          "sample": "AI-ის გავლენა უმაღლეს განათლებაზე …"
+        },
+        "draft": {
+          "type": "DraftMeta",
+          "required": false,
+          "description": "present while status = draft; deleted by draftToTicket (utms-drafts.jsx:46)",
+          "sample": "{updated:'2026-01-13',author:'u6',missing:['ბიუჯეტი','Stakeholders']}"
+        },
+        "reviewStage": {
+          "type": "integer",
+          "required": false,
+          "description": "1 while pending_review (cross-space 2-stage approval, utms-views.jsx:133)",
+          "sample": "1"
+        },
+        "approvedAt": {
+          "type": "date",
+          "required": false,
+          "description": "set on approve; cleared on other transitions (utms-task-panels.jsx:51)",
+          "sample": "2026-01-14"
+        },
+        "autoApproved": {
+          "type": "boolean",
+          "required": false,
+          "description": "parent approved by roll-up of all children (utms-archive.jsx:31)",
+          "sample": "true"
+        },
+        "rollupOff": {
+          "type": "boolean",
+          "required": false,
+          "description": "disables roll-up after an archive restore (utms-archive.jsx:74)",
+          "sample": "true"
+        },
+        "archivedManual": {
+          "type": "{at,by,reason}",
+          "required": false,
+          "description": "manual archive by Administrator (utms-actions.jsx:42)",
+          "sample": "{at:'2026-01-14',by:'u1',reason:'…'}"
+        },
+        "restored": {
+          "type": "{at,mode,reason}",
+          "required": false,
+          "description": "restore from archive; mode `work` | `review` (utms-archive.jsx:75)",
+          "sample": "{at:'2026-01-14',mode:'work',reason:'…'}"
+        },
+        "deleted": {
+          "type": "{at,by,reason,approvedBy?} | null",
+          "required": false,
+          "description": "soft delete stamp (utms-actions.jsx:57; approvedBy utms-share.jsx:375)",
+          "sample": "{at:'2026-01-14',by:'u2',reason:'დუბლიკატი'}"
+        },
+        "pendingDel": {
+          "type": "DeleteRequest | null",
+          "required": false,
+          "description": "delete waiting for account-owner approval (utms-share.jsx:358)",
+          "sample": "{by:'u2',at:'14.01.2026 · 10:40',reason:'დუბლიკატი …'}"
+        },
+        "account": {
+          "type": "string → User.id",
+          "required": false,
+          "description": "whose account the item belongs to (assistant-created items); default = owner (`shAccountOf`, utms-share.jsx:156)",
+          "sample": "u1"
+        },
+        "createdBy": {
+          "type": "string → User.id",
+          "required": false,
+          "description": "actual creator (assistant) (utms-share.jsx:316)",
+          "sample": "u2"
+        },
+        "aiSource": {
+          "type": "AiSource",
+          "required": false,
+          "description": "present → the item is an 'AI ticket' (AI თიქეთი)",
+          "sample": "{via:'messenger',kind:'call',thread:'u4',…}"
+        },
+        "quick": {
+          "type": "boolean",
+          "required": false,
+          "description": "quick draft flag read by isQuickDraft (utms-drafts.jsx:22); never set anywhere in the code",
+          "sample": "—"
+        },
+        "ticketed": {
+          "type": "{at,by,from,updated}",
+          "required": false,
+          "description": "draft converted to ticket (utms-drafts.jsx:45)",
+          "sample": "{at:'14.01.2026 · 10:12',by:'u1',from:'draft',updated:'2026-01-13'}"
+        },
+        "okLink": {
+          "type": "string → StrategyAction.code | null",
+          "required": false,
+          "description": "strategy link stored on AI items; for others in OrgKnowledge.links (utms-orgknow.jsx:152-160)",
+          "sample": "2.2.1"
+        },
+        "okAuto": {
+          "type": "boolean",
+          "required": false,
+          "description": "link was suggested by AI",
+          "sample": "true"
+        },
+        "okDec": {
+          "type": "{owner?,words?,due?,link?}",
+          "required": false,
+          "description": "manager's decision on each AI suggestion: values `routed` · `changed` · `ok` (utms-orgknow.jsx:880-893)",
+          "sample": "{owner:'routed'}"
+        },
+        "copyOf": {
+          "type": "string → Task.uid",
+          "required": false,
+          "description": "set by duplicate (utms-actions.jsx:26)",
+          "sample": "FAC-2025-0184"
+        },
+        "templateOf": {
+          "type": "string → Task.uid",
+          "required": false,
+          "description": "set by 'use archived as template' (utms-archive.jsx:106)",
+          "sample": "FAC-2025-0142"
+        },
+        "generated": {
+          "type": "boolean",
+          "required": false,
+          "description": "row came from the 150/300 test generator (utms-dataset.jsx:84)",
+          "sample": "true"
+        },
+        "isNew": {
+          "type": "boolean",
+          "required": false,
+          "description": "list quick-add marker (utms-views.jsx:527)",
+          "sample": "true"
+        },
+        "comments": {
+          "type": "Comment[]",
+          "required": false,
+          "description": "embedded, lazily seeded",
+          "sample": "see Comment"
+        },
+        "files": {
+          "type": "Attachment[]",
+          "required": false,
+          "description": "embedded, lazily seeded",
+          "sample": "see Attachment"
+        },
+        "log": {
+          "type": "ActivityLogEntry[]",
+          "required": false,
+          "description": "embedded per-task activity",
+          "sample": "see ActivityLogEntry"
+        },
+        "__seeded": {
+          "type": "boolean",
+          "required": false,
+          "description": "client-only bookkeeping; do NOT persist",
+          "sample": "true"
+        },
+        "createdAt / updatedAt": {
+          "type": "datetime",
+          "required": false,
+          "proposed": true,
+          "description": "not in prototype (only display strings)",
+          "sample": "2026-01-14T10:12:00Z"
+        },
+        "version": {
+          "type": "integer",
+          "required": false,
+          "proposed": true,
+          "description": "optimistic concurrency (ETag)",
+          "sample": "7"
+        }
+      },
+      "relations": [
+        "Task.space → Space",
+        "Task.owner / curator / lineManager / account / createdBy → User",
+        "Task.stakeholders[] → User | Group",
+        "Task.parent → Task (hierarchy)",
+        "Task 1—N Comment, Attachment, ActivityLogEntry, Kpi",
+        "Task 0..1 AiSource, DraftMeta, DeleteRequest",
+        "Task.okLink → StrategyAction.code",
+        "Backup.items[] embeds Task snapshots"
+      ],
+      "notes": [
+        "Hierarchy: the product doc (utms.md) describes 3 levels (parent → sub-task → small task 'მცირე ამოცანა'). Seed data and generators only build 2 levels, but `SubTaskAdd` is shown on any task detail (utms-views.jsx:1095) so `X.1.1` can be created; there is no depth limit and no separate 'small task' type.",
+        "Budget rule from utms.md ('sum of sub-task budgets may not exceed the parent') is NOT enforced anywhere; only a text hint in the AI split proposal (utms-ai.jsx:409). Parent dates are NOT computed from children either.",
+        "`progress` is entered by hand; KPI progress is computed separately (`kpiProgress`, utms-data.jsx:357)."
+      ]
+    },
+    "Kpi": {
+      "group": "Work items",
+      "proposed": false,
+      "description": "Key performance indicator of a task. A task has one primary KPI (`kpi` = `kpis[0]`) plus optional extra indicators.",
+      "sources": [
+        "utms-data.jsx:55 (task.kpi)",
+        "utms-task-panels.jsx:14-17 (kpis seeding)",
+        "utms-views.jsx:942 (add)",
+        "utms-views.jsx:1160 (remove)",
+        "utms-data.jsx:356-363 (formula, traffic light)"
+      ],
+      "fields": {
+        "id": {
+          "type": "string",
+          "required": false,
+          "description": "only on `kpis[]` entries: `tuid('k')` or `k-<uid>`",
+          "sample": "k-FAC-2025-0184.5"
+        },
+        "label": {
+          "type": "string",
+          "required": true,
+          "description": "unit being counted",
+          "sample": "გამოქვეყნებული სტატია"
+        },
+        "base": {
+          "type": "number",
+          "required": true,
+          "description": "baseline",
+          "sample": "0"
+        },
+        "target": {
+          "type": "number",
+          "required": true,
+          "description": "0 allowed (draft not ready: 'KPI სამიზნე' missing)",
+          "sample": "5"
+        },
+        "current": {
+          "type": "number",
+          "required": true,
+          "description": "",
+          "sample": "3"
+        }
+      },
+      "relations": [
+        "Kpi.taskUid → Task.uid (proposed FK; embedded today)"
+      ],
+      "notes": [
+        "progress% = (current − base) / (target − base) × 100, clamped 0-100; light: green >70, amber 30-70, red <30 (utms-data.jsx:357-363)."
+      ]
+    },
+    "Budget": {
+      "group": "Work items",
+      "proposed": true,
+      "description": "There is NO budget entity. Money lives in `Task.budget` / `Task.spent` (GEL) and the unused `Space.limit`. Analytics heat-map figures are hard-coded. Fields below are a PROPOSAL for a real budget ledger.",
+      "sources": [
+        "utms-data.jsx:54 (task.budget/spent)",
+        "utms-settings.jsx:214,248 (Space.limit)",
+        "utms-views.jsx:1068-1077 (edit)",
+        "utms-analytics.jsx:463 (AN_HEAT static)"
+      ],
+      "fields": {
+        "taskUid": {
+          "type": "string → Task.uid",
+          "required": false,
+          "proposed": true,
+          "description": "",
+          "sample": "FAC-2025-0184"
+        },
+        "planned": {
+          "type": "number (GEL)",
+          "required": false,
+          "proposed": true,
+          "description": "today: Task.budget",
+          "sample": "42000"
+        },
+        "spent": {
+          "type": "number (GEL)",
+          "required": false,
+          "proposed": true,
+          "description": "today: Task.spent",
+          "sample": "26040"
+        },
+        "currency": {
+          "type": "string",
+          "required": false,
+          "proposed": true,
+          "description": "always GEL ₾ in prototype",
+          "sample": "GEL"
+        },
+        "childrenPlannedSum": {
+          "type": "number",
+          "required": false,
+          "proposed": true,
+          "description": "derived; server validates ≤ planned (utms.md business rule)",
+          "sample": "42000"
+        }
+      },
+      "relations": [
+        "Budget 1:1 Task",
+        "Space.limit caps Σ root-task budgets (proposed)"
+      ],
+      "notes": []
+    },
+    "DraftMeta": {
+      "group": "Work items",
+      "proposed": false,
+      "description": "Embedded `task.draft` while a task is a draft. Two draft kinds exist (utms-drafts.jsx:19-23): 'პროექტი' (project — hand-planned initiative, goes to approval) and 'დრაფტი' (quick/AI draft — has aiSource or quick, becomes a ticket).",
+      "sources": [
+        "utms-data.jsx:176-209 (seed)",
+        "utms-drafts.jsx:4-17 (DRAFT_FIELDS readiness)",
+        "utms-drafts.jsx:36-40 (TICKET_REQ)",
+        "utms-drafts.jsx:41-49 (draftToTicket)"
+      ],
+      "fields": {
+        "updated": {
+          "type": "date",
+          "required": true,
+          "description": "last edit",
+          "sample": "2026-01-13"
+        },
+        "author": {
+          "type": "string → User.id",
+          "required": true,
+          "description": "",
+          "sample": "u6"
+        },
+        "missing": {
+          "type": "string[]",
+          "required": true,
+          "description": "Georgian field labels still missing: 'ბიუჯეტი' (budget), 'KPI სამიზნე' (KPI target), 'Stakeholders', 'აღწერა' (description)",
+          "sample": "['ბიუჯეტი','Stakeholders']"
+        }
+      },
+      "relations": [
+        "DraftMeta embedded in Task (status = draft)"
+      ],
+      "notes": [
+        "Readiness checks (DRAFT_FIELDS): title, space, owner+curator, start+end, budget>0, kpi.target>0. Converting a quick draft requires title, owner, end ≥ today (TICKET_REQ + DraftTicketForm check(), utms-drafts.jsx:60-65)."
+      ]
+    },
+    "AiSource": {
+      "group": "AI",
+      "proposed": false,
+      "description": "Provenance of an AI-created draft/ticket (`task.aiSource`). Its presence makes a task an 'AI ticket'.",
+      "sources": [
+        "utms-messenger-core.jsx:152 (msCreateTask)",
+        "utms-messenger-core.jsx:91-95 (seed FAC-2025-0203)",
+        "utms-share.jsx:105-106 (seed)",
+        "utms-voice.jsx:316 (agreement, mode)",
+        "utms-data.jsx:444-450 (AI_SOURCES)"
+      ],
+      "fields": {
+        "via": {
+          "type": "enum",
+          "required": true,
+          "enum": [
+            "messenger",
+            "detail"
+          ],
+          "description": "`messenger` (default) | `detail` (from ticket detail)",
+          "sample": "messenger"
+        },
+        "kind": {
+          "type": "enum AiSourceKind",
+          "required": true,
+          "enum": [
+            "chat",
+            "voice",
+            "call",
+            "detail",
+            "conv"
+          ],
+          "description": "chat 'ჩატი' · voice 'ვოისი' · call 'ზარი' · detail 'თიქეთის დეტალური' (ticket detail) · conv 'ხმოვანი საუბარი' (voice conversation)",
+          "sample": "call"
+        },
+        "thread": {
+          "type": "string → Conversation.id",
+          "required": true,
+          "description": "",
+          "sample": "u4"
+        },
+        "label": {
+          "type": "string",
+          "required": true,
+          "description": "constant 'AI · Messenger'",
+          "sample": "AI · Messenger"
+        },
+        "at": {
+          "type": "string (display time)",
+          "required": true,
+          "description": "HH:MM or 'გუშინ'",
+          "sample": "გუშინ"
+        },
+        "by": {
+          "type": "string → User.id",
+          "required": false,
+          "description": "creator",
+          "sample": "u2"
+        },
+        "from": {
+          "type": "string → Task.uid",
+          "required": false,
+          "description": "source ticket when via = detail",
+          "sample": "FAC-2025-0184"
+        },
+        "record": {
+          "type": "object",
+          "required": false,
+          "description": "snapshot of the evidence: voice `{from,at,dur,transcript}` · call `{at,dur,lines[{from,text}]}` · chat `{msgs[{from,at,text}]}` · conv `{at,dur,mode,lines}` (msSnapRecord, utms-messenger-core.jsx:119-124)",
+          "sample": "{at:'გუშინ',dur:312,lines:[…]}"
+        },
+        "extracted": {
+          "type": "{title,owner,end,priority,budget,desc}",
+          "required": true,
+          "description": "what the AI extracted (to show diffs after edits)",
+          "sample": "{title:'…',owner:'u6',end:'2026-03-15',priority:'high',budget:78000,desc:'…'}"
+        },
+        "edited": {
+          "type": "boolean",
+          "required": false,
+          "description": "a human changed the extracted values",
+          "sample": "true"
+        },
+        "agreement": {
+          "type": "object",
+          "required": false,
+          "description": "voice conversation agreement fields (VC_FIELDS: what, end, owner, stakeholders, space, priority, kpi)",
+          "sample": "{what:'…',end:'2026-02-01',owner:'u3'}"
+        },
+        "mode": {
+          "type": "enum VoiceMode.k",
+          "required": false,
+          "enum": [
+            "claude",
+            "gemini",
+            "hybrid"
+          ],
+          "description": "voice mode used",
+          "sample": "hybrid"
+        }
+      },
+      "relations": [
+        "AiSource embedded in Task",
+        "AiSource.thread → Conversation.id",
+        "AiSource.by → User.id"
+      ],
+      "notes": []
+    },
+    "AiTicketPolicy": {
+      "group": "AI",
+      "proposed": false,
+      "description": "Who may create AI tickets, from which sources, for whom. Administrator always has full rights and is not stored. Edited in Settings › Users › 'AI თიქეთები'. In-memory only.",
+      "sources": [
+        "utms-data.jsx:439-481 (AI_POLICY + rule helpers)",
+        "utms-groups.jsx:430-460 (AiAccessPanel)"
+      ],
+      "fields": {
+        "userId": {
+          "type": "string → User.id",
+          "required": true,
+          "description": "map key",
+          "sample": "u4"
+        },
+        "src": {
+          "type": "AiSourceKind[]",
+          "required": true,
+          "description": "at least one (utms-groups.jsx:452)",
+          "sample": "['chat','voice','call','detail','conv']"
+        },
+        "to": {
+          "type": "string[]",
+          "required": true,
+          "description": "targets: `u:<userId>` person · `g:<groupId>` group · `d:<dept name>` department · `*` everyone",
+          "sample": "['d:კომპ. მეცნ. ფაკულტეტი','u:u5']"
+        }
+      },
+      "relations": [
+        "AiTicketPolicy.userId → User.id",
+        "to[] → User | Group | department string"
+      ],
+      "notes": []
+    },
+    "Comment": {
+      "group": "Work items",
+      "proposed": false,
+      "description": "Comment on a task (`task.comments[]`, newest first).",
+      "sources": [
+        "utms-task-panels.jsx:19-22 (seed)",
+        "utms-task-panels.jsx:442-490 (CommentsBody add/edit/delete)"
+      ],
+      "fields": {
+        "id": {
+          "type": "string",
+          "required": true,
+          "description": "`tuid('c')` = `c-<seq>-<base36 time>`",
+          "sample": "c-3-lx2k9"
+        },
+        "u": {
+          "type": "string → User.id",
+          "required": true,
+          "description": "author",
+          "sample": "u4"
+        },
+        "at": {
+          "type": "string (display)",
+          "required": true,
+          "description": "'დღეს · 12:30' or 'DD.MM.YYYY · HH:MM'",
+          "sample": "დღეს · 12:30"
+        },
+        "x": {
+          "type": "string",
+          "required": true,
+          "description": "text",
+          "sample": "Call for Papers-ის ვადა საჭიროებს გადახედვას. …"
+        },
+        "edited": {
+          "type": "boolean",
+          "required": false,
+          "description": "",
+          "sample": "true"
+        },
+        "mentions": {
+          "type": "string[] → User.id",
+          "required": false,
+          "proposed": true,
+          "description": "notification kind `mention` exists but comments do not parse mentions",
+          "sample": "['u2']"
+        }
+      },
+      "relations": [
+        "Comment.taskUid → Task.uid (embedded today)",
+        "Comment.u → User.id"
+      ],
+      "notes": []
+    },
+    "Attachment": {
+      "group": "Work items",
+      "proposed": false,
+      "description": "File attached to a task (`task.files[]`). Upload requires a display name and a note ≥ 3 chars (utms-task-panels.jsx:383-395). Replacing a file pushes the old one into `history` and increments `ver`.",
+      "sources": [
+        "utms-task-panels.jsx:23-30 (seed)",
+        "utms-task-panels.jsx:233-290 (AttachmentsCard upload/replace/rename)"
+      ],
+      "fields": {
+        "id": {
+          "type": "string",
+          "required": true,
+          "description": "`tuid('f')`",
+          "sample": "f-2-lx2k9"
+        },
+        "name": {
+          "type": "string",
+          "required": true,
+          "description": "file name; extension appended automatically",
+          "sample": "budget-v2.xlsx"
+        },
+        "size": {
+          "type": "integer (bytes)",
+          "required": true,
+          "description": "",
+          "sample": "61000"
+        },
+        "by": {
+          "type": "string → User.id",
+          "required": true,
+          "description": "uploader",
+          "sample": "u3"
+        },
+        "at": {
+          "type": "string (display)",
+          "required": true,
+          "description": "",
+          "sample": "03.08.2026 · 16:40"
+        },
+        "ver": {
+          "type": "integer",
+          "required": true,
+          "description": "",
+          "sample": "3"
+        },
+        "note": {
+          "type": "string",
+          "required": true,
+          "description": "description ('აღწერა (კომენტარი)')",
+          "sample": "ბიუჯეტი დაზუსტდა სამივლინებო ხარჯების ჩათვლით."
+        },
+        "url": {
+          "type": "string (blob URL)",
+          "required": false,
+          "description": "object URL in prototype; storage URL on server",
+          "sample": "blob:…"
+        },
+        "history": {
+          "type": "{ver,name,size,by,at,note,url?}[]",
+          "required": true,
+          "description": "previous versions, newest first",
+          "sample": "[{ver:2,name:'budget-v2.xlsx',size:58000,by:'u3',…}]"
+        },
+        "mimeType / sha256": {
+          "type": "string",
+          "required": false,
+          "proposed": true,
+          "description": "",
+          "sample": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+        }
+      },
+      "relations": [
+        "Attachment.taskUid → Task.uid",
+        "Attachment.by → User.id"
+      ],
+      "notes": []
+    },
+    "ActivityLogEntry": {
+      "group": "Work items",
+      "proposed": false,
+      "description": "Per-task activity line (`task.log[]`), shown in the task's activity stream. Separate from the system AuditLogEntry.",
+      "sources": [
+        "utms-task-panels.jsx:31-36 (seed)",
+        "utms-task-panels.jsx:38 (logAdd)"
+      ],
+      "fields": {
+        "id": {
+          "type": "string",
+          "required": true,
+          "description": "`tuid('l')`",
+          "sample": "l-5-lx2k9"
+        },
+        "who": {
+          "type": "string",
+          "required": true,
+          "description": "User.id, or `ai`, or `sys`",
+          "sample": "sys"
+        },
+        "text": {
+          "type": "string",
+          "required": true,
+          "description": "free text in Georgian",
+          "sample": "სტატუსი: მიმდინარე → დამტკიცების მოლოდინში"
+        },
+        "at": {
+          "type": "string (display)",
+          "required": true,
+          "description": "",
+          "sample": "14.01.2026 · 10:12"
+        }
+      },
+      "relations": [
+        "ActivityLogEntry.taskUid → Task.uid"
+      ],
+      "notes": []
+    },
+    "ChangeRequest": {
+      "group": "Work items",
+      "proposed": true,
+      "description": "NOT an entity in the prototype: a CR is only the task status `pending_cr` plus free-text in `desc`. The curator approves (→ in_progress) or rejects (→ in_progress). PROPOSED entity so the requested change (field, old/new value, reason) is captured.",
+      "sources": [
+        "utms-data.jsx:35 (status pending_cr)",
+        "utms-views.jsx:15-45 (CuratorDecision)",
+        "utms-audit.jsx:24-25 (audit samples CR-218)",
+        "utms-analytics.jsx:466-470 (AN_CR static)"
+      ],
+      "fields": {
+        "id": {
+          "type": "string",
+          "required": false,
+          "proposed": true,
+          "description": "audit samples use `CR-<n>`",
+          "sample": "CR-218"
+        },
+        "taskUid": {
+          "type": "string → Task.uid",
+          "required": false,
+          "proposed": true,
+          "description": "",
+          "sample": "FAC-2026-0031"
+        },
+        "field": {
+          "type": "enum",
+          "required": false,
+          "proposed": true,
+          "enum": [
+            "budget",
+            "end",
+            "kpi.target"
+          ],
+          "description": "budget · end · kpi.target · …",
+          "sample": "budget"
+        },
+        "before / after": {
+          "type": "json",
+          "required": false,
+          "proposed": true,
+          "description": "",
+          "sample": "{budget:28000} / {budget:33040}"
+        },
+        "reason": {
+          "type": "string",
+          "required": false,
+          "proposed": true,
+          "description": "",
+          "sample": "ლაბორატორიის დაგვიანება"
+        },
+        "state": {
+          "type": "enum",
+          "required": false,
+          "proposed": true,
+          "enum": [
+            "Pending",
+            "Approved",
+            "Rejected"
+          ],
+          "description": "Pending · Approved · Rejected (audit sample utms-audit.jsx:25)",
+          "sample": "Pending"
+        },
+        "requestedBy / decidedBy": {
+          "type": "string → User.id",
+          "required": false,
+          "proposed": true,
+          "description": "",
+          "sample": "u2 / u4"
+        }
+      },
+      "relations": [
+        "ChangeRequest.taskUid → Task.uid"
+      ],
+      "notes": []
+    },
+    "ArchivePolicy": {
+      "group": "Lifecycle",
+      "proposed": false,
+      "description": "System-wide auto-archive rule. The archive unit is a root task + its children; a bundle is archived when all are approved and the grace period has passed. Archive state is DERIVED (`archiveStateOf` → `active` | `grace` | `archived`), not stored, except `archivedManual`.",
+      "sources": [
+        "utms-archive.jsx:7-13 (ARCHIVE_POLICY, AR_OPTIONS)",
+        "utms-archive.jsx:38-58 (archive state)"
+      ],
+      "fields": {
+        "mode": {
+          "type": "enum",
+          "required": true,
+          "enum": [
+            "instant",
+            "grace"
+          ],
+          "description": "`instant` 'მყისიერად' (immediately) | `grace`",
+          "sample": "grace"
+        },
+        "months": {
+          "type": "integer",
+          "required": true,
+          "enum": [
+            0,
+            3,
+            6,
+            12
+          ],
+          "description": "0 · 3 '3 თვე' · 6 '6 თვე' · 12 '12 თვე'",
+          "sample": "6"
+        }
+      },
+      "relations": [
+        "applies to root Tasks"
+      ],
+      "notes": []
+    },
+    "DeleteRequest": {
+      "group": "Lifecycle",
+      "proposed": false,
+      "description": "Embedded `task.pendingDel`: someone other than the account owner deleted an item in that account, so the item stays until the owner approves ('წაშლის მოლოდინში'). Only when the owner has 'delete only with my approval' on (`SH.protect[uid] !== false`).",
+      "sources": [
+        "utms-share.jsx:113 (seed)",
+        "utms-share.jsx:338-398 (shNeedsApproval, shDelete, shApprove, shReject, shCancelReq)"
+      ],
+      "fields": {
+        "by": {
+          "type": "string → User.id",
+          "required": true,
+          "description": "requester",
+          "sample": "u2"
+        },
+        "at": {
+          "type": "string (display)",
+          "required": true,
+          "description": "'DD.MM.YYYY · HH:MM'",
+          "sample": "14.01.2026 · 10:40"
+        },
+        "reason": {
+          "type": "string",
+          "required": true,
+          "description": "may be empty",
+          "sample": "დუბლიკატი — იგივე გეგმა უკვე არის HR პროცესების ავტომატიზაციაში"
+        },
+        "id / taskUid / state / decidedBy / decidedAt": {
+          "type": "—",
+          "required": false,
+          "proposed": true,
+          "description": "make it a row: state pending · approved · rejected · cancelled",
+          "sample": "—"
+        }
+      },
+      "relations": [
+        "DeleteRequest.taskUid → Task.uid",
+        "approver = account owner (Task.account || Task.owner)"
+      ],
+      "notes": []
+    },
+    "TrashItem": {
+      "group": "Lifecycle",
+      "proposed": false,
+      "description": "There is no trash table. Three separate soft-delete mechanisms exist: (1) tasks carry `deleted = {at,by,reason,approvedBy?}` and children are deleted with the parent, recoverable for `SH_TRASH_DAYS = 30` days (only displayed, never purged); (2) spaces are moved to `window.UTMS_SPACES_TRASH` with `deletedAt` (not persisted); (3) audit entries get `deleted`/`deletedAt` with 'purge' and a 7/30/90-day auto-clean policy.",
+      "sources": [
+        "utms-actions.jsx:56-66 (softDeleteTask / undeleteTask)",
+        "utms-share.jsx:9,406-410 (30-day trash)",
+        "utms-archive.jsx:68 (deletedRoots)",
+        "utms-settings.jsx:342-361 (space trash)",
+        "utms-audit.jsx:203-213 (audit trash/purge)"
+      ],
+      "fields": {
+        "entityType": {
+          "type": "enum",
+          "required": false,
+          "proposed": true,
+          "enum": [
+            "task",
+            "space",
+            "auditEvent"
+          ],
+          "description": "task · space · auditEvent",
+          "sample": "task"
+        },
+        "entityId": {
+          "type": "string",
+          "required": false,
+          "proposed": true,
+          "description": "",
+          "sample": "ADM-2026-0073"
+        },
+        "at": {
+          "type": "date",
+          "required": true,
+          "description": "today: Task.deleted.at",
+          "sample": "2026-01-14"
+        },
+        "by": {
+          "type": "string → User.id",
+          "required": true,
+          "description": "today: Task.deleted.by",
+          "sample": "u2"
+        },
+        "reason": {
+          "type": "string",
+          "required": true,
+          "description": "required when deleting a non-draft (utms-actions.jsx:121)",
+          "sample": "დუბლიკატი"
+        },
+        "approvedBy": {
+          "type": "string → User.id",
+          "required": false,
+          "description": "if it went through a DeleteRequest",
+          "sample": "u1"
+        },
+        "purgeAfter": {
+          "type": "datetime",
+          "required": false,
+          "proposed": true,
+          "description": "at + 30 days",
+          "sample": "2026-02-13"
+        }
+      },
+      "relations": [
+        "TrashItem → Task | Space | AuditLogEntry"
+      ],
+      "notes": []
+    },
+    "Backup": {
+      "group": "Lifecycle",
+      "proposed": false,
+      "description": "Per-user snapshot of the user's account items (root tasks where account = me + their children). Kept max 14 per user (`shPrune`). Restore first makes a `safety` backup, then overwrites items and soft-deletes items not in the snapshot.",
+      "sources": [
+        "utms-share.jsx:141-149 (seed auto backups)",
+        "utms-share.jsx:428-506 (snapshot, prune, file, parse, diff, restore)",
+        "utms-share.jsx:891 (SH_BK_KIND)"
+      ],
+      "fields": {
+        "id": {
+          "type": "string",
+          "required": true,
+          "description": "`B<seq>`",
+          "sample": "B101"
+        },
+        "user": {
+          "type": "string → User.id",
+          "required": true,
+          "description": "",
+          "sample": "u1"
+        },
+        "kind": {
+          "type": "enum",
+          "required": true,
+          "enum": [
+            "auto",
+            "manual",
+            "safety",
+            "file"
+          ],
+          "description": "auto 'ავტომატური' (daily 03:00) · manual 'ხელით' · safety 'აღდგენამდე' (before restore) · file 'ფაილიდან' (from file)",
+          "sample": "auto"
+        },
+        "at": {
+          "type": "string (display)",
+          "required": true,
+          "description": "'DD.MM.YYYY · HH:MM'",
+          "sample": "14.01.2026 · 03:00"
+        },
+        "items": {
+          "type": "Task[]",
+          "required": true,
+          "description": "full task snapshots",
+          "sample": "[{uid:'ADM-2026-0071',…}]"
+        },
+        "counts": {
+          "type": "{tasks,drafts,tickets,trash}",
+          "required": true,
+          "description": "",
+          "sample": "{tasks:1,drafts:1,tickets:1,trash:0}"
+        }
+      },
+      "relations": [
+        "Backup.user → User.id",
+        "Backup.items[] snapshot Task"
+      ],
+      "notes": [
+        "Download format (shBackupFile, utms-share.jsx:451-453): `{format:'utms-backup', version:1, user:{id,name}, kind, createdAt, counts, items}`. Upload validation (shParseFile :466-473): must be JSON, format = utms-backup, every item has string uid/title/status, user.id must equal the current user.",
+        "Kind `file` ('ფაილიდან') has a label (utms-share.jsx:891) but no code path creates it; restoring from an uploaded file goes through shRestoreBackup with a `safety` backup only."
+      ]
+    },
+    "ShareLink": {
+      "group": "Sharing & assistant",
+      "proposed": false,
+      "description": "Two-way access grant between two users ('წვდომა და ასისტენტი'). `kind = assistant` lets the assistant create/edit in the other's account. Visibility of each side's work needs that side's consent.",
+      "sources": [
+        "utms-share.jsx:37-50 (seed L1-L3)",
+        "utms-share.jsx:236-307 (invite/accept/decline/stop/setFlag/answerAsk)"
+      ],
+      "fields": {
+        "id": {
+          "type": "string",
+          "required": true,
+          "description": "`L<seq>`",
+          "sample": "L1"
+        },
+        "a": {
+          "type": "string → User.id",
+          "required": true,
+          "description": "inviter side",
+          "sample": "u1"
+        },
+        "b": {
+          "type": "string → User.id",
+          "required": true,
+          "description": "invitee side",
+          "sample": "u2"
+        },
+        "by": {
+          "type": "string → User.id",
+          "required": true,
+          "description": "who sent the invite",
+          "sample": "u1"
+        },
+        "kind": {
+          "type": "enum",
+          "required": true,
+          "enum": [
+            "assistant",
+            "custom"
+          ],
+          "description": "`assistant` ('ჩემი ასისტენტი' / 'მისი ასისტენტი ვარ') | `custom` ('გაზიარება')",
+          "sample": "assistant"
+        },
+        "asst": {
+          "type": "string → User.id | null",
+          "required": true,
+          "description": "the assistant user when kind = assistant",
+          "sample": "u2"
+        },
+        "status": {
+          "type": "enum",
+          "required": true,
+          "enum": [
+            "pending",
+            "active",
+            "ended"
+          ],
+          "description": "pending · active · ended",
+          "sample": "active"
+        },
+        "at": {
+          "type": "string (display)",
+          "required": true,
+          "description": "invite time",
+          "sample": "08.01.2026 · 09:12"
+        },
+        "see": {
+          "type": "{[userId]: 'on'|'off'}",
+          "required": true,
+          "description": "is that user's work visible to the other",
+          "sample": "{u1:'on',u2:'on'}"
+        },
+        "edit": {
+          "type": "{[userId]: boolean}",
+          "required": true,
+          "description": "may the other create/edit in that user's account",
+          "sample": "{u1:true,u2:false}"
+        },
+        "ask": {
+          "type": "{by,at} | null",
+          "required": false,
+          "description": "pending request to see the other's work",
+          "sample": "{by:'u3',at:'…'}"
+        },
+        "acceptedAt": {
+          "type": "string (display)",
+          "required": false,
+          "description": "",
+          "sample": "…"
+        },
+        "endedAt": {
+          "type": "string (display)",
+          "required": false,
+          "description": "",
+          "sample": "…"
+        }
+      },
+      "relations": [
+        "ShareLink.a/b/by/asst → User.id",
+        "only one non-ended link per pair (shLinkBetween)"
+      ],
+      "notes": [
+        "Per-user switches stored next to links in `utms.share.v1`: `protect[userId]` = 'delete only with my approval' (default on, utms-share.jsx:308-309) and `auto[userId]` = automatic daily backups (default on, utms-share.jsx:964,983). Both are user preferences on the server."
+      ]
+    },
+    "ShareActivity": {
+      "group": "Sharing & assistant",
+      "proposed": false,
+      "description": "Sharing journal ('ჟურნალი' tab), capped at 300 entries.",
+      "sources": [
+        "utms-share.jsx:51-58 (seed)",
+        "utms-share.jsx:191-214 (SH_ACTS, shLog)"
+      ],
+      "fields": {
+        "id": {
+          "type": "string",
+          "required": true,
+          "description": "`g<seq>`",
+          "sample": "g5"
+        },
+        "at": {
+          "type": "string (display)",
+          "required": true,
+          "description": "",
+          "sample": "14.01.2026 · 10:40"
+        },
+        "who": {
+          "type": "string → User.id",
+          "required": true,
+          "description": "",
+          "sample": "u2"
+        },
+        "act": {
+          "type": "enum",
+          "required": true,
+          "enum": [
+            "create",
+            "edit",
+            "delreq",
+            "approve",
+            "reject",
+            "cancel",
+            "delete",
+            "restore",
+            "invite",
+            "accept",
+            "decline",
+            "stop",
+            "grant",
+            "ask",
+            "backup",
+            "download",
+            "restorebk"
+          ],
+          "description": "create 'შექმნა' · edit 'შეცვალა' · delreq 'ითხოვს წაშლას' · approve 'დაადასტურა წაშლა' · reject 'უარყო წაშლა' · cancel 'გააუქმა წაშლის მოთხოვნა' · delete 'წაშალა (ნაგავში)' · restore 'აღადგინა ნაგვიდან' · invite 'გაგზავნა მოწვევა' · accept 'მიიღო მოწვევა' · decline 'უარყო მოწვევა' · stop 'შეწყვიტა გაზიარება' · grant 'შეცვალა წვდომა' · ask 'ითხოვს სამუშაოს ნახვას' · backup 'შექმნა ბექაფი' · download 'ჩამოტვირთა ბექაფი (JSON)' · restorebk 'აღადგინა ბექაფიდან'",
+          "sample": "delreq"
+        },
+        "acc": {
+          "type": "string → User.id",
+          "required": false,
+          "description": "account affected",
+          "sample": "u1"
+        },
+        "uid": {
+          "type": "string → Task.uid",
+          "required": false,
+          "description": "",
+          "sample": "ADM-2026-0073"
+        },
+        "title": {
+          "type": "string",
+          "required": false,
+          "description": "task title copy",
+          "sample": "ახალი თანამშრომლების ონბორდინგის გეგმა"
+        },
+        "to": {
+          "type": "string → User.id",
+          "required": false,
+          "description": "counterpart",
+          "sample": "u3"
+        },
+        "note": {
+          "type": "string",
+          "required": false,
+          "description": "",
+          "sample": "დუბლიკატი — …"
+        }
+      },
+      "relations": [
+        "ShareActivity.who/acc/to → User.id",
+        "ShareActivity.uid → Task.uid"
+      ],
+      "notes": [
+        "Should be merged into AuditLogEntry (category `role`/`task`) on the server."
+      ]
+    },
+    "Notification": {
+      "group": "Notifications & messaging",
+      "proposed": false,
+      "description": "In-app notification. Two sources are merged by `utmsNotifs()` (utms-share.jsx:225): the static sample feed NOTIFS (shown only to u1) and share-store notifications (capped at 120). Read state is separate (NotificationReadState).",
+      "sources": [
+        "utms-shared.jsx:442-462 (NOTIFS, NOTIF_KINDS)",
+        "utms-share.jsx:59-66 (seed share notifs)",
+        "utms-share.jsx:215-233 (shNotify, shNotifsFor, shNotifOpen)",
+        "utms-orgknow.jsx:262 (routing notif)"
+      ],
+      "fields": {
+        "id": {
+          "type": "string",
+          "required": true,
+          "description": "`n<n>` static, `sh<seq>-<base36>` share",
+          "sample": "n1"
+        },
+        "kind": {
+          "type": "enum",
+          "required": true,
+          "enum": [
+            "approve",
+            "cr",
+            "review",
+            "update",
+            "mention",
+            "deadline",
+            "share"
+          ],
+          "description": "approve 'დამტკიცება' · cr 'Change Request' · review 'რევიზია' · update 'განახლება' · mention 'ხსენება' · deadline 'ვადა / სისტემა' · share 'წვდომა და ასისტენტი'",
+          "sample": "cr"
+        },
+        "tx": {
+          "type": "string",
+          "required": true,
+          "description": "message text",
+          "sample": "დაამტკიცა Change Request — ADM-2025-0091"
+        },
+        "t": {
+          "type": "string (display)",
+          "required": true,
+          "description": "",
+          "sample": "დღეს, 11:08"
+        },
+        "day": {
+          "type": "enum",
+          "required": true,
+          "enum": [
+            "დღეს",
+            "გუშინ",
+            "ამ კვირაში",
+            "ადრე"
+          ],
+          "description": "grouping bucket: 'დღეს' (today) · 'გუშინ' (yesterday) · 'ამ კვირაში' (this week) · 'ადრე' (earlier) (utms-notifications.jsx:3)",
+          "sample": "დღეს"
+        },
+        "b": {
+          "type": "string",
+          "required": true,
+          "description": "actor display name (denormalised)",
+          "sample": "ლევან ბერიძე"
+        },
+        "av": {
+          "type": "string",
+          "required": true,
+          "description": "actor initials",
+          "sample": "ლბ"
+        },
+        "color": {
+          "type": "string",
+          "required": true,
+          "description": "",
+          "sample": "#B87309"
+        },
+        "taskId": {
+          "type": "string → Task.uid",
+          "required": false,
+          "description": "static feed",
+          "sample": "ADM-2025-0091"
+        },
+        "to": {
+          "type": "string → User.id",
+          "required": false,
+          "description": "share notifs: recipient",
+          "sample": "u1"
+        },
+        "from": {
+          "type": "string → User.id",
+          "required": false,
+          "description": "share notifs: actor",
+          "sample": "u2"
+        },
+        "act": {
+          "type": "enum | null",
+          "required": false,
+          "enum": [
+            "del",
+            "invite",
+            "ask"
+          ],
+          "description": "actionable: `del` (approve/reject delete) · `invite` (accept/decline) · `ask` (allow/deny view)",
+          "sample": "del"
+        },
+        "link": {
+          "type": "string → ShareLink.id",
+          "required": false,
+          "description": "",
+          "sample": "L3"
+        },
+        "uid": {
+          "type": "string → Task.uid",
+          "required": false,
+          "description": "",
+          "sample": "ADM-2026-0073"
+        },
+        "go": {
+          "type": "{view,sec?,tab?,taskId?}",
+          "required": false,
+          "description": "deep-link route",
+          "sample": "{view:'settings',sec:'access',tab:'approvals'}"
+        },
+        "createdAt": {
+          "type": "datetime",
+          "required": false,
+          "proposed": true,
+          "description": "",
+          "sample": "2026-01-14T10:40:00Z"
+        }
+      },
+      "relations": [
+        "Notification.to → User.id (recipient)",
+        "Notification.taskId/uid → Task.uid",
+        "Notification.link → ShareLink.id"
+      ],
+      "notes": []
+    },
+    "NotificationReadState": {
+      "group": "Notifications & messaging",
+      "proposed": false,
+      "description": "Set of read notification ids, persisted in `utms.notif.read.v1`; bell and page stay in sync via the `utms:nread` event.",
+      "sources": [
+        "utms-shared.jsx:463-477 (NREAD_KEY, useNotifRead)",
+        "utms-notifications.jsx:6-17"
+      ],
+      "fields": {
+        "ids": {
+          "type": "string[] → Notification.id",
+          "required": true,
+          "description": "",
+          "sample": "['n1','n3']"
+        },
+        "userId / readAt": {
+          "type": "—",
+          "required": false,
+          "proposed": true,
+          "description": "server: per (user, notification) row",
+          "sample": "u1 / 2026-01-14T11:00Z"
+        }
+      },
+      "relations": [
+        "(proposed) Notification.readAt on the recipient row"
+      ],
+      "notes": []
+    },
+    "Conversation": {
+      "group": "Notifications & messaging",
+      "proposed": false,
+      "description": "Messenger thread ('AI · Messenger'). Kinds: `agent` (the James Bond 'ჯეიმს ბონდი' AI agent, id `jb`), `dm`, `group`. In-memory only (lost on reload).",
+      "sources": [
+        "utms-messenger-core.jsx:20 (MS store)",
+        "utms-messenger-core.jsx:36-83 (seed threads)",
+        "utms-messenger-core.jsx:98-108 (msNewThread)",
+        "utms-messenger.jsx:278-286 (pin/mute/archive/clear/block)"
+      ],
+      "fields": {
+        "id": {
+          "type": "string",
+          "required": true,
+          "description": "dm: the other user's id; group: `g<seq>` / `gconf`; agent: `jb`",
+          "sample": "u2"
+        },
+        "kind": {
+          "type": "enum",
+          "required": true,
+          "enum": [
+            "agent",
+            "dm",
+            "group"
+          ],
+          "description": "agent · dm · group",
+          "sample": "dm"
+        },
+        "user": {
+          "type": "string → User.id",
+          "required": false,
+          "description": "dm counterpart",
+          "sample": "u2"
+        },
+        "title": {
+          "type": "string",
+          "required": false,
+          "description": "group title",
+          "sample": "AI კონფერენციის გუნდი"
+        },
+        "members": {
+          "type": "string[] → User.id",
+          "required": false,
+          "description": "group members (excl. me)",
+          "sample": "['u2','u4','u5']"
+        },
+        "msgs": {
+          "type": "Message[]",
+          "required": true,
+          "description": "",
+          "sample": "see Message"
+        },
+        "unread": {
+          "type": "integer",
+          "required": true,
+          "description": "",
+          "sample": "2"
+        },
+        "online": {
+          "type": "boolean",
+          "required": false,
+          "description": "presence",
+          "sample": "true"
+        },
+        "ts": {
+          "type": "integer",
+          "required": false,
+          "description": "sort key (sequence)",
+          "sample": "105"
+        },
+        "pinned": {
+          "type": "boolean",
+          "required": false,
+          "description": "pinned in list",
+          "sample": "true"
+        },
+        "muted": {
+          "type": "boolean",
+          "required": false,
+          "description": "",
+          "sample": "false"
+        },
+        "archived": {
+          "type": "boolean",
+          "required": false,
+          "description": "",
+          "sample": "false"
+        },
+        "blocked": {
+          "type": "boolean",
+          "required": false,
+          "description": "dm only",
+          "sample": "false"
+        },
+        "left": {
+          "type": "boolean",
+          "required": false,
+          "description": "left the group",
+          "sample": "false"
+        },
+        "typing": {
+          "type": "boolean",
+          "required": false,
+          "description": "transient",
+          "sample": "false"
+        },
+        "pinMsg": {
+          "type": "string → Message.id | null",
+          "required": false,
+          "description": "pinned message",
+          "sample": "xs9"
+        },
+        "chatDraft / callDraft": {
+          "type": "object",
+          "required": false,
+          "description": "scripted AI extraction for the demo (title, priority, due, space, owner, stakeholders, kpi, desc)",
+          "sample": "{title:'გამოკითხვის ანგარიში …',due:7}"
+        },
+        "callScript": {
+          "type": "{who,t}[]",
+          "required": false,
+          "description": "scripted call transcript (demo)",
+          "sample": "[{who:'u2',t:'…'}]"
+        }
+      },
+      "relations": [
+        "Conversation 1—N Message",
+        "Conversation.members[] / user → User.id",
+        "AiSource.thread → Conversation.id"
+      ],
+      "notes": [
+        "pinned/muted/archived/unread are per-user on a real server (proposed conversation_member table)."
+      ]
+    },
+    "Message": {
+      "group": "Notifications & messaging",
+      "proposed": false,
+      "description": "Chat message. One record type with optional payload fields.",
+      "sources": [
+        "utms-messenger-core.jsx:27-35 (msPush)",
+        "utms-messenger-core.jsx:39-80 (seed)",
+        "utms-messenger-x.jsx:21-27 (reactions)",
+        "utms-messenger-x.jsx:76-98 (media seed)",
+        "utms-messenger.jsx:242-267 (edit/upload/reply/delete)"
+      ],
+      "fields": {
+        "id": {
+          "type": "string",
+          "required": true,
+          "description": "`m<seq>` / `<thread>s<i>` / `xs<n>`",
+          "sample": "m101"
+        },
+        "from": {
+          "type": "string",
+          "required": true,
+          "description": "User.id or `jb`",
+          "sample": "u2"
+        },
+        "at": {
+          "type": "string (display)",
+          "required": true,
+          "description": "'HH:MM', 'გუშინ', weekday abbreviation",
+          "sample": "10:12"
+        },
+        "text": {
+          "type": "string",
+          "required": false,
+          "description": "markdown-ish (**bold**)",
+          "sample": "თამარ, კონფერენციის ქეითერინგზე სამი შემოთავაზება მოვიდა."
+        },
+        "voice": {
+          "type": "{dur, transcript}",
+          "required": false,
+          "description": "voice message; dur in seconds",
+          "sample": "{dur:42,transcript:'…'}"
+        },
+        "call": {
+          "type": "{dur, recorded}",
+          "required": false,
+          "description": "call record",
+          "sample": "{dur:312,recorded:true}"
+        },
+        "img": {
+          "type": "{name, label?, url?}",
+          "required": false,
+          "description": "",
+          "sample": "{name:'სუფრა-მენიუ.jpg',label:'მენიუს ფოტო'}"
+        },
+        "file": {
+          "type": "{name, size, url?}",
+          "required": false,
+          "description": "size is a number from uploads but a display string ('1.4 MB') in seed data",
+          "sample": "{name:'ქეითერინგი-3-შემოთავაზება.pdf',size:'1.4 MB'}"
+        },
+        "draft": {
+          "type": "object",
+          "required": false,
+          "description": "AI-extracted task draft attached to a voice message",
+          "sample": "{title:'ქეითერინგის კონტრაქტორის შერჩევა …',due:'2025-11-15',budget:4300}"
+        },
+        "task": {
+          "type": "string → Task.uid",
+          "required": false,
+          "description": "task card link",
+          "sample": "FAC-2025-0203"
+        },
+        "reply": {
+          "type": "Message (copy)",
+          "required": false,
+          "description": "quoted message",
+          "sample": "{from:'u2',text:'…'}"
+        },
+        "rx": {
+          "type": "{[emoji]: User.id[]}",
+          "required": false,
+          "description": "reactions; emojis 👍 ❤️ 😂 😮 ✅ 🙏",
+          "sample": "{'👍':['u4','u5']}"
+        },
+        "edited": {
+          "type": "boolean",
+          "required": false,
+          "description": "",
+          "sample": "true"
+        },
+        "deleted": {
+          "type": "boolean",
+          "required": false,
+          "description": "soft delete ('შეტყობინება წაიშალა')",
+          "sample": "false"
+        },
+        "sys": {
+          "type": "boolean",
+          "required": false,
+          "description": "system line",
+          "sample": "true"
+        },
+        "log": {
+          "type": "boolean",
+          "required": false,
+          "description": "agent log line in the jb thread",
+          "sample": "true"
+        },
+        "chips": {
+          "type": "string[]",
+          "required": false,
+          "description": "agent suggestion chips",
+          "sample": "['ჩემი გუნდის სტატისტიკა']"
+        },
+        "stats": {
+          "type": "{total, over, aiN}",
+          "required": false,
+          "description": "agent statistics card",
+          "sample": "{total:12,over:2,aiN:3}"
+        },
+        "createdAt": {
+          "type": "datetime",
+          "required": false,
+          "proposed": true,
+          "description": "",
+          "sample": "2026-01-14T10:12:00Z"
+        }
+      },
+      "relations": [
+        "Message.threadId → Conversation.id",
+        "Message.from → User.id",
+        "Message.task → Task.uid",
+        "Message.reply → Message.id (proposed FK instead of copy)"
+      ],
+      "notes": []
+    },
+    "AgentSession": {
+      "group": "AI",
+      "proposed": false,
+      "description": "Saved conversation with the Bond agent ('ბონდის ჩატის ისტორია').",
+      "sources": [
+        "utms-messenger-x.jsx:57-74 (mxJbTitle, mxJbStash, restore, delete)",
+        "utms-messenger-x.jsx:101-107 (seed jbHist)"
+      ],
+      "fields": {
+        "id": {
+          "type": "string",
+          "required": true,
+          "description": "`h<seq>`",
+          "sample": "h1"
+        },
+        "title": {
+          "type": "string",
+          "required": true,
+          "description": "first user message, ≤ 52 chars",
+          "sample": "ჩემი გუნდის სტატისტიკა"
+        },
+        "at": {
+          "type": "string (display)",
+          "required": true,
+          "description": "",
+          "sample": "გუშინ 17:40"
+        },
+        "msgs": {
+          "type": "Message[]",
+          "required": true,
+          "description": "",
+          "sample": "[…]"
+        },
+        "pinMsg": {
+          "type": "string | null",
+          "required": false,
+          "description": "",
+          "sample": "null"
+        }
+      },
+      "relations": [
+        "AgentSession.userId → User.id (proposed)"
+      ],
+      "notes": []
+    },
+    "AssistantChat": {
+      "group": "AI",
+      "proposed": false,
+      "description": "Full-page AI assistant ('AI ასისტენტი'): message list of blocks, a history list and an undo journal of applied actions. All in React state; nothing persisted.",
+      "sources": [
+        "utms-ai.jsx:543-549 (AI_HIST)",
+        "utms-ai.jsx:551-610 (AIChatView messages, journal)",
+        "utms-ai.jsx:45-68 (AI_CAPS, AI_SLASH)"
+      ],
+      "fields": {
+        "id": {
+          "type": "string",
+          "required": true,
+          "description": "history entry `h<n>`",
+          "sample": "h1"
+        },
+        "title": {
+          "type": "string",
+          "required": true,
+          "description": "",
+          "sample": "სად მაქვს რისკი?"
+        },
+        "at": {
+          "type": "string (display)",
+          "required": true,
+          "description": "",
+          "sample": "გუშინ 17:42"
+        },
+        "day": {
+          "type": "string",
+          "required": true,
+          "description": "bucket",
+          "sample": "გუშინ"
+        },
+        "n": {
+          "type": "integer",
+          "required": true,
+          "description": "message count",
+          "sample": "6"
+        },
+        "q": {
+          "type": "string",
+          "required": true,
+          "description": "first question (replayed on open)",
+          "sample": "სად მაქვს რისკი?"
+        },
+        "messages[]": {
+          "type": "{id, role:'me'|'ai', text? , blocks?[]}",
+          "required": false,
+          "description": "blocks have `k` = text · caps · note · confirm · receipt …",
+          "sample": "{id:'u1',role:'me',text:'…'}"
+        },
+        "journal[]": {
+          "type": "{id,title,lines,at,taskId,revert,undone}",
+          "required": false,
+          "description": "applied-action log with undo",
+          "sample": "{id:'j3',title:'სტატუსი შეიცვალა',undone:false}"
+        }
+      },
+      "relations": [
+        "journal.taskId → Task.uid"
+      ],
+      "notes": [
+        "Capabilities (AI_CAPS ids): create, find, status, kpi, budget, split, assign, report, risk, dates, archive, export, role, day — each also as a slash command (/new, /find …)."
+      ]
+    },
+    "KnowledgeEntry": {
+      "group": "AI",
+      "proposed": false,
+      "description": "Shared AI knowledge fact ('AI ცოდნა') read by both the voice assistant and the ticket AI. Learned automatically from tickets/conversations and editable by Administrator. Persisted in `utms.kb.v1`. There is no document/file upload for this store.",
+      "sources": [
+        "utms-voice.jsx:44-65 (KB_SEED, kbAdd/Update/Remove/Reset, kbLearnFromTicket)",
+        "utms-voice.jsx:487 (KB_SRC)",
+        "utms-orgknow.jsx:256 (okLearn)"
+      ],
+      "fields": {
+        "id": {
+          "type": "string",
+          "required": true,
+          "description": "`kb<n>` / `kb<timestamp><seq>`",
+          "sample": "kb1"
+        },
+        "text": {
+          "type": "string",
+          "required": true,
+          "description": "one-sentence fact",
+          "sample": "ხელშეკრულებებს ჩვეულებრივ ანა ჭელიძე ამზადებს."
+        },
+        "src": {
+          "type": "enum",
+          "required": true,
+          "enum": [
+            "conv",
+            "ticket",
+            "manual"
+          ],
+          "description": "conv 'საუბრიდან' (from conversation) · ticket 'თიქეთიდან' (from ticket) · manual 'ხელით' (by hand)",
+          "sample": "ticket"
+        },
+        "date": {
+          "type": "date",
+          "required": true,
+          "description": "",
+          "sample": "2025-11-04"
+        },
+        "who": {
+          "type": "string → User.id",
+          "required": false,
+          "description": "person the fact is about",
+          "sample": "u5"
+        },
+        "ref": {
+          "type": "string → Task.uid",
+          "required": false,
+          "description": "source ticket",
+          "sample": "FAC-2025-0184"
+        },
+        "tag": {
+          "type": "string",
+          "required": false,
+          "description": "",
+          "sample": "consent"
+        },
+        "edited": {
+          "type": "date",
+          "required": false,
+          "description": "",
+          "sample": "2026-01-14"
+        }
+      },
+      "relations": [
+        "KnowledgeEntry.who → User.id",
+        "KnowledgeEntry.ref → Task.uid"
+      ],
+      "notes": []
+    },
+    "UnitDuty": {
+      "group": "Org knowledge",
+      "proposed": false,
+      "description": "Functions of an org unit ('ერთეულების ფუნქციები'). Stored as `okn.units = {[OrgUnit.id]: string[]}`.",
+      "sources": [
+        "utms-orgknow.jsx:18-45 (OKN_SEED_UNITS)",
+        "utms-orgknow.jsx:378-388 (upload build)"
+      ],
+      "fields": {
+        "unitId": {
+          "type": "string → OrgUnit.id",
+          "required": true,
+          "description": "map key",
+          "sample": "o-cs-lab"
+        },
+        "duties": {
+          "type": "string[]",
+          "required": true,
+          "description": "",
+          "sample": "['კომპიუტერული ლაბორატორიის აღჭურვილობის მოვლა, მიწოდება და შესყიდვის მოთხოვნები','ლაბორატორიული სამუშაოების განრიგი']"
+        }
+      },
+      "relations": [
+        "UnitDuty.unitId → OrgUnit.id"
+      ],
+      "notes": []
+    },
+    "PersonDuty": {
+      "group": "Org knowledge",
+      "proposed": false,
+      "description": "Employee duties ('თანამშრომლების მოვალეობები'), used to suggest/route the owner of AI tickets. Stored as `okn.people = {[User.id]: {title?, unit?, duties[]}}`.",
+      "sources": [
+        "utms-orgknow.jsx:46-62 (OKN_SEED_PEOPLE)",
+        "utms-orgknow.jsx:133-137 (okPerson)",
+        "utms-orgknow.jsx:389-406 (upload build)"
+      ],
+      "fields": {
+        "userId": {
+          "type": "string → User.id",
+          "required": true,
+          "description": "map key",
+          "sample": "u3"
+        },
+        "duties": {
+          "type": "string[]",
+          "required": true,
+          "description": "",
+          "sample": "['მონაცემთა ანალიზის კურსების სწავლება', …]"
+        },
+        "title": {
+          "type": "string",
+          "required": false,
+          "description": "overrides User.title",
+          "sample": "ასისტენტ-პროფესორი"
+        },
+        "unit": {
+          "type": "string → OrgUnit.id",
+          "required": false,
+          "description": "overrides derived unit",
+          "sample": "o-cs-ds"
+        }
+      },
+      "relations": [
+        "PersonDuty.userId → User.id",
+        "PersonDuty.unit → OrgUnit.id"
+      ],
+      "notes": []
+    },
+    "StrategyPlan": {
+      "group": "Org knowledge",
+      "proposed": false,
+      "description": "Strategy + action plan ('სტრატეგია და სამოქმედო გეგმა'): goal 'მიზანი' → objective 'ამოცანა' → action/activity 'ღონისძიება'. Sample only ('ნიმუში — not the real SEU strategy').",
+      "sources": [
+        "utms-orgknow.jsx:63-87 (OKN_SEED_STRAT)",
+        "utms-orgknow.jsx:94 (OK_ST)",
+        "utms-orgknow.jsx:407-430 (upload build)",
+        "utms-orgknow.jsx:148-150 (quarter dates)"
+      ],
+      "fields": {
+        "period": {
+          "type": "string",
+          "required": true,
+          "description": "",
+          "sample": "2024–2030"
+        },
+        "goals[].code / name": {
+          "type": "string",
+          "required": true,
+          "description": "goal",
+          "sample": "1 / სწავლების ხარისხი და სტუდენტზე ორიენტირებული განათლება"
+        },
+        "goals[].objectives[].code / name": {
+          "type": "string",
+          "required": true,
+          "description": "objective",
+          "sample": "1.1 / საგანმანათლებლო პროგრამების განვითარება"
+        },
+        "…actions[].code": {
+          "type": "string",
+          "required": true,
+          "description": "action code `g.o.n`; unique key used by Task.okLink",
+          "sample": "1.1.1"
+        },
+        "…actions[].name": {
+          "type": "string",
+          "required": true,
+          "description": "",
+          "sample": "სილაბუსების ყოველწლიური განახლება შრომის ბაზრის მოთხოვნებით"
+        },
+        "…actions[].unit": {
+          "type": "string → OrgUnit.id",
+          "required": true,
+          "description": "responsible unit",
+          "sample": "o-cs"
+        },
+        "…actions[].co": {
+          "type": "string[] → OrgUnit.id",
+          "required": true,
+          "description": "co-executing units",
+          "sample": "['o-qa']"
+        },
+        "…actions[].due": {
+          "type": "string",
+          "required": true,
+          "description": "`YYYY-Qn` or `YYYY-MM-DD`; quarter end = deadline",
+          "sample": "2026-Q1"
+        },
+        "…actions[].kpi": {
+          "type": "string",
+          "required": true,
+          "description": "free text indicator",
+          "sample": "განახლებული სილაბუსების 100%"
+        },
+        "…actions[].status": {
+          "type": "enum",
+          "required": true,
+          "enum": [
+            "planned",
+            "in_progress",
+            "done",
+            "at_risk"
+          ],
+          "description": "planned 'დაგეგმილი' · in_progress 'მიმდინარე' · done 'შესრულებული' · at_risk 'რისკის ქვეშ'",
+          "sample": "in_progress"
+        }
+      },
+      "relations": [
+        "StrategyAction.unit / co[] → OrgUnit.id",
+        "Task.okLink → StrategyAction.code (N:1)"
+      ],
+      "notes": [
+        "Ticket↔action links: AI items store `task.okLink`; other tasks use `okn.links[uid]`, falling back to OKN_SEED_LINKS (utms-orgknow.jsx:89-93,152-157). Proposed: one nullable FK `task.strategy_action_id`."
+      ]
+    },
+    "OrgKnowledgeVersion": {
+      "group": "Org knowledge",
+      "proposed": false,
+      "description": "Each import of a tab (structure · units · people · strategy) becomes a version; one is current per tab and older ones can be restored. Upload accepts CSV/JSON (parsed) and XLSX/XLS/DOCX/DOC/PDF (extraction SIMULATED from a template, `sim: true`). The preview (add/chg/del/warn lists) is shown before apply.",
+      "sources": [
+        "utms-orgknow.jsx:104-121 (store, seed versions)",
+        "utms-orgknow.jsx:444-474 (okReadFile, okApply, okRestore)",
+        "utms-orgknow.jsx:304-309 (OK_COLS)"
+      ],
+      "fields": {
+        "id": {
+          "type": "string",
+          "required": true,
+          "description": "`v0-<tab>` seed, `v<timestamp>`",
+          "sample": "v0-strategy"
+        },
+        "tab": {
+          "type": "enum",
+          "required": true,
+          "enum": [
+            "structure",
+            "units",
+            "people",
+            "strategy"
+          ],
+          "description": "structure 'სტრუქტურა' · units 'ერთეულების ფუნქციები' · people 'თანამშრომლების მოვალეობები' · strategy 'სტრატეგია და სამოქმედო გეგმა' (map key)",
+          "sample": "strategy"
+        },
+        "file": {
+          "type": "string",
+          "required": true,
+          "description": "file name or seed label",
+          "sample": "SSO-ს საწყისი მონაცემები"
+        },
+        "by": {
+          "type": "string",
+          "required": true,
+          "description": "uploader DISPLAY NAME (not id)",
+          "sample": "სისტემა"
+        },
+        "at": {
+          "type": "date",
+          "required": true,
+          "description": "",
+          "sample": "2026-01-14"
+        },
+        "time": {
+          "type": "string HH:MM",
+          "required": true,
+          "description": "",
+          "sample": "09:00"
+        },
+        "n": {
+          "type": "integer",
+          "required": true,
+          "description": "row count",
+          "sample": "11"
+        },
+        "seed": {
+          "type": "boolean",
+          "required": false,
+          "description": "",
+          "sample": "true"
+        },
+        "sim": {
+          "type": "boolean",
+          "required": false,
+          "description": "simulated extraction",
+          "sample": "true"
+        },
+        "scope": {
+          "type": "string | null",
+          "required": false,
+          "description": "per-unit / per-person upload target id",
+          "sample": "o-it"
+        },
+        "data": {
+          "type": "json",
+          "required": true,
+          "description": "full snapshot of the tab",
+          "sample": "{period:'2024–2030',goals:[…]}"
+        },
+        "isCurrent": {
+          "type": "boolean",
+          "required": false,
+          "derived": true,
+          "description": "today: okn.cur[tab] = version id",
+          "sample": "true"
+        }
+      },
+      "relations": [
+        "OrgKnowledgeVersion.data snapshots OrgUnit[] | UnitDuty | PersonDuty | StrategyPlan"
+      ],
+      "notes": [
+        "CSV/JSON column names per tab (OK_COLS): structure id,name,type,parent,head · units unit,unit_name,duty · people email,name,title,unit,duty · strategy goal_code,goal,objective_code,objective,action_code,action,unit,co_units,deadline,kpi,status. Georgian header aliases are accepted (OK_KEYS, utms-orgknow.jsx:269-275)."
+      ]
+    },
+    "AuditLogEntry": {
+      "group": "Audit",
+      "proposed": false,
+      "description": "System audit event (Administrator only). Hash-chained: `hash = FNV-1a(id + previous id)`. Supports pin, soft delete → trash, restore, purge, CSV/JSON export, and 'revert' when `rev = true`.",
+      "sources": [
+        "utms-audit.jsx:4-17 (AL_CATS, AL_SEV, AL_SYS)",
+        "utms-audit.jsx:45-66 (store, seed 64 events, add at :60)",
+        "utms-audit.jsx:70-74 (utmsAuditUI: every toast becomes an event; called from utms-app.jsx:131)",
+        "utms-audit.jsx:82 (export row)"
+      ],
+      "fields": {
+        "id": {
+          "type": "string",
+          "required": true,
+          "description": "`EV-<seq>`",
+          "sample": "EV-184200"
+        },
+        "ts": {
+          "type": "integer (epoch ms)",
+          "required": true,
+          "description": "",
+          "sample": "1768384800000"
+        },
+        "cat": {
+          "type": "enum",
+          "required": true,
+          "enum": [
+            "task",
+            "cr",
+            "user",
+            "role",
+            "space",
+            "auth",
+            "ai",
+            "sys",
+            "audit",
+            "ui"
+          ],
+          "description": "task 'ამოცანა' · cr 'Change Request' · user 'მომხმარებელი' · role 'როლი & წვდომა' · space 'სივრცე' · auth 'ავთენტიფიკაცია' · ai 'AI Gateway' · sys 'სისტემა' · audit 'ჟურნალი' · ui 'UI ქმედება'",
+          "sample": "task"
+        },
+        "sev": {
+          "type": "enum",
+          "required": true,
+          "enum": [
+            "info",
+            "warn",
+            "crit"
+          ],
+          "description": "info 'ინფო' · warn 'გაფრთხილება' · crit 'კრიტიკული'",
+          "sample": "info"
+        },
+        "action": {
+          "type": "string",
+          "required": true,
+          "description": "Georgian description",
+          "sample": "სტატუსი შეიცვალა"
+        },
+        "obj": {
+          "type": "string",
+          "required": true,
+          "description": "object reference (task id, user login, space id, IP …)",
+          "sample": "UTMS-1042"
+        },
+        "before": {
+          "type": "json | null",
+          "required": true,
+          "description": "",
+          "sample": "{status:'In Progress'}"
+        },
+        "after": {
+          "type": "json | null",
+          "required": true,
+          "description": "",
+          "sample": "{status:'Pending Review'}"
+        },
+        "rev": {
+          "type": "boolean",
+          "required": true,
+          "description": "revertible",
+          "sample": "true"
+        },
+        "actor": {
+          "type": "string",
+          "required": true,
+          "description": "User.id or `sys`",
+          "sample": "u1"
+        },
+        "ip": {
+          "type": "string",
+          "required": true,
+          "description": "",
+          "sample": "10.24.8.41"
+        },
+        "dev": {
+          "type": "string",
+          "required": true,
+          "description": "device/browser",
+          "sample": "Chrome · macOS"
+        },
+        "hash": {
+          "type": "string (8 hex)",
+          "required": true,
+          "description": "",
+          "sample": "9c1f02ab"
+        },
+        "pinned": {
+          "type": "boolean",
+          "required": true,
+          "description": "saved ('შენახული')",
+          "sample": "false"
+        },
+        "deleted": {
+          "type": "boolean",
+          "required": true,
+          "description": "in audit trash",
+          "sample": "false"
+        },
+        "deletedAt": {
+          "type": "integer (epoch ms)",
+          "required": false,
+          "description": "",
+          "sample": "1768384800000"
+        },
+        "fresh": {
+          "type": "boolean",
+          "required": false,
+          "description": "UI highlight for new events",
+          "sample": "true"
+        }
+      },
+      "relations": [
+        "AuditLogEntry.actor → User.id"
+      ],
+      "notes": [
+        "Sample object ids ('UTMS-1042', 'CR-218') do not match the task uid format used elsewhere.",
+        "Deleting/purging audit entries contradicts the 'immutability (hash chain)' setting; decide on the server (append-only recommended)."
+      ]
+    },
+    "AuditPolicy": {
+      "group": "Audit",
+      "proposed": false,
+      "description": "Audit log retention/export settings. React state only.",
+      "sources": [
+        "utms-audit.jsx:165 (pol state)",
+        "utms-audit.jsx:240-275 (settings UI)"
+      ],
+      "fields": {
+        "retention": {
+          "type": "enum",
+          "required": true,
+          "enum": [
+            "5",
+            "7",
+            "10",
+            "inf"
+          ],
+          "description": "'5' · '7' · '10' years · 'inf' 'უვადოდ' (no limit)",
+          "sample": "5"
+        },
+        "trash": {
+          "type": "enum",
+          "required": true,
+          "enum": [
+            "7",
+            "30",
+            "90"
+          ],
+          "description": "auto-purge of deleted entries after '7' · '30' · '90' days",
+          "sample": "30"
+        },
+        "siem": {
+          "type": "boolean",
+          "required": true,
+          "description": "SIEM streaming (syslog/CEF)",
+          "sample": "true"
+        },
+        "archive": {
+          "type": "boolean",
+          "required": true,
+          "description": "move >12 months to cold storage",
+          "sample": "true"
+        },
+        "schedule": {
+          "type": "enum",
+          "required": true,
+          "enum": [
+            "off",
+            "daily",
+            "weekly",
+            "monthly"
+          ],
+          "description": "auto export: off 'გამორთული' · daily 'ყოველდღე' · weekly 'ყოველკვირა' · monthly 'ყოველთვე'",
+          "sample": "weekly"
+        },
+        "immut": {
+          "type": "boolean",
+          "required": true,
+          "description": "hash-chain immutability",
+          "sample": "true"
+        }
+      },
+      "relations": [],
+      "notes": []
+    },
+    "DashboardLayout": {
+      "group": "Dashboards & analytics",
+      "proposed": false,
+      "description": "A user's personal widget board. Same shape for dashboard and analytics (analytics adds `density`). Catalogues: DB_METRICS / DB_WIDGETS / DB_PRESETS (utms-dashboard.jsx:6-48) and AN_METRICS / AN_WIDGETS / AN_PRESETS (utms-analytics.jsx:7-51).",
+      "sources": [
+        "utms-dashboard.jsx:93-98 (dbDefault)",
+        "utms-dashboard.jsx:124-131 (dbInitial)",
+        "utms-dashboard.jsx:186 (save)",
+        "utms-analytics.jsx:53-63 (defaultLayout, loadLayout)",
+        "utms-analytics.jsx:131-134 (save)"
+      ],
+      "fields": {
+        "preset": {
+          "type": "string",
+          "required": true,
+          "description": "preset id or `custom`. Dashboard: default 'სტანდარტული' · myday 'ჩემი დღე' · exec 'ხელმძღვანელობა' · coord 'კოორდინატორი' · lean 'მინიმალური' · admin 'სისტემური მიმოხილვა' · head 'დაქვემდებარებული ერთეული' · curator 'კურატორის ხედი'. Analytics: full 'სრული ხედი' · rector 'რექტორატი' · dean 'დეკანატი' · finance 'ფინანსური' · lean 'მინიმალური'",
+          "sample": "default"
+        },
+        "metrics": {
+          "type": "string[]",
+          "required": true,
+          "description": "metric ids (e.g. active, budget, ontime, overdue …)",
+          "sample": "['active','budget','ontime','overdue']"
+        },
+        "widgets": {
+          "type": "{id, size}[]",
+          "required": true,
+          "description": "size `half` | `full` (some widgets fixed full)",
+          "sample": "[{id:'mytasks',size:'half'},{id:'portfolio',size:'full'}]"
+        },
+        "spaces": {
+          "type": "string[] → Space.id",
+          "required": true,
+          "description": "space filter",
+          "sample": "['FAC.CS','FAC.BIZ','ADM','RES']"
+        },
+        "density": {
+          "type": "enum",
+          "required": false,
+          "enum": [
+            "comfort"
+          ],
+          "description": "analytics only; only value in code is `comfort` (utms-analytics.jsx:58)",
+          "sample": "comfort"
+        }
+      },
+      "relations": [
+        "DashboardLayout.userId → User.id (+ role for dashboard)",
+        "widgets/metrics restricted by role (`roles` on catalogue items)"
+      ],
+      "notes": []
+    },
+    "SavedView": {
+      "group": "Dashboards & analytics",
+      "proposed": false,
+      "description": "Named, shareable layout for dashboard (`dv-*`) or analytics (`v-*`). Share link text: 'utms.seu.edu.ge/dashboard/v/<id>' and '…/analytics/v/<id>'.",
+      "sources": [
+        "utms-dashboard.jsx:103-112 (DB_SEED_VIEWS, dbNormScope)",
+        "utms-analytics-views.jsx:28-56 (AN_SEED_VIEWS, AN_SCOPES)",
+        "utms-analytics.jsx:104-129 (commit/copy/delete/patch/revoke)"
+      ],
+      "fields": {
+        "id": {
+          "type": "string",
+          "required": true,
+          "description": "`v-<base36 time>` / seed ids",
+          "sample": "v-dean-std"
+        },
+        "name": {
+          "type": "string",
+          "required": true,
+          "description": "",
+          "sample": "დეკანატის სტანდარტი"
+        },
+        "owner": {
+          "type": "string → User.id",
+          "required": true,
+          "description": "",
+          "sample": "u2"
+        },
+        "scope": {
+          "type": "enum",
+          "required": true,
+          "enum": [
+            "private",
+            "space",
+            "org"
+          ],
+          "description": "private 'მხოლოდ მე' (only me) · space 'სამუშაო სივრცე' (shared with people / space) · org 'მთელი უნივერსიტეტი' (whole university). Legacy `role`→org and `people`→space are normalised (utms-dashboard.jsx:111)",
+          "sample": "org"
+        },
+        "roles": {
+          "type": "string[]",
+          "required": true,
+          "description": "roles the view is offered to (AN_ROLES ids)",
+          "sample": "['Dean','Curator']"
+        },
+        "sharedWith": {
+          "type": "string[] → User.id",
+          "required": true,
+          "description": "",
+          "sample": "['u1','u4']"
+        },
+        "updated": {
+          "type": "string (display)",
+          "required": true,
+          "description": "",
+          "sample": "12 იან. 2026"
+        },
+        "layout": {
+          "type": "DashboardLayout",
+          "required": true,
+          "description": "",
+          "sample": "{preset:'custom',metrics:[…],widgets:[…],spaces:[…]}"
+        },
+        "kind": {
+          "type": "enum",
+          "required": false,
+          "proposed": true,
+          "enum": [
+            "dashboard",
+            "analytics"
+          ],
+          "description": "dashboard | analytics (today: separate stores)",
+          "sample": "analytics"
+        }
+      },
+      "relations": [
+        "SavedView.owner → User.id",
+        "SavedView.sharedWith[] → User.id",
+        "RoleDefault.ref → SavedView.id when kind = view"
+      ],
+      "notes": []
+    },
+    "RoleDefault": {
+      "group": "Dashboards & analytics",
+      "proposed": false,
+      "description": "Administrator-set default layout per role for dashboard and analytics.",
+      "sources": [
+        "utms-dashboard.jsx:117-123 (dbLoadRoleDefaults)",
+        "utms-analytics-views.jsx:20-25 (loadRoleDefaults)"
+      ],
+      "fields": {
+        "roleId": {
+          "type": "string",
+          "required": true,
+          "description": "AN_ROLES id (Administrator, Rector, Dean, Finance, Curator, Stakeholder)",
+          "sample": "Dean"
+        },
+        "kind": {
+          "type": "enum",
+          "required": true,
+          "enum": [
+            "preset",
+            "view"
+          ],
+          "description": "`preset` | `view`",
+          "sample": "preset"
+        },
+        "ref": {
+          "type": "string",
+          "required": true,
+          "description": "preset id or SavedView.id",
+          "sample": "head"
+        }
+      },
+      "relations": [
+        "RoleDefault.ref → SavedView.id | preset id"
+      ],
+      "notes": []
+    },
+    "SeenShares": {
+      "group": "Dashboards & analytics",
+      "proposed": false,
+      "description": "Ids of shared views the user has already seen (drives the 'new shared view' badge).",
+      "sources": [
+        "utms-dashboard.jsx:114-116,182",
+        "utms-analytics-views.jsx:45-46",
+        "utms-analytics.jsx:129"
+      ],
+      "fields": {
+        "ids": {
+          "type": "string[] → SavedView.id",
+          "required": true,
+          "description": "",
+          "sample": "['dv-fin']"
+        }
+      },
+      "relations": [
+        "SeenShares.userId → User.id (proposed)"
+      ],
+      "notes": []
+    },
+    "SemesterSnapshot": {
+      "group": "Dashboards & analytics",
+      "proposed": false,
+      "description": "Historic semester benchmark ('სემესტრული Snapshot-ები'). Hard-coded; a real system needs a snapshot job.",
+      "sources": [
+        "utms-analytics.jsx:471-475 (AN_SNAPS static)"
+      ],
+      "fields": {
+        "id": {
+          "type": "string",
+          "required": true,
+          "description": "",
+          "sample": "S-2025-S"
+        },
+        "label": {
+          "type": "string",
+          "required": true,
+          "description": "",
+          "sample": "გაზაფხული 2025"
+        },
+        "date": {
+          "type": "string",
+          "required": true,
+          "description": "close date or 'მიმდინარე' (current)",
+          "sample": "30 ივნ. 2025"
+        },
+        "live": {
+          "type": "boolean",
+          "required": true,
+          "description": "",
+          "sample": "false"
+        },
+        "tasks": {
+          "type": "integer",
+          "required": true,
+          "description": "",
+          "sample": "12"
+        },
+        "budget": {
+          "type": "number (GEL)",
+          "required": true,
+          "description": "",
+          "sample": "142800"
+        },
+        "util": {
+          "type": "integer %",
+          "required": true,
+          "description": "budget utilisation",
+          "sample": "91"
+        },
+        "on": {
+          "type": "integer %",
+          "required": true,
+          "description": "on-time rate",
+          "sample": "82"
+        }
+      },
+      "relations": [],
+      "notes": []
+    },
+    "VoiceModeSettings": {
+      "group": "Settings",
+      "proposed": false,
+      "description": "Which voice-conversation engines are enabled and the default. Persisted in `utms.voice.modes.v1`.",
+      "sources": [
+        "utms-voice.jsx:26-42 (VC_MODES, vcModes, vcSetModes)",
+        "utms-settings.jsx:472 (VcModesCard in AI Gateway)"
+      ],
+      "fields": {
+        "claude": {
+          "type": "boolean",
+          "required": true,
+          "description": "mode 'Claude' — Claude thinks and speaks",
+          "sample": "true"
+        },
+        "gemini": {
+          "type": "boolean",
+          "required": true,
+          "description": "mode 'Gemini' — Gemini thinks and speaks",
+          "sample": "true"
+        },
+        "hybrid": {
+          "type": "boolean",
+          "required": true,
+          "description": "mode 'ჰიბრიდი' (hybrid) — Claude thinks, Gemini speaks",
+          "sample": "true"
+        },
+        "def": {
+          "type": "enum",
+          "required": true,
+          "enum": [
+            "claude",
+            "gemini",
+            "hybrid"
+          ],
+          "description": "default mode; auto-moved to the first enabled mode",
+          "sample": "hybrid"
+        }
+      },
+      "relations": [
+        "system-wide (Administrator)"
+      ],
+      "notes": []
+    },
+    "AiGatewaySettings": {
+      "group": "Settings",
+      "proposed": false,
+      "description": "AI gateway configuration. React state only (not persisted); the provider is 'not yet selected'.",
+      "sources": [
+        "utms-settings.jsx:430-505 (AIGatewayPanel)"
+      ],
+      "fields": {
+        "provider": {
+          "type": "enum",
+          "required": true,
+          "enum": [
+            "tbd",
+            "a",
+            "b",
+            "c"
+          ],
+          "description": "tbd 'ჯერ არ არის შერჩეული' (not selected) · a 'Provider A (Self-hosted LLM)' · b 'Provider B (EU API)' · c 'Provider C (GE on-prem)'",
+          "sample": "tbd"
+        },
+        "residency": {
+          "type": "enum",
+          "required": true,
+          "enum": [
+            "eu_ge",
+            "ge",
+            "eu"
+          ],
+          "description": "eu_ge 'ევროპა / საქართველო' · ge 'მხოლოდ საქართველო' · eu 'მხოლოდ ევროპა'",
+          "sample": "eu_ge"
+        },
+        "rate": {
+          "type": "integer (req/s)",
+          "required": true,
+          "description": "system rate limit, FIFO queue",
+          "sample": "10"
+        },
+        "timeout": {
+          "type": "integer (s)",
+          "required": true,
+          "description": "fallback after timeout",
+          "sample": "10"
+        },
+        "privacy": {
+          "type": "boolean",
+          "required": true,
+          "description": "PII anonymisation; mandatory, locked on",
+          "sample": "true"
+        },
+        "injection": {
+          "type": "boolean",
+          "required": true,
+          "description": "prompt-injection filter",
+          "sample": "true"
+        },
+        "fallback": {
+          "type": "boolean",
+          "required": true,
+          "description": "CRUD keeps working if AI is down",
+          "sample": "true"
+        },
+        "features": {
+          "type": "{title, on}[]",
+          "required": true,
+          "description": "Prompt-to-Task, Intelligent Copilot, Predictive Analytics, Change Request Justification, Smart Tags + Fuzzy Search",
+          "sample": "[…]"
+        }
+      },
+      "relations": [],
+      "notes": [
+        "The product doc (utms.md) names DeepSeek as the AI engine; the code names no vendor in the gateway and Claude/Gemini only for voice modes."
+      ]
+    },
+    "Session": {
+      "group": "Settings",
+      "proposed": false,
+      "description": "Login session list shown in the profile. Hard-coded sample.",
+      "sources": [
+        "utms-settings.jsx:39-43 (MePanel sessions)",
+        "utms-settings.jsx:1040-1066 (SecurityPanel)"
+      ],
+      "fields": {
+        "d": {
+          "type": "string",
+          "required": true,
+          "description": "device",
+          "sample": "Chrome · macOS"
+        },
+        "ip": {
+          "type": "string",
+          "required": true,
+          "description": "",
+          "sample": "10.24.8.41"
+        },
+        "t": {
+          "type": "string (display)",
+          "required": true,
+          "description": "",
+          "sample": "ახლა — მიმდინარე სესია"
+        },
+        "now": {
+          "type": "boolean",
+          "required": false,
+          "description": "current session",
+          "sample": "true"
+        },
+        "id / userId / createdAt / lastSeenAt / expiresAt": {
+          "type": "—",
+          "required": false,
+          "proposed": true,
+          "description": "idle timeout default 60 min in SecurityPanel",
+          "sample": "—"
+        }
+      },
+      "relations": [
+        "Session.userId → User.id (proposed)"
+      ],
+      "notes": []
+    },
+    "DatasetMode": {
+      "group": "Settings",
+      "proposed": false,
+      "description": "Prototype-only test switch (profile menu 'მონაცემები · ტესტი'). Not part of the product; listed because its error simulation defines the expected error UX.",
+      "sources": [
+        "utms-dataset.jsx:3-28 (DS_MODES, DS_ERRORS, setDataset)"
+      ],
+      "fields": {
+        "mode": {
+          "type": "enum",
+          "required": true,
+          "enum": [
+            "normal",
+            "x150",
+            "x300",
+            "empty",
+            "error"
+          ],
+          "description": "normal 'ნორმალური' · x150 '150 ამოცანა' · x300 '300 ამოცანა' · empty 'ცარიელი' · error 'შეცდომა'",
+          "sample": "normal"
+        },
+        "err": {
+          "type": "enum",
+          "required": false,
+          "enum": [
+            "network",
+            "server",
+            "forbidden",
+            "timeout"
+          ],
+          "description": "network 'კავშირი' (ERR_NETWORK) · server '500' (HTTP 500) · forbidden '403' (HTTP 403) · timeout 'ვადა' (TIMEOUT 30s)",
+          "sample": "network"
+        }
+      },
+      "relations": [],
+      "notes": []
+    }
+  }
+}

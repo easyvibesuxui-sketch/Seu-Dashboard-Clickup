@@ -1,0 +1,85 @@
+{
+ "id": "s13-archive",
+ "boxes": [
+  {
+   "n": 1,
+   "name": "Sidebar navigation",
+   "sel": ".app-side",
+   "cls": "app-side",
+   "x": 0,
+   "y": 0,
+   "w": 104,
+   "h": 1125
+  },
+  {
+   "n": 2,
+   "name": "Topbar",
+   "sel": ".topbar",
+   "cls": "topbar",
+   "x": 104,
+   "y": 0,
+   "w": 1336,
+   "h": 65
+  },
+  {
+   "n": 3,
+   "name": "Page header",
+   "sel": ".page-head",
+   "cls": "page-head",
+   "x": 138,
+   "y": 95,
+   "w": 1268,
+   "h": 83
+  },
+  {
+   "n": 4,
+   "name": "Filter bar",
+   "sel": ".filter-bar",
+   "cls": "filter-bar",
+   "x": 138,
+   "y": 328,
+   "w": 1268,
+   "h": 37
+  },
+  {
+   "n": 5,
+   "name": "Status / priority pill",
+   "sel": ".pill",
+   "cls": "pill gray",
+   "x": 256,
+   "y": 398,
+   "w": 172,
+   "h": 24
+  },
+  {
+   "n": 6,
+   "name": "Avatar stack",
+   "sel": ".stack-avatars",
+   "cls": "stack-avatars",
+   "x": 386,
+   "y": 579,
+   "w": 72,
+   "h": 24
+  },
+  {
+   "n": 7,
+   "name": "Primary button",
+   "sel": ".tb-btn.primary",
+   "cls": "tb-btn icon primary",
+   "x": 1311,
+   "y": 13,
+   "w": 38,
+   "h": 38
+  },
+  {
+   "n": 8,
+   "name": "Messenger trigger (FAB)",
+   "sel": ".ms-trigger",
+   "cls": "ai-trigger ms-trigger",
+   "x": 1360,
+   "y": 1045,
+   "w": 54,
+   "h": 54
+  }
+ ]
+}

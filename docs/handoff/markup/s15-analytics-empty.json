@@ -1,0 +1,85 @@
+{
+ "id": "s15-analytics-empty",
+ "boxes": [
+  {
+   "n": 1,
+   "name": "Sidebar navigation",
+   "sel": ".app-side",
+   "cls": "app-side",
+   "x": 0,
+   "y": 0,
+   "w": 104,
+   "h": 903
+  },
+  {
+   "n": 2,
+   "name": "Topbar",
+   "sel": ".topbar",
+   "cls": "topbar",
+   "x": 104,
+   "y": 0,
+   "w": 1336,
+   "h": 65
+  },
+  {
+   "n": 3,
+   "name": "Page header",
+   "sel": ".page-head",
+   "cls": "page-head",
+   "x": 138,
+   "y": 95,
+   "w": 1268,
+   "h": 76
+  },
+  {
+   "n": 4,
+   "name": "State box (UtStateBox)",
+   "sel": ".st-state",
+   "cls": "st-state",
+   "x": 492,
+   "y": 193,
+   "w": 560,
+   "h": 302
+  },
+  {
+   "n": 5,
+   "name": "State actions",
+   "sel": ".st-acts",
+   "cls": "st-acts",
+   "x": 587,
+   "y": 412,
+   "w": 371,
+   "h": 38
+  },
+  {
+   "n": 6,
+   "name": "Primary button",
+   "sel": ".tb-btn.primary",
+   "cls": "tb-btn icon primary",
+   "x": 1311,
+   "y": 13,
+   "w": 38,
+   "h": 38
+  },
+  {
+   "n": 7,
+   "name": "Outline button",
+   "sel": ".tb-btn.outline",
+   "cls": "tb-btn outline",
+   "x": 751,
+   "y": 412,
+   "w": 206,
+   "h": 38
+  },
+  {
+   "n": 8,
+   "name": "Messenger trigger (FAB)",
+   "sel": ".ms-trigger",
+   "cls": "ai-trigger ms-trigger",
+   "x": 1360,
+   "y": 823,
+   "w": 54,
+   "h": 54
+  }
+ ]
+}

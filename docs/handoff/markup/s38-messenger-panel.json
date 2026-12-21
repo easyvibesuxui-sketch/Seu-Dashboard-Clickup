@@ -1,0 +1,34 @@
+{
+ "id": "s38-messenger-panel",
+ "boxes": [
+  {
+   "n": 1,
+   "name": "Messenger panel",
+   "sel": ".ms-panel",
+   "x": 1036,
+   "y": 236,
+   "w": 380,
+   "h": 640
+  },
+  {
+   "n": 2,
+   "name": "Tabs",
+   "sel": "[role=tablist]",
+   "cls": "mx-chips",
+   "x": 1043,
+   "y": 343,
+   "w": 366,
+   "h": 34
+  },
+  {
+   "n": 3,
+   "name": "Conversation search",
+   "sel": ".ms-search",
+   "cls": "ms-search",
+   "x": 1051,
+   "y": 297,
+   "w": 350,
+   "h": 38
+  }
+ ]
+}

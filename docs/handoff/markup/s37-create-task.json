@@ -1,0 +1,84 @@
+{
+ "id": "s37-create-task",
+ "boxes": [
+  {
+   "n": 1,
+   "name": "Modal / drawer",
+   "sel": ".modal.nt-drawer",
+   "x": 720,
+   "y": 0,
+   "w": 720,
+   "h": 900
+  },
+  {
+   "n": 2,
+   "name": "Primary button",
+   "sel": ".tb-btn.primary",
+   "cls": "tb-btn primary",
+   "x": 1254,
+   "y": 848,
+   "w": 164,
+   "h": 38
+  },
+  {
+   "n": 3,
+   "name": "Outline button",
+   "sel": ".tb-btn.outline",
+   "cls": "tb-btn outline",
+   "x": 742,
+   "y": 848,
+   "w": 92,
+   "h": 38
+  },
+  {
+   "n": 4,
+   "name": "USelect dropdown",
+   "sel": ".u-sel",
+   "cls": "u-sel",
+   "x": 763,
+   "y": 408,
+   "w": 310,
+   "h": 40
+  },
+  {
+   "n": 5,
+   "name": "Modal header",
+   "sel": ".modal-h",
+   "cls": "modal-h",
+   "x": 720,
+   "y": 0,
+   "w": 720,
+   "h": 80
+  },
+  {
+   "n": 6,
+   "name": "Modal body",
+   "sel": ".modal-b",
+   "cls": "modal-b nt-body",
+   "x": 720,
+   "y": 80,
+   "w": 720,
+   "h": 754
+  },
+  {
+   "n": 7,
+   "name": "Modal footer",
+   "sel": ".modal-f",
+   "cls": "modal-f",
+   "x": 720,
+   "y": 833,
+   "w": 720,
+   "h": 67
+  },
+  {
+   "n": 8,
+   "name": "Form field group",
+   "sel": ".field-group",
+   "cls": "field-group",
+   "x": 763,
+   "y": 188,
+   "w": 634,
+   "h": 62
+  }
+ ]
+}

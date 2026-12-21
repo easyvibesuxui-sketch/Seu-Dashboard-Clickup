@@ -1,0 +1,165 @@
+{
+ "id": "s08-task-view",
+ "boxes": [
+  {
+   "n": 1,
+   "name": "Sidebar navigation",
+   "sel": ".app-side",
+   "cls": "app-side",
+   "x": 0,
+   "y": 0,
+   "w": 104,
+   "h": 1576
+  },
+  {
+   "n": 2,
+   "name": "Topbar",
+   "sel": ".topbar",
+   "cls": "topbar",
+   "x": 104,
+   "y": 0,
+   "w": 1336,
+   "h": 65
+  },
+  {
+   "n": 3,
+   "name": "Task detail action bar",
+   "sel": ".td-bar",
+   "cls": "td-bar",
+   "x": 138,
+   "y": 95,
+   "w": 1268,
+   "h": 38
+  },
+  {
+   "n": 4,
+   "name": "Task header card",
+   "sel": ".td-head",
+   "cls": "td-head",
+   "x": 138,
+   "y": 145,
+   "w": 922,
+   "h": 153
+  },
+  {
+   "n": 5,
+   "name": "Tabs",
+   "sel": "[role=tablist]",
+   "cls": "tabs mini",
+   "x": 1101,
+   "y": 515,
+   "w": 226,
+   "h": 34
+  },
+  {
+   "n": 6,
+   "name": "Detail field",
+   "sel": ".td-field",
+   "cls": "td-field",
+   "x": 139,
+   "y": 315,
+   "w": 460,
+   "h": 114
+  },
+  {
+   "n": 7,
+   "name": "KPI box",
+   "sel": ".kpi-box",
+   "cls": "kpi-box",
+   "x": 159,
+   "y": 1329,
+   "w": 287,
+   "h": 76
+  },
+  {
+   "n": 8,
+   "name": "Attachment row",
+   "sel": ".file-row",
+   "cls": "file-row",
+   "x": 1101,
+   "y": 206,
+   "w": 282,
+   "h": 75
+  },
+  {
+   "n": 9,
+   "name": "Comment",
+   "sel": ".cmt",
+   "cls": "cmt",
+   "x": 1101,
+   "y": 625,
+   "w": 282,
+   "h": 101
+  },
+  {
+   "n": 10,
+   "name": "Sub-task row",
+   "sel": ".sub-row",
+   "cls": "sub-row done",
+   "x": 139,
+   "y": 825,
+   "w": 920,
+   "h": 69
+  },
+  {
+   "n": 11,
+   "name": "Card",
+   "sel": ".card",
+   "cls": "card",
+   "x": 1078,
+   "y": 145,
+   "w": 328,
+   "h": 343
+  },
+  {
+   "n": 12,
+   "name": "Status / priority pill",
+   "sel": ".pill",
+   "cls": "pill indigo st-btn",
+   "x": 163,
+   "y": 249,
+   "w": 125,
+   "h": 24
+  },
+  {
+   "n": 13,
+   "name": "Avatar stack",
+   "sel": ".stack-avatars",
+   "cls": "stack-avatars",
+   "x": 476,
+   "y": 247,
+   "w": 128,
+   "h": 28
+  },
+  {
+   "n": 14,
+   "name": "Primary button",
+   "sel": ".tb-btn.primary",
+   "cls": "tb-btn icon primary",
+   "x": 1311,
+   "y": 13,
+   "w": 38,
+   "h": 38
+  },
+  {
+   "n": 15,
+   "name": "Outline button",
+   "sel": ".tb-btn.outline",
+   "cls": "tb-btn outline ed-btn",
+   "x": 1211,
+   "y": 95,
+   "w": 149,
+   "h": 38
+  },
+  {
+   "n": 16,
+   "name": "Messenger trigger (FAB)",
+   "sel": ".ms-trigger",
+   "cls": "ai-trigger ms-trigger",
+   "x": 1360,
+   "y": 1497,
+   "w": 54,
+   "h": 54
+  }
+ ]
+}

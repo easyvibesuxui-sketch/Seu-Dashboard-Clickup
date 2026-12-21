@@ -1,0 +1,115 @@
+{
+ "id": "s30-settings-users",
+ "boxes": [
+  {
+   "n": 1,
+   "name": "Sidebar navigation",
+   "sel": ".app-side",
+   "cls": "app-side",
+   "x": 0,
+   "y": 0,
+   "w": 104,
+   "h": 1434
+  },
+  {
+   "n": 2,
+   "name": "Topbar",
+   "sel": ".topbar",
+   "cls": "topbar",
+   "x": 104,
+   "y": 0,
+   "w": 1336,
+   "h": 65
+  },
+  {
+   "n": 3,
+   "name": "Page header",
+   "sel": ".page-head",
+   "cls": "page-head",
+   "x": 138,
+   "y": 95,
+   "w": 1268,
+   "h": 76
+  },
+  {
+   "n": 4,
+   "name": "Tabs",
+   "sel": "[role=tablist]",
+   "cls": "tabs grp-tabs",
+   "x": 384,
+   "y": 193,
+   "w": 480,
+   "h": 42
+  },
+  {
+   "n": 5,
+   "name": "Settings section nav",
+   "sel": ".set-nav",
+   "cls": "card set-nav",
+   "x": 138,
+   "y": 193,
+   "w": 224,
+   "h": 478
+  },
+  {
+   "n": 6,
+   "name": "Settings card",
+   "sel": ".set-body .card",
+   "cls": "card",
+   "x": 384,
+   "y": 253,
+   "w": 1022,
+   "h": 1076
+  },
+  {
+   "n": 7,
+   "name": "Status / priority pill",
+   "sel": ".pill",
+   "cls": "pill sky",
+   "x": 801,
+   "y": 325,
+   "w": 59,
+   "h": 24
+  },
+  {
+   "n": 8,
+   "name": "Primary button",
+   "sel": ".tb-btn.primary",
+   "cls": "tb-btn icon primary",
+   "x": 1311,
+   "y": 13,
+   "w": 38,
+   "h": 38
+  },
+  {
+   "n": 9,
+   "name": "Outline button",
+   "sel": ".tb-btn.outline",
+   "cls": "tb-btn outline",
+   "x": 737,
+   "y": 396,
+   "w": 151,
+   "h": 38
+  },
+  {
+   "n": 10,
+   "name": "USelect dropdown",
+   "sel": ".u-sel",
+   "cls": "u-sel sel",
+   "x": 1068,
+   "y": 556,
+   "w": 164,
+   "h": 36
+  },
+  {
+   "n": 11,
+   "name": "Messenger trigger (FAB)",
+   "sel": ".ms-trigger",
+   "cls": "ai-trigger ms-trigger",
+   "x": 1360,
+   "y": 1355,
+   "w": 54,
+   "h": 54
+  }
+ ]
+}

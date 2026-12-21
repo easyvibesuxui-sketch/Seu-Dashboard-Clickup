@@ -1,0 +1,115 @@
+{
+ "id": "s10-calendar",
+ "boxes": [
+  {
+   "n": 1,
+   "name": "Sidebar navigation",
+   "sel": ".app-side",
+   "cls": "app-side",
+   "x": 0,
+   "y": 0,
+   "w": 104,
+   "h": 1090
+  },
+  {
+   "n": 2,
+   "name": "Topbar",
+   "sel": ".topbar",
+   "cls": "topbar",
+   "x": 104,
+   "y": 0,
+   "w": 1336,
+   "h": 65
+  },
+  {
+   "n": 3,
+   "name": "Page header",
+   "sel": ".page-head",
+   "cls": "page-head",
+   "x": 138,
+   "y": 95,
+   "w": 1268,
+   "h": 76
+  },
+  {
+   "n": 4,
+   "name": "Calendar toolbar",
+   "sel": ".cal-top",
+   "cls": "cal-top",
+   "x": 139,
+   "y": 194,
+   "w": 1266,
+   "h": 61
+  },
+  {
+   "n": 5,
+   "name": "Weekday header",
+   "sel": ".cal-dow",
+   "cls": "cal-dow",
+   "x": 139,
+   "y": 255,
+   "w": 1266,
+   "h": 37
+  },
+  {
+   "n": 6,
+   "name": "Calendar day cell",
+   "sel": ".cal-cell",
+   "cls": "cal-cell out",
+   "x": 139,
+   "y": 292,
+   "w": 181,
+   "h": 108
+  },
+  {
+   "n": 7,
+   "name": "Calendar event chip",
+   "sel": ".cal-ev",
+   "cls": "cal-ev",
+   "x": 147,
+   "y": 432,
+   "w": 165,
+   "h": 25
+  },
+  {
+   "n": 8,
+   "name": "Calendar legend",
+   "sel": ".cal-legend",
+   "cls": "cal-legend",
+   "x": 139,
+   "y": 940,
+   "w": 1266,
+   "h": 43
+  },
+  {
+   "n": 9,
+   "name": "Primary button",
+   "sel": ".tb-btn.primary",
+   "cls": "tb-btn icon primary",
+   "x": 1311,
+   "y": 13,
+   "w": 38,
+   "h": 38
+  },
+  {
+   "n": 10,
+   "name": "Outline button",
+   "sel": ".tb-btn.outline",
+   "cls": "tb-btn outline sm",
+   "x": 157,
+   "y": 208,
+   "w": 38,
+   "h": 32
+  },
+  {
+   "n": 11,
+   "name": "Messenger trigger (FAB)",
+   "sel": ".ms-trigger",
+   "cls": "ai-trigger ms-trigger",
+   "x": 1360,
+   "y": 1010,
+   "w": 54,
+   "h": 54
+  }
+ ]
+}

@@ -1,0 +1,165 @@
+{
+ "id": "s09-task-edit",
+ "boxes": [
+  {
+   "n": 1,
+   "name": "Sidebar navigation",
+   "sel": ".app-side",
+   "cls": "app-side",
+   "x": 0,
+   "y": 0,
+   "w": 104,
+   "h": 1954
+  },
+  {
+   "n": 2,
+   "name": "Topbar",
+   "sel": ".topbar",
+   "cls": "topbar",
+   "x": 104,
+   "y": 0,
+   "w": 1336,
+   "h": 65
+  },
+  {
+   "n": 3,
+   "name": "Task detail action bar",
+   "sel": ".td-bar",
+   "cls": "td-bar",
+   "x": 138,
+   "y": 95,
+   "w": 1268,
+   "h": 38
+  },
+  {
+   "n": 4,
+   "name": "Task header card",
+   "sel": ".td-head",
+   "cls": "td-head",
+   "x": 138,
+   "y": 224,
+   "w": 922,
+   "h": 195
+  },
+  {
+   "n": 5,
+   "name": "Tabs",
+   "sel": "[role=tablist]",
+   "cls": "tabs mini",
+   "x": 1101,
+   "y": 608,
+   "w": 226,
+   "h": 34
+  },
+  {
+   "n": 6,
+   "name": "EditDock (save / discard bar)",
+   "sel": ".ed-dock, .edit-dock",
+   "cls": "ed-dock",
+   "x": 940,
+   "y": 1873,
+   "w": 408,
+   "h": 56
+  },
+  {
+   "n": 7,
+   "name": "Detail field",
+   "sel": ".td-field",
+   "cls": "td-field",
+   "x": 139,
+   "y": 436,
+   "w": 460,
+   "h": 151
+  },
+  {
+   "n": 8,
+   "name": "KPI box",
+   "sel": ".kpi-box",
+   "cls": "kpi-box",
+   "x": 159,
+   "y": 1696,
+   "w": 287,
+   "h": 87
+  },
+  {
+   "n": 9,
+   "name": "Attachment row",
+   "sel": ".file-row",
+   "cls": "file-row",
+   "x": 1101,
+   "y": 299,
+   "w": 282,
+   "h": 75
+  },
+  {
+   "n": 10,
+   "name": "Comment",
+   "sel": ".cmt",
+   "cls": "cmt",
+   "x": 1101,
+   "y": 718,
+   "w": 282,
+   "h": 101
+  },
+  {
+   "n": 11,
+   "name": "Sub-task row",
+   "sel": ".sub-row",
+   "cls": "sub-row done",
+   "x": 139,
+   "y": 1096,
+   "w": 920,
+   "h": 69
+  },
+  {
+   "n": 12,
+   "name": "Card",
+   "sel": ".card",
+   "cls": "card",
+   "x": 1078,
+   "y": 224,
+   "w": 328,
+   "h": 357
+  },
+  {
+   "n": 13,
+   "name": "Status / priority pill",
+   "sel": ".pill",
+   "cls": "pill rose",
+   "x": 370,
+   "y": 368,
+   "w": 172,
+   "h": 28
+  },
+  {
+   "n": 14,
+   "name": "Avatar stack",
+   "sel": ".stack-avatars",
+   "cls": "stack-avatars",
+   "x": 550,
+   "y": 368,
+   "w": 128,
+   "h": 28
+  },
+  {
+   "n": 15,
+   "name": "Primary button",
+   "sel": ".tb-btn.primary",
+   "cls": "tb-btn icon primary",
+   "x": 1311,
+   "y": 13,
+   "w": 38,
+   "h": 38
+  },
+  {
+   "n": 16,
+   "name": "Outline button",
+   "sel": ".tb-btn.outline",
+   "cls": "tb-btn outline ed-btn ta-btn",
+   "x": 1368,
+   "y": 95,
+   "w": 38,
+   "h": 38
+  }
+ ]
+}

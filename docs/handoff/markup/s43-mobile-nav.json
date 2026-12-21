@@ -1,0 +1,14 @@
+{
+ "id": "s43-mobile-nav",
+ "boxes": [
+  {
+   "n": 1,
+   "name": "Sidebar drawer (mobile)",
+   "sel": ".app-side.open",
+   "x": 0,
+   "y": 0,
+   "w": 286,
+   "h": 844
+  }
+ ]
+}

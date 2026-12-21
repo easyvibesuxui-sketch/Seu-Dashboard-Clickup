@@ -1,0 +1,1501 @@
+{
+ "source": "Lucide icons (https://lucide.dev), ISC licence, see LICENSES/lucide-ISC.txt. 24x24 grid, stroke=currentColor, round caps/joins.",
+ "count": 79,
+ "icons": [
+  {
+   "file": "icons/dash.svg",
+   "prototypeName": "dash",
+   "component": "Icon",
+   "definedIn": "utms-shared.jsx",
+   "lucide": "layout-dashboard",
+   "lucideClosest": null,
+   "note": null,
+   "lucideAliases": [],
+   "strokeWidth": 1.8,
+   "directUses": 5,
+   "usedIn": [
+    "utms-ai.jsx",
+    "utms-analytics-views.jsx",
+    "utms-audit.jsx"
+   ]
+  },
+  {
+   "file": "icons/check.svg",
+   "prototypeName": "check",
+   "component": "Icon",
+   "definedIn": "utms-shared.jsx",
+   "lucide": "check",
+   "lucideClosest": null,
+   "note": null,
+   "lucideAliases": [],
+   "strokeWidth": 1.8,
+   "directUses": 82,
+   "usedIn": [
+    "utms-ai-blocks.jsx",
+    "utms-analytics-views.jsx",
+    "utms-analytics.jsx",
+    "utms-audit.jsx",
+    "utms-dashboard.jsx",
+    "utms-drafts.jsx",
+    "utms-groups.jsx",
+    "utms-messenger.jsx",
+    "utms-notifications.jsx",
+    "utms-orgknow.jsx",
+    "utms-settings.jsx",
+    "utms-share.jsx",
+    "utms-shared.jsx",
+    "utms-task-panels.jsx",
+    "utms-views.jsx",
+    "utms-voice.jsx"
+   ]
+  },
+  {
+   "file": "icons/play.svg",
+   "prototypeName": "play",
+   "component": "Icon",
+   "definedIn": "utms-shared.jsx",
+   "lucide": "circle-play",
+   "lucideClosest": null,
+   "note": null,
+   "lucideAliases": [],
+   "strokeWidth": 1.8,
+   "directUses": 4,
+   "usedIn": [
+    "utms-data.jsx",
+    "utms-messenger.jsx",
+    "utms-views.jsx"
+   ]
+  },
+  {
+   "file": "icons/checkc.svg",
+   "prototypeName": "checkc",
+   "component": "Icon",
+   "definedIn": "utms-shared.jsx",
+   "lucide": "circle-check",
+   "lucideClosest": null,
+   "note": null,
+   "lucideAliases": [],
+   "strokeWidth": 1.8,
+   "directUses": 10,
+   "usedIn": [
+    "utms-ai-blocks.jsx",
+    "utms-ai.jsx",
+    "utms-audit.jsx",
+    "utms-messenger.jsx",
+    "utms-views.jsx",
+    "utms-voice.jsx"
+   ]
+  },
+  {
+   "file": "icons/list.svg",
+   "prototypeName": "list",
+   "component": "Icon",
+   "definedIn": "utms-shared.jsx",
+   "lucide": "list",
+   "lucideClosest": null,
+   "note": null,
+   "lucideAliases": [],
+   "strokeWidth": 1.8,
+   "directUses": 23,
+   "usedIn": [
+    "utms-ai.jsx",
+    "utms-analytics-views.jsx",
+    "utms-analytics.jsx",
+    "utms-audit.jsx",
+    "utms-dashboard.jsx",
+    "utms-data.jsx",
+    "utms-dataset.jsx",
+    "utms-orgknow.jsx",
+    "utms-search.jsx",
+    "utms-settings.jsx",
+    "utms-share.jsx",
+    "utms-views.jsx",
+    "utms-voice.jsx"
+   ]
+  },
+  {
+   "file": "icons/menu.svg",
+   "prototypeName": "menu",
+   "component": "Icon",
+   "definedIn": "utms-shared.jsx",
+   "lucide": "menu",
+   "lucideClosest": null,
+   "note": null,
+   "lucideAliases": [],
+   "strokeWidth": 1.8,
+   "directUses": 1,
+   "usedIn": [
+    "utms-shared.jsx"
+   ]
+  },
+  {
+   "file": "icons/kanban.svg",
+   "prototypeName": "kanban",
+   "component": "Icon",
+   "definedIn": "utms-shared.jsx",
+   "lucide": "square-kanban",
+   "lucideClosest": null,
+   "note": null,
+   "lucideAliases": [],
+   "strokeWidth": 1.8,
+   "directUses": 4,
+   "usedIn": [
+    "utms-ai.jsx",
+    "utms-views.jsx"
+   ]
+  },
+  {
+   "file": "icons/gantt.svg",
+   "prototypeName": "gantt",
+   "component": "Icon",
+   "definedIn": "utms-shared.jsx",
+   "lucide": "chart-gantt",
+   "lucideClosest": null,
+   "note": null,
+   "lucideAliases": [],
+   "strokeWidth": 1.8,
+   "directUses": 3,
+   "usedIn": [
+    "utms-ai.jsx",
+    "utms-search.jsx",
+    "utms-views.jsx"
+   ]
+  },
+  {
+   "file": "icons/cal.svg",
+   "prototypeName": "cal",
+   "component": "Icon",
+   "definedIn": "utms-shared.jsx",
+   "lucide": "calendar",
+   "lucideClosest": null,
+   "note": null,
+   "lucideAliases": [],
+   "strokeWidth": 1.8,
+   "directUses": 5,
+   "usedIn": [
+    "utms-ai.jsx",
+    "utms-orgknow.jsx",
+    "utms-views.jsx"
+   ]
+  },
+  {
+   "file": "icons/chart.svg",
+   "prototypeName": "chart",
+   "component": "Icon",
+   "definedIn": "utms-shared.jsx",
+   "lucide": "chart-column",
+   "lucideClosest": null,
+   "note": null,
+   "lucideAliases": [],
+   "strokeWidth": 1.8,
+   "directUses": 11,
+   "usedIn": [
+    "utms-ai.jsx",
+    "utms-analytics.jsx",
+    "utms-dashboard.jsx",
+    "utms-messenger.jsx",
+    "utms-views.jsx"
+   ]
+  },
+  {
+   "file": "icons/folder.svg",
+   "prototypeName": "folder",
+   "component": "Icon",
+   "definedIn": "utms-shared.jsx",
+   "lucide": "folder",
+   "lucideClosest": null,
+   "note": null,
+   "lucideAliases": [],
+   "strokeWidth": 1.8,
+   "directUses": 10,
+   "usedIn": [
+    "utms-analytics-views.jsx",
+    "utms-audit.jsx",
+    "utms-drafts.jsx",
+    "utms-groups.jsx",
+    "utms-settings.jsx",
+    "utms-task-panels.jsx",
+    "utms-views.jsx"
+   ]
+  },
+  {
+   "file": "icons/cog.svg",
+   "prototypeName": "cog",
+   "component": "Icon",
+   "definedIn": "utms-shared.jsx",
+   "lucide": "settings",
+   "lucideClosest": null,
+   "note": null,
+   "lucideAliases": [],
+   "strokeWidth": 1.8,
+   "directUses": 15,
+   "usedIn": [
+    "utms-ai.jsx",
+    "utms-analytics.jsx",
+    "utms-audit.jsx",
+    "utms-dashboard.jsx",
+    "utms-settings.jsx",
+    "utms-shared.jsx"
+   ]
+  },
+  {
+   "file": "icons/sparkle.svg",
+   "prototypeName": "sparkle",
+   "component": "Icon",
+   "definedIn": "utms-shared.jsx",
+   "lucide": "sparkles",
+   "lucideClosest": null,
+   "note": null,
+   "lucideAliases": [],
+   "strokeWidth": 1.8,
+   "directUses": 42,
+   "usedIn": [
+    "utms-ai-blocks.jsx",
+    "utms-ai.jsx",
+    "utms-analytics.jsx",
+    "utms-audit.jsx",
+    "utms-dashboard.jsx",
+    "utms-drafts.jsx",
+    "utms-messenger-x.jsx",
+    "utms-messenger.jsx",
+    "utms-orgknow.jsx",
+    "utms-settings.jsx",
+    "utms-views.jsx",
+    "utms-voice.jsx"
+   ]
+  },
+  {
+   "file": "icons/plus.svg",
+   "prototypeName": "plus",
+   "component": "Icon",
+   "definedIn": "utms-shared.jsx",
+   "lucide": "plus",
+   "lucideClosest": null,
+   "note": null,
+   "lucideAliases": [],
+   "strokeWidth": 1.8,
+   "directUses": 40,
+   "usedIn": [
+    "utms-ai.jsx",
+    "utms-analytics-views.jsx",
+    "utms-analytics.jsx",
+    "utms-app.jsx",
+    "utms-dashboard.jsx",
+    "utms-dataset.jsx",
+    "utms-groups.jsx",
+    "utms-messenger.jsx",
+    "utms-orgknow.jsx",
+    "utms-settings.jsx",
+    "utms-share.jsx",
+    "utms-shared.jsx",
+    "utms-task-panels.jsx",
+    "utms-views.jsx",
+    "utms-voice.jsx"
+   ]
+  },
+  {
+   "file": "icons/search.svg",
+   "prototypeName": "search",
+   "component": "Icon",
+   "definedIn": "utms-shared.jsx",
+   "lucide": "search",
+   "lucideClosest": null,
+   "note": null,
+   "lucideAliases": [],
+   "strokeWidth": 1.8,
+   "directUses": 29,
+   "usedIn": [
+    "utms-ai.jsx",
+    "utms-analytics.jsx",
+    "utms-archive.jsx",
+    "utms-audit.jsx",
+    "utms-dashboard.jsx",
+    "utms-groups.jsx",
+    "utms-messenger-x.jsx",
+    "utms-messenger.jsx",
+    "utms-notifications.jsx",
+    "utms-orgknow.jsx",
+    "utms-search.jsx",
+    "utms-settings.jsx",
+    "utms-shared.jsx",
+    "utms-voice.jsx"
+   ]
+  },
+  {
+   "file": "icons/hash.svg",
+   "prototypeName": "hash",
+   "component": "Icon",
+   "definedIn": "utms-shared.jsx",
+   "lucide": "hash",
+   "lucideClosest": null,
+   "note": null,
+   "lucideAliases": [],
+   "strokeWidth": 1.8,
+   "directUses": 2,
+   "usedIn": [
+    "utms-audit.jsx",
+    "utms-search.jsx"
+   ]
+  },
+  {
+   "file": "icons/bell.svg",
+   "prototypeName": "bell",
+   "component": "Icon",
+   "definedIn": "utms-shared.jsx",
+   "lucide": "bell",
+   "lucideClosest": null,
+   "note": null,
+   "lucideAliases": [],
+   "strokeWidth": 1.8,
+   "directUses": 6,
+   "usedIn": [
+    "utms-analytics-views.jsx",
+    "utms-analytics.jsx",
+    "utms-dashboard.jsx",
+    "utms-notifications.jsx",
+    "utms-settings.jsx",
+    "utms-shared.jsx"
+   ]
+  },
+  {
+   "file": "icons/filter.svg",
+   "prototypeName": "filter",
+   "component": "Icon",
+   "definedIn": "utms-shared.jsx",
+   "lucide": "funnel",
+   "lucideClosest": null,
+   "note": null,
+   "lucideAliases": [],
+   "strokeWidth": 1.8,
+   "directUses": 1,
+   "usedIn": [
+    "utms-views.jsx"
+   ]
+  },
+  {
+   "file": "icons/bot.svg",
+   "prototypeName": "bot",
+   "component": "Icon",
+   "definedIn": "utms-shared.jsx",
+   "lucide": "bot",
+   "lucideClosest": null,
+   "note": null,
+   "lucideAliases": [],
+   "strokeWidth": 1.8,
+   "directUses": 3,
+   "usedIn": [
+    "utms-groups.jsx",
+    "utms-messenger.jsx",
+    "utms-settings.jsx"
+   ]
+  },
+  {
+   "file": "icons/sort.svg",
+   "prototypeName": "sort",
+   "component": "Icon",
+   "definedIn": "utms-shared.jsx",
+   "lucide": "arrow-up-down",
+   "lucideClosest": null,
+   "note": null,
+   "lucideAliases": [],
+   "strokeWidth": 1.8,
+   "directUses": 0,
+   "usedIn": []
+  },
+  {
+   "file": "icons/user.svg",
+   "prototypeName": "user",
+   "component": "Icon",
+   "definedIn": "utms-shared.jsx",
+   "lucide": "user",
+   "lucideClosest": null,
+   "note": null,
+   "lucideAliases": [],
+   "strokeWidth": 1.8,
+   "directUses": 20,
+   "usedIn": [
+    "utms-ai.jsx",
+    "utms-analytics-views.jsx",
+    "utms-analytics.jsx",
+    "utms-audit.jsx",
+    "utms-dashboard.jsx",
+    "utms-drafts.jsx",
+    "utms-orgknow.jsx",
+    "utms-settings.jsx",
+    "utms-share.jsx",
+    "utms-shared.jsx",
+    "utms-views.jsx"
+   ]
+  },
+  {
+   "file": "icons/logout.svg",
+   "prototypeName": "logout",
+   "component": "Icon",
+   "definedIn": "utms-shared.jsx",
+   "lucide": "log-out",
+   "lucideClosest": null,
+   "note": null,
+   "lucideAliases": [],
+   "strokeWidth": 1.8,
+   "directUses": 2,
+   "usedIn": [
+    "utms-audit.jsx",
+    "utms-shared.jsx"
+   ]
+  },
+  {
+   "file": "icons/users.svg",
+   "prototypeName": "users",
+   "component": "Icon",
+   "definedIn": "utms-shared.jsx",
+   "lucide": "users",
+   "lucideClosest": null,
+   "note": null,
+   "lucideAliases": [],
+   "strokeWidth": 1.8,
+   "directUses": 27,
+   "usedIn": [
+    "utms-actions.jsx",
+    "utms-ai.jsx",
+    "utms-dashboard.jsx",
+    "utms-drafts.jsx",
+    "utms-groups.jsx",
+    "utms-messenger.jsx",
+    "utms-settings.jsx",
+    "utms-share.jsx",
+    "utms-shared.jsx",
+    "utms-views.jsx"
+   ]
+  },
+  {
+   "file": "icons/msg.svg",
+   "prototypeName": "msg",
+   "component": "Icon",
+   "definedIn": "utms-shared.jsx",
+   "lucide": "message-square",
+   "lucideClosest": null,
+   "note": null,
+   "lucideAliases": [],
+   "strokeWidth": 1.8,
+   "directUses": 10,
+   "usedIn": [
+    "utms-data.jsx",
+    "utms-drafts.jsx",
+    "utms-messenger-x.jsx",
+    "utms-messenger.jsx"
+   ]
+  },
+  {
+   "file": "icons/dots.svg",
+   "prototypeName": "dots",
+   "component": "Icon",
+   "definedIn": "utms-shared.jsx",
+   "lucide": "ellipsis",
+   "lucideClosest": null,
+   "note": null,
+   "lucideAliases": [],
+   "strokeWidth": 1.8,
+   "directUses": 6,
+   "usedIn": [
+    "utms-actions.jsx",
+    "utms-analytics.jsx",
+    "utms-dashboard.jsx",
+    "utms-messenger.jsx",
+    "utms-shared.jsx",
+    "utms-task-panels.jsx"
+   ]
+  },
+  {
+   "file": "icons/arrow.svg",
+   "prototypeName": "arrow",
+   "component": "Icon",
+   "definedIn": "utms-shared.jsx",
+   "lucide": "arrow-right",
+   "lucideClosest": null,
+   "note": null,
+   "lucideAliases": [],
+   "strokeWidth": 1.8,
+   "directUses": 14,
+   "usedIn": [
+    "utms-actions.jsx",
+    "utms-ai-blocks.jsx",
+    "utms-ai.jsx",
+    "utms-dashboard.jsx",
+    "utms-messenger.jsx",
+    "utms-onboarding.jsx",
+    "utms-orgknow.jsx",
+    "utms-shared.jsx",
+    "utms-views.jsx",
+    "utms-voice.jsx"
+   ]
+  },
+  {
+   "file": "icons/back.svg",
+   "prototypeName": "back",
+   "component": "Icon",
+   "definedIn": "utms-shared.jsx",
+   "lucide": "arrow-left",
+   "lucideClosest": null,
+   "note": null,
+   "lucideAliases": [],
+   "strokeWidth": 1.8,
+   "directUses": 6,
+   "usedIn": [
+    "utms-ai.jsx",
+    "utms-share.jsx",
+    "utms-shared.jsx",
+    "utms-views.jsx",
+    "utms-voice.jsx"
+   ]
+  },
+  {
+   "file": "icons/revert.svg",
+   "prototypeName": "revert",
+   "component": "Icon",
+   "definedIn": "utms-shared.jsx",
+   "lucide": "undo-2",
+   "lucideClosest": null,
+   "note": null,
+   "lucideAliases": [],
+   "strokeWidth": 1.8,
+   "directUses": 28,
+   "usedIn": [
+    "utms-actions.jsx",
+    "utms-ai-blocks.jsx",
+    "utms-ai.jsx",
+    "utms-analytics.jsx",
+    "utms-app.jsx",
+    "utms-archive.jsx",
+    "utms-audit.jsx",
+    "utms-dashboard.jsx",
+    "utms-orgknow.jsx",
+    "utms-settings.jsx",
+    "utms-share.jsx",
+    "utms-views.jsx",
+    "utms-voice.jsx"
+   ]
+  },
+  {
+   "file": "icons/money.svg",
+   "prototypeName": "money",
+   "component": "Icon",
+   "definedIn": "utms-shared.jsx",
+   "lucide": "banknote",
+   "lucideClosest": null,
+   "note": null,
+   "lucideAliases": [],
+   "strokeWidth": 1.8,
+   "directUses": 8,
+   "usedIn": [
+    "utms-ai.jsx",
+    "utms-analytics.jsx",
+    "utms-dashboard.jsx"
+   ]
+  },
+  {
+   "file": "icons/clock.svg",
+   "prototypeName": "clock",
+   "component": "Icon",
+   "definedIn": "utms-shared.jsx",
+   "lucide": "clock-4",
+   "lucideClosest": null,
+   "note": null,
+   "lucideAliases": [
+    "clock"
+   ],
+   "strokeWidth": 1.8,
+   "directUses": 22,
+   "usedIn": [
+    "utms-ai.jsx",
+    "utms-analytics.jsx",
+    "utms-archive.jsx",
+    "utms-audit.jsx",
+    "utms-dashboard.jsx",
+    "utms-data.jsx",
+    "utms-dataset.jsx",
+    "utms-drafts.jsx",
+    "utms-messenger.jsx",
+    "utms-settings.jsx",
+    "utms-share.jsx",
+    "utms-views.jsx"
+   ]
+  },
+  {
+   "file": "icons/flag.svg",
+   "prototypeName": "flag",
+   "component": "Icon",
+   "definedIn": "utms-shared.jsx",
+   "lucide": "flag",
+   "lucideClosest": null,
+   "note": null,
+   "lucideAliases": [],
+   "strokeWidth": 1.8,
+   "directUses": 21,
+   "usedIn": [
+    "utms-ai-blocks.jsx",
+    "utms-ai.jsx",
+    "utms-analytics.jsx",
+    "utms-audit.jsx",
+    "utms-dashboard.jsx",
+    "utms-orgknow.jsx",
+    "utms-settings.jsx",
+    "utms-views.jsx",
+    "utms-voice.jsx"
+   ]
+  },
+  {
+   "file": "icons/download.svg",
+   "prototypeName": "download",
+   "component": "Icon",
+   "definedIn": "utms-shared.jsx",
+   "lucide": "download",
+   "lucideClosest": null,
+   "note": null,
+   "lucideAliases": [],
+   "strokeWidth": 1.8,
+   "directUses": 24,
+   "usedIn": [
+    "utms-ai.jsx",
+    "utms-analytics.jsx",
+    "utms-audit.jsx",
+    "utms-messenger-x.jsx",
+    "utms-orgknow.jsx",
+    "utms-settings.jsx",
+    "utms-share.jsx",
+    "utms-shared.jsx",
+    "utms-task-panels.jsx"
+   ]
+  },
+  {
+   "file": "icons/x.svg",
+   "prototypeName": "x",
+   "component": "Icon",
+   "definedIn": "utms-shared.jsx",
+   "lucide": "x",
+   "lucideClosest": null,
+   "note": null,
+   "lucideAliases": [],
+   "strokeWidth": 1.8,
+   "directUses": 51,
+   "usedIn": [
+    "utms-actions.jsx",
+    "utms-ai.jsx",
+    "utms-analytics-views.jsx",
+    "utms-analytics.jsx",
+    "utms-audit.jsx",
+    "utms-dashboard.jsx",
+    "utms-dataset.jsx",
+    "utms-groups.jsx",
+    "utms-messenger-x.jsx",
+    "utms-messenger.jsx",
+    "utms-search.jsx",
+    "utms-settings.jsx",
+    "utms-share.jsx",
+    "utms-shared.jsx",
+    "utms-task-panels.jsx",
+    "utms-views.jsx",
+    "utms-voice.jsx"
+   ]
+  },
+  {
+   "file": "icons/trash.svg",
+   "prototypeName": "trash",
+   "component": "Icon",
+   "definedIn": "utms-shared.jsx",
+   "lucide": "trash",
+   "lucideClosest": null,
+   "note": null,
+   "lucideAliases": [],
+   "strokeWidth": 1.8,
+   "directUses": 34,
+   "usedIn": [
+    "utms-actions.jsx",
+    "utms-ai.jsx",
+    "utms-archive.jsx",
+    "utms-audit.jsx",
+    "utms-drafts.jsx",
+    "utms-groups.jsx",
+    "utms-messenger-x.jsx",
+    "utms-messenger.jsx",
+    "utms-orgknow.jsx",
+    "utms-settings.jsx",
+    "utms-share.jsx",
+    "utms-task-panels.jsx",
+    "utms-views.jsx",
+    "utms-voice.jsx"
+   ]
+  },
+  {
+   "file": "icons/copy.svg",
+   "prototypeName": "copy",
+   "component": "Icon",
+   "definedIn": "utms-shared.jsx",
+   "lucide": "copy",
+   "lucideClosest": null,
+   "note": null,
+   "lucideAliases": [],
+   "strokeWidth": 1.8,
+   "directUses": 5,
+   "usedIn": [
+    "utms-actions.jsx",
+    "utms-archive.jsx",
+    "utms-audit.jsx",
+    "utms-drafts.jsx",
+    "utms-messenger-x.jsx"
+   ]
+  },
+  {
+   "file": "icons/chev.svg",
+   "prototypeName": "chev",
+   "component": "Icon",
+   "definedIn": "utms-shared.jsx",
+   "lucide": "chevron-right",
+   "lucideClosest": null,
+   "note": null,
+   "lucideAliases": [],
+   "strokeWidth": 1.8,
+   "directUses": 12,
+   "usedIn": [
+    "utms-ai-blocks.jsx",
+    "utms-analytics.jsx",
+    "utms-dashboard.jsx",
+    "utms-messenger.jsx",
+    "utms-settings.jsx",
+    "utms-views.jsx",
+    "utms-voice.jsx"
+   ]
+  },
+  {
+   "file": "icons/chevDown.svg",
+   "prototypeName": "chevDown",
+   "component": "Icon",
+   "definedIn": "utms-shared.jsx",
+   "lucide": "chevron-down",
+   "lucideClosest": null,
+   "note": null,
+   "lucideAliases": [],
+   "strokeWidth": 1.8,
+   "directUses": 13,
+   "usedIn": [
+    "utms-analytics-views.jsx",
+    "utms-analytics.jsx",
+    "utms-archive.jsx",
+    "utms-audit.jsx",
+    "utms-dashboard.jsx",
+    "utms-messenger.jsx",
+    "utms-orgknow.jsx",
+    "utms-settings.jsx",
+    "utms-task-panels.jsx",
+    "utms-views.jsx",
+    "utms-voice.jsx"
+   ]
+  },
+  {
+   "file": "icons/chevUp.svg",
+   "prototypeName": "chevUp",
+   "component": "Icon",
+   "definedIn": "utms-shared.jsx",
+   "lucide": "chevron-up",
+   "lucideClosest": null,
+   "note": null,
+   "lucideAliases": [],
+   "strokeWidth": 1.8,
+   "directUses": 9,
+   "usedIn": [
+    "utms-analytics-views.jsx",
+    "utms-analytics.jsx",
+    "utms-archive.jsx",
+    "utms-messenger.jsx",
+    "utms-orgknow.jsx",
+    "utms-settings.jsx",
+    "utms-task-panels.jsx",
+    "utms-views.jsx",
+    "utms-voice.jsx"
+   ]
+  },
+  {
+   "file": "icons/send.svg",
+   "prototypeName": "send",
+   "component": "Icon",
+   "definedIn": "utms-shared.jsx",
+   "lucide": "send",
+   "lucideClosest": null,
+   "note": null,
+   "lucideAliases": [],
+   "strokeWidth": 1.8,
+   "directUses": 12,
+   "usedIn": [
+    "utms-ai.jsx",
+    "utms-analytics-views.jsx",
+    "utms-drafts.jsx",
+    "utms-messenger.jsx",
+    "utms-share.jsx",
+    "utms-task-panels.jsx",
+    "utms-views.jsx",
+    "utms-voice.jsx"
+   ]
+  },
+  {
+   "file": "icons/draft.svg",
+   "prototypeName": "draft",
+   "component": "Icon",
+   "definedIn": "utms-shared.jsx",
+   "lucide": "file-pen-line",
+   "lucideClosest": null,
+   "note": null,
+   "lucideAliases": [],
+   "strokeWidth": 1.8,
+   "directUses": 6,
+   "usedIn": [
+    "utms-drafts.jsx",
+    "utms-messenger.jsx",
+    "utms-search.jsx",
+    "utms-voice.jsx"
+   ]
+  },
+  {
+   "file": "icons/box.svg",
+   "prototypeName": "box",
+   "component": "Icon",
+   "definedIn": "utms-shared.jsx",
+   "lucide": "package",
+   "lucideClosest": null,
+   "note": null,
+   "lucideAliases": [],
+   "strokeWidth": 1.8,
+   "directUses": 9,
+   "usedIn": [
+    "utms-actions.jsx",
+    "utms-ai.jsx",
+    "utms-archive.jsx",
+    "utms-search.jsx"
+   ]
+  },
+  {
+   "file": "icons/pencil.svg",
+   "prototypeName": "pencil",
+   "component": "Icon",
+   "definedIn": "utms-shared.jsx",
+   "lucide": "pencil",
+   "lucideClosest": null,
+   "note": null,
+   "lucideAliases": [],
+   "strokeWidth": 1.8,
+   "directUses": 27,
+   "usedIn": [
+    "utms-ai-blocks.jsx",
+    "utms-groups.jsx",
+    "utms-messenger-x.jsx",
+    "utms-messenger.jsx",
+    "utms-orgknow.jsx",
+    "utms-settings.jsx",
+    "utms-shared.jsx",
+    "utms-task-panels.jsx",
+    "utms-views.jsx",
+    "utms-voice.jsx"
+   ]
+  },
+  {
+   "file": "icons/link.svg",
+   "prototypeName": "link",
+   "component": "Icon",
+   "definedIn": "utms-shared.jsx",
+   "lucide": "link",
+   "lucideClosest": null,
+   "note": null,
+   "lucideAliases": [],
+   "strokeWidth": 1.8,
+   "directUses": 6,
+   "usedIn": [
+    "utms-ai-blocks.jsx",
+    "utms-messenger-x.jsx",
+    "utms-orgknow.jsx",
+    "utms-settings.jsx",
+    "utms-views.jsx"
+   ]
+  },
+  {
+   "file": "icons/ban.svg",
+   "prototypeName": "ban",
+   "component": "Icon",
+   "definedIn": "utms-shared.jsx",
+   "lucide": "ban",
+   "lucideClosest": null,
+   "note": null,
+   "lucideAliases": [],
+   "strokeWidth": 1.8,
+   "directUses": 35,
+   "usedIn": [
+    "utms-actions.jsx",
+    "utms-ai-blocks.jsx",
+    "utms-audit.jsx",
+    "utms-groups.jsx",
+    "utms-messenger.jsx",
+    "utms-orgknow.jsx",
+    "utms-share.jsx",
+    "utms-shared.jsx",
+    "utms-views.jsx",
+    "utms-voice.jsx"
+   ]
+  },
+  {
+   "file": "icons/sun.svg",
+   "prototypeName": "sun",
+   "component": "Icon",
+   "definedIn": "utms-shared.jsx",
+   "lucide": "sun",
+   "lucideClosest": null,
+   "note": null,
+   "lucideAliases": [],
+   "strokeWidth": 1.8,
+   "directUses": 1,
+   "usedIn": [
+    "utms-shared.jsx"
+   ]
+  },
+  {
+   "file": "icons/moon.svg",
+   "prototypeName": "moon",
+   "component": "Icon",
+   "definedIn": "utms-shared.jsx",
+   "lucide": "moon",
+   "lucideClosest": null,
+   "note": null,
+   "lucideAliases": [],
+   "strokeWidth": 1.8,
+   "directUses": 1,
+   "usedIn": [
+    "utms-shared.jsx"
+   ]
+  },
+  {
+   "file": "icons/half.svg",
+   "prototypeName": "half",
+   "component": "Icon",
+   "definedIn": "utms-shared.jsx",
+   "lucide": "columns-2",
+   "lucideClosest": null,
+   "note": null,
+   "lucideAliases": [],
+   "strokeWidth": 1.8,
+   "directUses": 4,
+   "usedIn": [
+    "utms-analytics.jsx",
+    "utms-dashboard.jsx"
+   ]
+  },
+  {
+   "file": "icons/full.svg",
+   "prototypeName": "full",
+   "component": "Icon",
+   "definedIn": "utms-shared.jsx",
+   "lucide": "rectangle-horizontal",
+   "lucideClosest": null,
+   "note": null,
+   "lucideAliases": [],
+   "strokeWidth": 1.8,
+   "directUses": 6,
+   "usedIn": [
+    "utms-analytics.jsx",
+    "utms-dashboard.jsx",
+    "utms-views.jsx"
+   ]
+  },
+  {
+   "file": "icons/info.svg",
+   "prototypeName": "info",
+   "component": "Icon",
+   "definedIn": "utms-shared.jsx",
+   "lucide": "info",
+   "lucideClosest": null,
+   "note": null,
+   "lucideAliases": [],
+   "strokeWidth": 1.8,
+   "directUses": 20,
+   "usedIn": [
+    "utms-actions.jsx",
+    "utms-ai-blocks.jsx",
+    "utms-ai.jsx",
+    "utms-audit.jsx",
+    "utms-groups.jsx",
+    "utms-orgknow.jsx",
+    "utms-settings.jsx",
+    "utms-share.jsx",
+    "utms-views.jsx",
+    "utms-voice.jsx"
+   ]
+  },
+  {
+   "file": "icons/st-alert.svg",
+   "prototypeName": "st-alert",
+   "component": "Icon",
+   "definedIn": "utms-shared.jsx",
+   "lucide": "triangle-exclamation-point",
+   "lucideClosest": null,
+   "note": null,
+   "lucideAliases": [],
+   "strokeWidth": 1.8,
+   "directUses": 8,
+   "usedIn": [
+    "utms-dataset.jsx",
+    "utms-drafts.jsx",
+    "utms-orgknow.jsx",
+    "utms-settings.jsx",
+    "utms-share.jsx",
+    "utms-voice.jsx"
+   ]
+  },
+  {
+   "file": "icons/st-refresh.svg",
+   "prototypeName": "st-refresh",
+   "component": "Icon",
+   "definedIn": "utms-shared.jsx",
+   "lucide": "rotate-cw",
+   "lucideClosest": null,
+   "note": null,
+   "lucideAliases": [],
+   "strokeWidth": 1.8,
+   "directUses": 1,
+   "usedIn": [
+    "utms-dataset.jsx"
+   ]
+  },
+  {
+   "file": "icons/st-offline.svg",
+   "prototypeName": "st-offline",
+   "component": "Icon",
+   "definedIn": "utms-shared.jsx",
+   "lucide": "wifi-off",
+   "lucideClosest": null,
+   "note": null,
+   "lucideAliases": [],
+   "strokeWidth": 1.8,
+   "directUses": 1,
+   "usedIn": [
+    "utms-dataset.jsx"
+   ]
+  },
+  {
+   "file": "icons/st-server.svg",
+   "prototypeName": "st-server",
+   "component": "Icon",
+   "definedIn": "utms-shared.jsx",
+   "lucide": "server",
+   "lucideClosest": null,
+   "note": null,
+   "lucideAliases": [],
+   "strokeWidth": 1.8,
+   "directUses": 1,
+   "usedIn": [
+    "utms-dataset.jsx"
+   ]
+  },
+  {
+   "file": "icons/st-lock.svg",
+   "prototypeName": "st-lock",
+   "component": "Icon",
+   "definedIn": "utms-shared.jsx",
+   "lucide": "lock",
+   "lucideClosest": null,
+   "note": null,
+   "lucideAliases": [],
+   "strokeWidth": 1.8,
+   "directUses": 2,
+   "usedIn": [
+    "utms-dataset.jsx"
+   ]
+  },
+  {
+   "file": "icons/st-inbox.svg",
+   "prototypeName": "st-inbox",
+   "component": "Icon",
+   "definedIn": "utms-shared.jsx",
+   "lucide": "inbox",
+   "lucideClosest": null,
+   "note": null,
+   "lucideAliases": [],
+   "strokeWidth": 1.8,
+   "directUses": 15,
+   "usedIn": [
+    "utms-analytics-views.jsx",
+    "utms-analytics.jsx",
+    "utms-dashboard.jsx",
+    "utms-dataset.jsx",
+    "utms-views.jsx"
+   ]
+  },
+  {
+   "file": "icons/st-search0.svg",
+   "prototypeName": "st-search0",
+   "component": "Icon",
+   "definedIn": "utms-shared.jsx",
+   "lucide": "search-x",
+   "lucideClosest": null,
+   "note": null,
+   "lucideAliases": [],
+   "strokeWidth": 1.8,
+   "directUses": 1,
+   "usedIn": [
+    "utms-dataset.jsx"
+   ]
+  },
+  {
+   "file": "icons/st-db.svg",
+   "prototypeName": "st-db",
+   "component": "Icon",
+   "definedIn": "utms-shared.jsx",
+   "lucide": "database",
+   "lucideClosest": null,
+   "note": null,
+   "lucideAliases": [],
+   "strokeWidth": 1.8,
+   "directUses": 1,
+   "usedIn": [
+    "utms-dataset.jsx"
+   ]
+  },
+  {
+   "file": "icons/waves.svg",
+   "prototypeName": "waves",
+   "component": "Icon",
+   "definedIn": "utms-voice.jsx",
+   "lucide": "audio-lines",
+   "lucideClosest": null,
+   "note": null,
+   "lucideAliases": [],
+   "strokeWidth": 1.8,
+   "directUses": 2,
+   "usedIn": [
+    "utms-data.jsx",
+    "utms-voice.jsx"
+   ]
+  },
+  {
+   "file": "icons/book.svg",
+   "prototypeName": "book",
+   "component": "Icon",
+   "definedIn": "utms-voice.jsx",
+   "lucide": null,
+   "lucideClosest": null,
+   "note": "custom drawing on the Lucide grid; use the SVG in this folder",
+   "lucideAliases": [],
+   "strokeWidth": 1.8,
+   "directUses": 7,
+   "usedIn": [
+    "utms-orgknow.jsx",
+    "utms-settings.jsx",
+    "utms-voice.jsx"
+   ]
+  },
+  {
+   "file": "icons/org.svg",
+   "prototypeName": "org",
+   "component": "Icon",
+   "definedIn": "utms-voice.jsx",
+   "lucide": "network",
+   "lucideClosest": null,
+   "note": null,
+   "lucideAliases": [],
+   "strokeWidth": 1.8,
+   "directUses": 4,
+   "usedIn": [
+    "utms-orgknow.jsx",
+    "utms-settings.jsx",
+    "utms-voice.jsx"
+   ]
+  },
+  {
+   "file": "icons/handshake.svg",
+   "prototypeName": "handshake",
+   "component": "Icon",
+   "definedIn": "utms-voice.jsx",
+   "lucide": "handshake",
+   "lucideClosest": null,
+   "note": null,
+   "lucideAliases": [],
+   "strokeWidth": 1.8,
+   "directUses": 3,
+   "usedIn": [
+    "utms-voice.jsx"
+   ]
+  },
+  {
+   "file": "icons/move.svg",
+   "prototypeName": "move",
+   "component": "Icon",
+   "definedIn": "utms-voice.jsx",
+   "lucide": "move",
+   "lucideClosest": null,
+   "note": null,
+   "lucideAliases": [],
+   "strokeWidth": 1.8,
+   "directUses": 2,
+   "usedIn": [
+    "utms-views.jsx"
+   ]
+  },
+  {
+   "file": "icons/upload.svg",
+   "prototypeName": "upload",
+   "component": "Icon",
+   "definedIn": "utms-orgknow.jsx",
+   "lucide": "upload",
+   "lucideClosest": null,
+   "note": null,
+   "lucideAliases": [],
+   "strokeWidth": 1.8,
+   "directUses": 5,
+   "usedIn": [
+    "utms-orgknow.jsx"
+   ]
+  },
+  {
+   "file": "icons/target.svg",
+   "prototypeName": "target",
+   "component": "Icon",
+   "definedIn": "utms-orgknow.jsx",
+   "lucide": null,
+   "lucideClosest": null,
+   "note": "custom drawing on the Lucide grid; use the SVG in this folder",
+   "lucideAliases": [],
+   "strokeWidth": 1.8,
+   "directUses": 7,
+   "usedIn": [
+    "utms-orgknow.jsx",
+    "utms-voice.jsx"
+   ]
+  },
+  {
+   "file": "icons/route.svg",
+   "prototypeName": "route",
+   "component": "Icon",
+   "definedIn": "utms-orgknow.jsx",
+   "lucide": null,
+   "lucideClosest": null,
+   "note": "custom drawing on the Lucide grid; use the SVG in this folder",
+   "lucideAliases": [],
+   "strokeWidth": 1.8,
+   "directUses": 3,
+   "usedIn": [
+    "utms-orgknow.jsx"
+   ]
+  },
+  {
+   "file": "icons/idcard.svg",
+   "prototypeName": "idcard",
+   "component": "Icon",
+   "definedIn": "utms-orgknow.jsx",
+   "lucide": null,
+   "lucideClosest": null,
+   "note": "custom drawing on the Lucide grid; use the SVG in this folder",
+   "lucideAliases": [],
+   "strokeWidth": 1.8,
+   "directUses": 2,
+   "usedIn": [
+    "utms-orgknow.jsx"
+   ]
+  },
+  {
+   "file": "icons/history.svg",
+   "prototypeName": "history",
+   "component": "Icon",
+   "definedIn": "utms-orgknow.jsx",
+   "lucide": null,
+   "lucideClosest": null,
+   "note": "custom drawing on the Lucide grid; use the SVG in this folder",
+   "lucideAliases": [],
+   "strokeWidth": 1.8,
+   "directUses": 1,
+   "usedIn": [
+    "utms-orgknow.jsx"
+   ]
+  },
+  {
+   "file": "icons/mi-mic.svg",
+   "prototypeName": "mic",
+   "component": "MI",
+   "definedIn": "utms-messenger.jsx",
+   "lucide": "mic",
+   "lucideClosest": null,
+   "note": null,
+   "lucideAliases": [],
+   "strokeWidth": 1.8,
+   "directUses": 7,
+   "usedIn": [
+    "utms-messenger-x.jsx",
+    "utms-messenger.jsx",
+    "utms-voice.jsx"
+   ]
+  },
+  {
+   "file": "icons/mi-phone.svg",
+   "prototypeName": "phone",
+   "component": "MI",
+   "definedIn": "utms-messenger.jsx",
+   "lucide": "phone",
+   "lucideClosest": null,
+   "note": null,
+   "lucideAliases": [],
+   "strokeWidth": 1.8,
+   "directUses": 6,
+   "usedIn": [
+    "utms-messenger-x.jsx",
+    "utms-messenger.jsx"
+   ]
+  },
+  {
+   "file": "icons/mi-pause.svg",
+   "prototypeName": "pause",
+   "component": "MI",
+   "definedIn": "utms-messenger.jsx",
+   "lucide": "pause",
+   "lucideClosest": null,
+   "note": null,
+   "lucideAliases": [],
+   "strokeWidth": 1.8,
+   "directUses": 1,
+   "usedIn": [
+    "utms-messenger.jsx"
+   ]
+  },
+  {
+   "file": "icons/mi-play.svg",
+   "prototypeName": "play",
+   "component": "MI",
+   "definedIn": "utms-messenger.jsx",
+   "lucide": "play",
+   "lucideClosest": null,
+   "note": null,
+   "lucideAliases": [],
+   "strokeWidth": 1.8,
+   "directUses": 2,
+   "usedIn": [
+    "utms-data.jsx",
+    "utms-messenger.jsx"
+   ]
+  },
+  {
+   "file": "icons/mi-expand.svg",
+   "prototypeName": "expand",
+   "component": "MI",
+   "definedIn": "utms-messenger.jsx",
+   "lucide": "maximize-2",
+   "lucideClosest": null,
+   "note": null,
+   "lucideAliases": [],
+   "strokeWidth": 1.8,
+   "directUses": 2,
+   "usedIn": [
+    "utms-messenger.jsx"
+   ]
+  },
+  {
+   "file": "icons/mi-back.svg",
+   "prototypeName": "back",
+   "component": "MI",
+   "definedIn": "utms-messenger.jsx",
+   "lucide": "chevron-left",
+   "lucideClosest": null,
+   "note": null,
+   "lucideAliases": [],
+   "strokeWidth": 1.8,
+   "directUses": 5,
+   "usedIn": [
+    "utms-messenger-x.jsx",
+    "utms-messenger.jsx"
+   ]
+  },
+  {
+   "file": "icons/mi-pin.svg",
+   "prototypeName": "pin",
+   "component": "MI",
+   "definedIn": "utms-messenger.jsx",
+   "lucide": "pin",
+   "lucideClosest": null,
+   "note": null,
+   "lucideAliases": [],
+   "strokeWidth": 1.8,
+   "directUses": 3,
+   "usedIn": [
+    "utms-messenger-x.jsx",
+    "utms-messenger.jsx"
+   ]
+  },
+  {
+   "file": "icons/mi-stop.svg",
+   "prototypeName": "stop",
+   "component": "MI",
+   "definedIn": "utms-messenger.jsx",
+   "lucide": "square",
+   "lucideClosest": null,
+   "note": null,
+   "lucideAliases": [],
+   "strokeWidth": 1.8,
+   "directUses": 2,
+   "usedIn": [
+    "utms-messenger.jsx",
+    "utms-voice.jsx"
+   ]
+  },
+  {
+   "file": "icons/mi-micoff.svg",
+   "prototypeName": "micoff",
+   "component": "MI",
+   "definedIn": "utms-messenger.jsx",
+   "lucide": "mic-off",
+   "lucideClosest": null,
+   "note": null,
+   "lucideAliases": [],
+   "strokeWidth": 1.8,
+   "directUses": 1,
+   "usedIn": [
+    "utms-messenger.jsx"
+   ]
+  },
+  {
+   "file": "icons/brand-glyph.svg",
+   "prototypeName": "brand-glyph",
+   "component": "inline",
+   "definedIn": "utms-shared.jsx: .brand .glyph (university switcher)",
+   "lucide": null,
+   "lucideClosest": null,
+   "note": "custom one-off glyph (not Lucide)",
+   "lucideAliases": [],
+   "strokeWidth": 2.6,
+   "directUses": 1,
+   "usedIn": [
+    "utms-shared.jsx"
+   ]
+  },
+  {
+   "file": "icons/brand-badge-chevron.svg",
+   "prototypeName": "brand-badge-chevron",
+   "component": "inline",
+   "definedIn": "utms-shared.jsx: .glyph-badge",
+   "lucide": null,
+   "lucideClosest": null,
+   "note": "custom one-off glyph (not Lucide)",
+   "lucideAliases": [],
+   "strokeWidth": 3.4,
+   "directUses": 1,
+   "usedIn": [
+    "utms-shared.jsx"
+   ]
+  },
+  {
+   "file": "icons/sidebar-toggle.svg",
+   "prototypeName": "sidebar-toggle",
+   "component": "inline",
+   "definedIn": "utms-shared.jsx: .side-toggle .chev",
+   "lucide": null,
+   "lucideClosest": null,
+   "note": "custom one-off glyph (not Lucide)",
+   "lucideAliases": [],
+   "strokeWidth": 2.4,
+   "directUses": 1,
+   "usedIn": [
+    "utms-shared.jsx"
+   ]
+  }
+ ]
+}

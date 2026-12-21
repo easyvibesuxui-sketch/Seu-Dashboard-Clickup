@@ -1,0 +1,25 @@
+{
+ "id": "s17-voice",
+ "boxes": [
+  {
+   "n": 1,
+   "name": "Voice mode card",
+   "sel": ".vc-mode",
+   "cls": "vc-mode",
+   "x": 461,
+   "y": 342,
+   "w": 166,
+   "h": 108
+  },
+  {
+   "n": 2,
+   "name": "Outline button",
+   "sel": ".tb-btn.outline",
+   "cls": "tb-btn outline",
+   "x": 701,
+   "y": 705,
+   "w": 92,
+   "h": 38
+  }
+ ]
+}
