@@ -3,3 +3,8 @@
    never drawn by a system font, also when the licensed Helvetica files in uploads/ are missing. */
 @font-face{font-family:"Noto Sans Georgian";src:url("fonts/noto-sans-georgian.woff2") format("woff2");font-weight:100 900;font-style:normal;font-display:swap;unicode-range:U+0589,U+10A0-10FF,U+1C90-1CBA,U+1CBD-1CBF,U+205A,U+2D00-2D2F,U+2E31;}
 @font-face{font-family:"Noto Serif Georgian";src:url("fonts/noto-serif-georgian.woff2") format("woff2");font-weight:100 900;font-style:normal;font-display:swap;unicode-range:U+0589,U+10A0-10FF,U+1C90-1CBA,U+1CBD-1CBF,U+205A,U+2D00-2D2F,U+2E31;}
+/* Lari sign ₾ (U+20BE): Noto Georgian has no glyph for it, so without the licensed Helvetica files the
+   budget figures showed an empty box. A tiny Noto Sans subset (OFL) fills just this one character. It must use the
+   same weight range as the main face; a narrower range would win the weight match and hide the Georgian letters. */
+@font-face{font-family:"Noto Sans Georgian";src:url("fonts/noto-sans-lari-400.woff2") format("woff2");font-weight:100 900;font-style:normal;font-display:swap;unicode-range:U+20BE;}
+@font-face{font-family:"Noto Serif Georgian";src:url("fonts/noto-sans-lari-400.woff2") format("woff2");font-weight:100 900;font-style:normal;font-display:swap;unicode-range:U+20BE;}
