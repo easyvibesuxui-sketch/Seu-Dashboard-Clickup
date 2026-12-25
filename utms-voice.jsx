@@ -40,6 +40,32 @@ function vcSetModes(p) {
   vcSave(VC_MODES_KEY, vcModes); vcEmit();
 }
 const vcModeOf = (k) => VC_MODES.find(m => m.k === k) || VC_MODES[0];
+// each user's own model for the voice talk (agent settings), within the modes the admin left on
+const VC_PREF_KEY = 'utms.voice.pref.v1';
+let vcPref = vcLoad(VC_PREF_KEY, {});
+const vcFallback = () => (vcModes[vcModes.def] ? vcModes.def : (VC_MODES.find(m => vcModes[m.k]) || {}).k) || null;
+const vcPrefOf = (uid) => { const k = vcPref[uid]; return k && vcModes[k] ? k : vcFallback(); };
+function vcSetPref(uid, k) { vcPref = Object.assign({}, vcPref, { [uid]: k }); vcSave(VC_PREF_KEY, vcPref); vcEmit(); }
+const vcModeOpts = () => VC_MODES.map(m => <option key={m.k} value={m.k} disabled={!vcModes[m.k]}>{m.label + (vcModes[m.k] ? '' : ' — გამორთულია')}</option>);
+
+// the agent's settings (messenger › Bond info panel / menu): which model the voice talk starts with
+function VcAgentModel({ id }) {
+  useVC();
+  const uid = vcPersona();
+  const cur = vcPrefOf(uid);
+  const saved = vcPref[uid];
+  const M = cur ? vcModeOf(cur) : null;
+  const pick = (k) => { vcSetPref(uid, k); vcToast('ხმოვანი საუბრის მოდელი — ' + vcModeOf(k).label); };
+  return (
+    <div className="vc-am">
+      <label className="vc-am-l" htmlFor={id}>ხმოვანი საუბრის მოდელი</label>
+      <USelect id={id} className="sel vc-am-sel" value={cur || ''} disabled={!cur} onChange={e => pick(e.target.value)}>{vcModeOpts()}</USelect>
+      <small className="vc-am-s">{!cur ? 'ხმოვანი რეჟიმები გამორთულია. ჩართავს ადმინისტრატორი.'
+        : saved && saved !== cur ? 'შენი არჩეული ' + vcModeOf(saved).label + ' ადმინისტრატორმა გამორთო, ამიტომ ახლა ' + M.label + ' მუშაობს.'
+        : M.sub + '. ხმოვანი საუბარი ამ მოდელით დაიწყება.'}</small>
+    </div>
+  );
+}
 
 // ---------------------------------------------------------------- shared AI knowledge (assistant + ticket AI)
 const KB_KEY = 'utms.kb.v1';
@@ -187,31 +213,13 @@ function vcScript(persona) {
 const VcMark = ({ k }) => k === 'hybrid'
   ? <span className="vc-mark hybrid" aria-hidden="true"><i className="c">C</i><i className="g">G</i></span>
   : <span className={'vc-mark ' + k} aria-hidden="true">{k === 'claude' ? 'C' : 'G'}</span>;
-function VcModePick({ value, onChange }) {
-  return (
-    <div className="vc-modes" role="radiogroup" aria-label="მოდელი">
-      {VC_MODES.map(m => {
-        const on = !!vcModes[m.k];
-        return (
-          <button key={m.k} type="button" role="radio" aria-checked={value === m.k} disabled={!on}
-            className={'vc-mode' + (value === m.k ? ' on' : '') + (on ? '' : ' off')} onClick={() => on && onChange(m.k)}>
-            <span className="vc-mode-h"><VcMark k={m.k}/><b>{m.label}</b>
-              {value === m.k ? <span className="vc-mode-ck"><Icon n="check" size={12}/></span> : null}</span>
-            <span className="vc-mode-s">{on ? m.sub : 'ადმინისტრატორმა გამორთო'}</span>
-          </button>
-        );
-      })}
-    </div>
-  );
-}
-
 function VoiceConv({ onClose, onNav }) {
   useVC();
   const persona = vcPersona();
   const me = userById(persona) || {};
   const deny = aiDenyFor(persona, 'conv', []);
   const enabled = VC_MODES.filter(m => vcModes[m.k]);
-  const [mode, setMode] = useStV(() => (vcModes[vcModes.def] ? vcModes.def : (enabled[0] || {}).k) || null);
+  const [mode, setMode] = useStV(() => vcPrefOf(persona)); // the agent-settings model; a change here is for this talk only
   const [voiceOn, setVoiceOn] = useStV(true);
   const [phase, setPhase] = useStV('setup');
   const [lines, setLines] = useStV([]);
@@ -354,8 +362,6 @@ function VoiceConv({ onClose, onNav }) {
         {phase === 'setup' ? (
           <div className="vc-setup">
             <p className="vc-lead">ისაუბრე იდეაზე. ბონდი დაგისვამს კითხვებს, თანდათან შეავსებს შეთანხმების ბარათს და როცა შეთანხმდებით, ბარათს თიქეთის AI-ს გადასცემს — ის დრაფტს შექმნის „დრაფტებში“.</p>
-            <div className="vc-lbl">მოდელი</div>
-            <VcModePick value={mode} onChange={setMode}/>
             {mode === 'hybrid' ? <p className="vc-hyb"><Icon n="info" size={14}/><span><b>ჰიბრიდი:</b> {vcModeOf('hybrid').desc}</span></p> : null}
             {!enabled.length ? <div className="vc-deny" role="note"><Icon n="ban" size={14}/><span>ხმოვანი რეჟიმები გამორთულია. ჩართავს ადმინისტრატორი — პარამეტრები › AI Gateway.</span></div> : null}
             <div className="vc-opts">
@@ -367,6 +373,11 @@ function VoiceConv({ onClose, onNav }) {
             <p className="vc-proto"><Icon n="flag" size={13}/>პროტოტიპი: საუბარი სცენარით მიდის, რეალური მოდელი არ არის ჩართული.</p>
             <div className="vc-acts">
               <button className="tb-btn outline" onClick={close}>გაუქმება</button>
+              <span className="vc-msel">
+                <label htmlFor="vc-model">მოდელი</label>
+                <USelect id="vc-model" className="sel" value={mode || ''} disabled={!enabled.length} onChange={e => setMode(e.target.value)}
+                  title="მხოლოდ ამ საუბრისთვის. მუდმივად იცვლება აგენტის პარამეტრებში">{vcModeOpts()}</USelect>
+              </span>
               <button ref={startBtn} className="tb-btn vc-go" disabled={!!deny || !mode} onClick={start}><MI n="mic" size={15}/> საუბრის დაწყება</button>
             </div>
           </div>
@@ -473,7 +484,7 @@ function VcModesCard({ role }) {
             <Toggle on={!!vcModes[m.k]} disabled={!admin} onChange={(v) => flip(m.k, v)} label={m.label}/>
           </SetRow>
         ))}
-        <SetRow title="ნაგულისხმევი რეჟიმი" desc="რომელი რეჟიმი იქნება არჩეული საუბრის დაწყებისას.">
+        <SetRow title="ნაგულისხმევი რეჟიმი" desc="ხმოვანი საუბარი ამით დაიწყება, თუ მომხმარებელს აგენტის პარამეტრებში საკუთარი მოდელი არ აურჩევია.">
           <USelect className="sel" value={vcModes.def} disabled={!admin} onChange={e => { vcSetModes({ def: e.target.value }); vcToast('ნაგულისხმევი რეჟიმი — ' + vcModeOf(e.target.value).label); }}>
             {on.map(m => <option key={m.k} value={m.k}>{m.label}</option>)}
           </USelect>
@@ -739,5 +750,5 @@ function OrgPanel({ role, onToast }) {
   );
 }
 
-Object.assign(window, { VC_MODE_LABEL: { claude: 'Claude', gemini: 'Gemini', hybrid: 'ჰიბრიდი (Claude + Gemini)' }, VoiceConv, VcModesCard, KnowledgePanel, OrgPanel, kbLearnFromTicket, ostSuggest, ostChain, ostMembers, vcPersona,
+Object.assign(window, { VC_MODE_LABEL: { claude: 'Claude', gemini: 'Gemini', hybrid: 'ჰიბრიდი (Claude + Gemini)' }, VoiceConv, VcModesCard, VcAgentModel, KnowledgePanel, OrgPanel, kbLearnFromTicket, ostSuggest, ostChain, ostMembers, vcPersona,
   UTMS_KB: () => kbList, UTMS_ORG: () => ostNodes, UTMS_VOICE_MODES: () => vcModes });

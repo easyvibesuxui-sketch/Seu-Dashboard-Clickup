@@ -244,6 +244,15 @@ function MxHistory({ onClose, onNew }) {
     </div>
   );
 }
+// the agent's settings as a sheet: the info panel is hidden on narrow screens and in the floating panel
+function MxAgentSet({ onClose }) {
+  return (
+    <div className="mx-sheet" role="dialog" aria-label="აგენტის პარამეტრები">
+      <header className="mx-sh"><button className="ms-ib" onClick={onClose} aria-label="უკან"><MI n="back" size={18}/></button><b>აგენტის პარამეტრები</b></header>
+      <div className="mx-sb mx-aset"><VcAgentModel id="mx-aset-model"/></div>
+    </div>
+  );
+}
 function MxLightbox({ m, onClose, onJump }) {
   React.useEffect(() => { const k = (e) => { if (e.key === 'Escape') onClose(); }; document.addEventListener('keydown', k); return () => document.removeEventListener('keydown', k); }, []);
   return (

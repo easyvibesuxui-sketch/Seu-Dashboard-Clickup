@@ -273,6 +273,7 @@ function Conversation({ tid, onNav, compact, onBack, onExpand, onClose, onInfo, 
     agent ? { k: 'voice', i: 'waves', l: 'ხმოვანი საუბარი', run: () => setVoice(true) } : null,
     agent ? { k: 'new', i: 'compose', l: 'ახალი ჩატი', run: newJb } : null,
     agent ? { k: 'hist', i: 'history', l: 'ჩატების ისტორია', hint: MS.jbHist.length, run: () => setSheet({ k: 'hist' }) } : null,
+    agent ? { k: 'aset', i: 'cog', l: 'აგენტის პარამეტრები', run: () => setSheet({ k: 'aset' }) } : null,
     { k: 'media', i: 'image', l: 'მედია, ფაილები, ლინკები', run: () => setSheet({ k: 'media' }) },
     '-',
     !agent ? { k: 'pin', i: 'pin', l: th.pinned ? 'სიიდან მოხსნა' : 'სიაში მიმაგრება', run: () => { mxTh(tid, { pinned: !th.pinned }); say(th.pinned ? 'ჩატი მიმაგრდა' : 'მიმაგრება მოიხსნა'); } } : null,
@@ -385,6 +386,7 @@ function Conversation({ tid, onNav, compact, onBack, onExpand, onClose, onInfo, 
       {note ? <div className="mx-note" key={note.k} role="status">{note.t}{note.undo ? <button onClick={() => { note.undo(); setNote(null); }}>დაბრუნება</button> : null}</div> : null}
       {sheet && sheet.k === 'media' ? <MxMedia tid={tid} tab0={sheet.tab} onClose={() => setSheet(null)} onJump={(mid) => { setSheet(null); setTimeout(() => jump(mid), 60); }} onImg={(m) => setSheet({ k: 'img', m, back: 'media' })}/> : null}
       {sheet && sheet.k === 'hist' ? <MxHistory onClose={() => setSheet(null)} onNew={newJb}/> : null}
+      {sheet && sheet.k === 'aset' ? <MxAgentSet onClose={() => setSheet(null)}/> : null}
       {sheet && sheet.k === 'img' ? <MxLightbox m={sheet.m} onClose={() => setSheet(sheet.back ? { k: sheet.back } : null)} onJump={(mid) => { setSheet(null); setTimeout(() => jump(mid), 60); }}/> : null}
       {call ? <CallOverlay th={th} onEnd={() => setCall(false)} onNav={onNav}/> : null}
       {voice && agent ? <VoiceConv onClose={() => setVoice(false)} onNav={onNav}/> : null}
@@ -542,6 +544,9 @@ function MsInfo({ tid, onNav, onClassic, onCall, onHide }) {
         <div className="mx-icnt">{[['media', 'image', 'მედია'], ['files', 'file', 'ფაილები'], ['links', 'link', 'ლინკები'], ['voice', 'mic', 'ხმოვანი']].map(([k, i, l]) => <button key={k} onClick={() => mxSheet(tid, 'media', k)}><MI n={i} size={15}/><span>{l}</span><b className="mono">{mxCounts(th)[k]}</b></button>)}</div>
         {th.kind === 'agent' ? <div className="ms-iact"><button className="tb-btn outline sm" onClick={() => mxSheet(tid, 'hist')}><MI n="history" size={13}/> ჩატების ისტორია · {MS.jbHist.length}</button></div> : null}
       </section>
+      {th.kind === 'agent' ? (
+        <section><h4>აგენტის პარამეტრები</h4><VcAgentModel id="ms-info-model"/></section>
+      ) : null}
       {th.kind === 'agent' ? (
         <section><h4>შესაძლებლობები</h4>
           <ul className="ms-caps">
