@@ -524,11 +524,13 @@ const StreamCard = ({ t, onChange, onToast }) => {
         <div className="tabs mini" role="tablist" aria-label="კომენტარები და აქტივობა">
           <button className="tab" role="tab" aria-selected={tab === 'cmt'} onClick={() => setTab('cmt')}>კომენტარები<span className="n">{t.comments.length}</span></button>
           <button className="tab" role="tab" aria-selected={tab === 'log'} onClick={() => setTab('log')}>აქტივობა<span className="n">{t.log.length}</span></button>
+          {window.ShVersions && <button className="tab" role="tab" aria-selected={tab === 'ver'} onClick={() => setTab('ver')}>ვერსიები<span className="n">{shVerCount(t)}</span></button>}
         </div>
       </div>
       <div className="card-b" style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
         {tab === 'cmt'
           ? <CommentsBody t={t} onChange={onChange} onToast={onToast}/>
+          : tab === 'ver' && window.ShVersions ? <ShVersions t={t} onToast={onToast}/>
           : <ActivityBody t={t}/>}
       </div>
     </div>

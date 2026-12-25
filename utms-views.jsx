@@ -921,7 +921,8 @@ const SubTaskAdd = ({ parent, onDone, onCancel }) => {
 const TaskDetailView = ({ taskId, onNav, onToast, role = 'Administrator', editOn = false, editDirty = false, onDirty, onEditStart, onEditSave, onEditDiscard }) => {
   const [, setTver] = useStateV(0);
   const [addSub, setAddSub] = useStateV(false);
-  const touch = () => { setTver(n => n + 1); onDirty && onDirty(); };
+  // view-mode changes (status pill, inline controls) are versions too; edit mode records on „შენახვა“
+  const touch = () => { if (!editOn && window.shViewEdit) shViewEdit(t); setTver(n => n + 1); onDirty && onDirty(); };
   const t = UTMS_TASKS.find(x => x.uid === taskId);
   if (!t) return (
     <div className="an-empty"><b>ამოცანა ვერ მოიძებნა</b>
@@ -930,6 +931,7 @@ const TaskDetailView = ({ taskId, onNav, onToast, role = 'Administrator', editOn
     </div>
   );
   seedTask(t);
+  window.shSeen && shSeen(t);
   const subs = UTMS_TASKS.filter(x => x.parent === t.uid);
   const sp = spaceById(t.space);
   const perm = permsOf(role);

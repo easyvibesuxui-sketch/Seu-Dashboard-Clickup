@@ -1,4 +1,4 @@
-/* UTMS — Shared access with an assistant, delete approval, trash, backup (AIL-182). Tokens only; no font-family overrides. */
+/* UTMS — Shared access with an assistant, delete approval, trash, backup (AIL-182); versions + accounts I control (AIL-321). Tokens only; no font-family overrides. */
 .sh-av{display:inline-flex;align-items:center;justify-content:center;border-radius:50%;color:#fff;font-size:11px;font-weight:700;flex:none;letter-spacing:.01em;}
 
 /* author + pending badges (list, Kanban, Gantt, cards, task header) */
@@ -135,6 +135,61 @@
 .sh-dl ul{margin:6px 0 0;padding-left:18px;font-size:12.5px;color:var(--ink-2);line-height:1.5;}
 .sh-dl .mono{font-size:11.5px;color:var(--muted);}
 
+/* item versions (AIL-321): pending edit mark + banner, before → after, version list, preview table */
+.sh-mark.ed{background:var(--accent-soft);color:var(--accent-deep);padding-left:7px;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--accent) 45%,transparent);}
+.sh-ed-banner{border-color:color-mix(in srgb,var(--accent) 50%,var(--line));background:color-mix(in srgb,var(--accent-soft) 45%,var(--panel));align-items:flex-start;flex-wrap:wrap;}
+.sh-ed-banner .ic{color:var(--accent-deep);}
+.sh-ed-banner .tx{flex:1 1 320px;min-width:0;}
+.sh-diff{list-style:none;margin:6px 0 0;padding:0;display:flex;flex-direction:column;gap:4px;}
+.sh-diff li{display:grid;grid-template-columns:minmax(84px,auto) minmax(0,1fr);gap:10px;font-size:12.5px;line-height:1.45;align-items:baseline;}
+.sh-diff .k{color:var(--muted);font-weight:600;}
+.sh-diff .v{display:flex;flex-wrap:wrap;gap:4px 6px;align-items:baseline;min-width:0;overflow-wrap:anywhere;}
+.sh-diff s{color:var(--muted);text-decoration-color:color-mix(in srgb,var(--rose-ink) 60%,transparent);}
+.sh-diff b{color:var(--ink);font-weight:600;}
+.sh-diff .ar{color:var(--muted);}
+.sh-item .tx .sh-diff{margin-top:4px;padding:8px 10px;border-radius:9px;background:var(--panel);border:1px solid var(--line-2);}
+.sh-vwrap{display:flex;flex-direction:column;gap:10px;}
+.sh-vwrap .sh-diff li{grid-template-columns:1fr;gap:1px;}
+/* task card: the third „ვერსიები“ tab wraps instead of being cut off in the narrow side column */
+.stream-h .tabs.mini:has(> .tab:nth-child(3)){flex-wrap:wrap;border-radius:14px;overflow:visible;}
+.sh-vers{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px;}
+.sh-ver{border:1px solid var(--line-2);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:8px;background:var(--panel-2);}
+.sh-ver.other{border-left:3px solid var(--accent);}
+.sh-ver.pend{border-color:color-mix(in srgb,var(--accent) 55%,var(--line));background:color-mix(in srgb,var(--accent-soft) 35%,var(--panel));}
+.sh-ver.ret{border-style:dashed;}
+.sh-ver.base{background:var(--panel);}
+.sh-ver-h{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:0;}
+.sh-ver-h .tx{flex:1 1 200px;min-width:0;font-size:13px;color:var(--ink-2);}
+.sh-ver-h time{font-size:12px;color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums;}
+.sh-ver-n{font-size:11.5px;font-weight:700;padding:1px 7px;border-radius:999px;background:var(--panel);border:1px solid var(--line);color:var(--ink-2);}
+.sh-ver-rel{font-size:11.5px;font-weight:600;color:var(--muted);padding:0 6px;border-radius:999px;background:var(--panel);}
+.sh-ver.other .sh-ver-rel{background:var(--accent-soft);color:var(--accent-deep);}
+.sh-ver-pills{display:flex;gap:6px;flex-wrap:wrap;align-items:center;}
+.sh-ver .sh-diff{margin:0;}
+.sh-ver .sh-row-a:empty{display:none;}
+.sh-vt{width:100%;border-collapse:collapse;font-size:12.5px;border:1px solid var(--line-2);border-radius:12px;overflow:hidden;}
+.sh-vt th,.sh-vt td{padding:8px 12px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line-2);overflow-wrap:anywhere;}
+.sh-vt thead th{font-size:11.5px;font-weight:700;color:var(--muted);background:var(--panel-2);}
+.sh-vt tbody th{color:var(--muted);font-weight:600;white-space:nowrap;}
+.sh-vt tbody td:nth-child(2){color:var(--muted);}
+.sh-vt tbody tr:last-child th,.sh-vt tbody tr:last-child td{border-bottom:0;}
+.sh-vd{max-width:640px;}
+
+/* log: account filter + per-change restore */
+.sh-log-top{display:flex;align-items:center;gap:10px 12px;flex-wrap:wrap;padding:12px 20px 0;}
+.sh-log-top .sh-log-f{padding:0;flex:1 1 auto;min-width:0;}
+.sh-log-acc{display:inline-flex;align-items:center;gap:8px;margin-left:auto;font-size:12px;font-weight:600;color:var(--muted);}
+.sh-log-acc .u-sel{min-width:200px;}
+.sh-log-v{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:4px;}
+
+/* backup: account picker; accounts I control */
+.sh-bk-acc{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:0 0 14px;margin-bottom:4px;border-bottom:1px solid var(--line-2);}
+.sh-bk-acc label{font-size:12.5px;font-weight:600;color:var(--ink-2);}
+.sh-bk-acc .u-sel{min-width:240px;}
+.sh-bk-acc .sh-hint{flex:1 1 220px;}
+.sh-ctl .tx b{font-size:13.5px;}
+.sh-ctl.pend{border-style:dashed;}
+
 @media (max-width:720px){
   .sh-whose{width:100%;}
   .sh-whose .u-sel{flex:1;max-width:none;min-width:0;}
@@ -148,4 +203,16 @@
   .sh-n-acts{padding:0 10px 12px 64px;width:100%;}
   .nt-row:has(.sh-n-acts){flex-wrap:wrap;}
   .sh-bk-k{min-width:0;}
+  .sh-log-top{padding:12px 12px 0;}
+  .sh-log-acc{margin-left:0;width:100%;}
+  .sh-log-acc .u-sel,.sh-bk-acc .u-sel{flex:1;min-width:0;}
+  .sh-diff li{grid-template-columns:1fr;gap:0;}
+  .sh-vt thead{display:none;}
+  .sh-vt tr{display:grid;grid-template-columns:1fr 1fr;border-bottom:1px solid var(--line-2);}
+  .sh-vt tbody th{grid-column:1 / -1;padding-bottom:0;border:0;}
+  .sh-vt tbody td{border:0;}
+  .sh-vt tbody td:nth-child(2)::before{content:'ახლა: ';font-weight:600;}
+  .sh-vt tbody td:nth-child(3)::before{content:'შემდეგ: ';font-weight:600;color:var(--muted);}
+  .sh-pend-acts{margin-left:0;width:100%;}
+  .sh-pend-acts .tb-btn{flex:1 1 auto;justify-content:center;}
 }

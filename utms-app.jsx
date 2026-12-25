@@ -66,7 +66,7 @@ function App() {
   };
   const saveEdit = () => {
     if (window.UTMS_DATASET === 'error') { showToast('შენახვა ვერ მოხერხდა — ' + UTMS_DATASET_ERR.code + '. ცვლილებები ჯერ არ დაკარგულა, სცადე ხელახლა.', { tone: 'err' }); return; }
-    if (editDirty) { const t = (window.UTMS_TASKS || []).find(x => x.uid === route.taskId); if (t && t.aiSource) t.aiSource.edited = true; if (t && window.shOnEdit) shOnEdit(t); }
+    if (editDirty) { const t = (window.UTMS_TASKS || []).find(x => x.uid === route.taskId); if (t && t.aiSource) t.aiSource.edited = true; if (t && window.shOnEdit) shOnEdit(t, editSnap.current && editSnap.current.json); }
     editSnap.current = null; setEditDirty(false); setEditOn(false);
     showToast('ცვლილებები შენახულია');
   };
