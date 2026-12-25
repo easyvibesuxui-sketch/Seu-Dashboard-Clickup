@@ -1,5 +1,5 @@
 // UTMS — Organization knowledge: structure, unit functions, employee duties, strategy + action plan.
-// Uploaded as CSV/JSON (XLSX/DOCX/PDF: simulated extraction), reviewed before apply, versioned.
+// Uploaded as CSV/JSON/XLSX/DOCX/PDF (all parsed in the browser), reviewed before apply, versioned.
 // The ticket AI reads it to suggest the owner (with the duty it is based on), re-routing, wording,
 // the deadline inside the action-plan item, references and the strategy link. Prototype: no model calls,
 // all data in localStorage. Builds on the stores in utms-voice.jsx (ost*, kb*, vcLoad/vcSave, useVC).
@@ -440,15 +440,154 @@ function okBuild(tab, rows, scope) {
   if (!nw.length) warn.push('ფაილში ღონისძიება ვერ მოიძებნა — საჭიროა სვეტები action_code და action');
   return { data, add, chg, del, warn: [...new Set(warn)], n: nw.length };
 }
-const OK_SIM = /\.(xlsx|xls|docx|doc|pdf)$/i;
+// Word / Excel / PDF are read in the browser with free libraries, loaded on first use:
+// mammoth (docx → HTML), SheetJS (xlsx/xls → cells), pdf.js (pdf → positioned text).
+// Tables map to rows exactly like CSV; plain paragraphs become AI-knowledge entries.
+const OK_LIBS = {
+  docx: { g: 'mammoth', src: 'https://unpkg.com/mammoth@1.13.1/mammoth.browser.min.js', sri: 'sha384-bQoq4ieEm8Csj50AInBmWbAeEP4t5EXnDZS9LUXf3XyBh09kWLkOpaMb7BxarpIL' },
+  xlsx: { g: 'XLSX', src: 'https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js', sri: 'sha384-EnyY0/GSHQGSxSgMwaIPzSESbqoOLSexfnSMN2AP+39Ckmn92stwABZynq1JyzdT' },
+  pdf: { g: 'pdfjsLib', src: 'https://unpkg.com/pdfjs-dist@3.11.174/build/pdf.min.js', sri: 'sha384-/1qUCSGwTur9vjf/z9lmu/eCUYbpOTgSjmpbMQZ1/CtX2v/WcAIKqRv+U1DUCG6e', worker: 'https://unpkg.com/pdfjs-dist@3.11.174/build/pdf.worker.min.js' },
+};
+const okLibP = {};
+const okErr = (ka, en) => new Error(/^en/i.test(document.documentElement.lang || '') ? en : ka);
+function okLib(k) {
+  const L = OK_LIBS[k];
+  if (window[L.g]) return Promise.resolve(window[L.g]);
+  if (okLibP[k]) return okLibP[k];
+  return okLibP[k] = new Promise((res, rej) => {
+    const s = document.createElement('script');
+    s.src = L.src; s.integrity = L.sri; s.crossOrigin = 'anonymous'; s.async = true;
+    s.onload = () => { const g = window[L.g]; if (!g) return s.onerror(); if (L.worker) g.GlobalWorkerOptions.workerSrc = L.worker; res(g); };
+    s.onerror = () => { delete okLibP[k]; s.remove(); rej(okErr('ფაილის წამკითხველი ვერ ჩაიტვირთა — შეამოწმე ინტერნეტი და სცადე თავიდან', 'The file reader could not load — check the connection and try again')); };
+    document.head.appendChild(s);
+  });
+}
+const okBuf = (file) => new Promise((res, rej) => { const fr = new FileReader(); fr.onload = () => res(fr.result); fr.onerror = () => rej(okErr('ფაილი ვერ წავიკითხე', 'The file could not be read')); fr.readAsArrayBuffer(file); });
+const okSig = (buf, bytes) => { const u = new Uint8Array(buf, 0, Math.min(bytes.length, buf.byteLength)); return bytes.every((b, i) => u[i] === b); };
+const okBroken = (kind) => okErr('ფაილი დაზიანებულია ან არ არის ნამდვილი ' + kind + ' — გახსენი და შეინახე თავიდან', 'The file is damaged or is not a real ' + kind + ' file — open it and save it again');
+const okTidy = (s) => String(s == null ? '' : s).replace(/\u00A0/g, ' ').replace(/\s+/g, ' ').trim();
+// doc = { tables: [ [ [cell, …], … ] ], lines: [ { t: text, k: 'p' | 'li' | 'h' } ] }
+async function okDocx(buf) {
+  if (!okSig(buf, [0x50, 0x4B])) throw okBroken('Word (.docx)');
+  const m = await okLib('docx');
+  let html;
+  try { html = (await m.convertToHtml({ arrayBuffer: buf })).value; } catch (e) { throw okBroken('Word (.docx)'); }
+  const body = new DOMParser().parseFromString('<body>' + html + '</body>', 'text/html').body;
+  const doc = { tables: [], lines: [] };
+  Array.from(body.children).forEach(el => {
+    const tg = el.tagName;
+    if (tg === 'TABLE') doc.tables.push(Array.from(el.querySelectorAll('tr')).map(tr => Array.from(tr.children).map(c => okTidy(c.textContent))));
+    else if (tg === 'UL' || tg === 'OL') el.querySelectorAll('li').forEach(li => { const t = okTidy(Array.from(li.childNodes).filter(n => !/^(UL|OL)$/.test(n.nodeName)).map(n => n.textContent).join(' ')); if (t) doc.lines.push({ t, k: 'li' }); });
+    else { const t = okTidy(el.textContent); if (t) doc.lines.push({ t, k: /^H\d$/.test(tg) ? 'h' : 'p' }); }
+  });
+  return doc;
+}
+async function okXlsx(buf, name) {
+  const xls = /\.xls$/i.test(name);
+  if (!okSig(buf, xls ? [0xD0, 0xCF, 0x11, 0xE0] : [0x50, 0x4B]) && !(xls && okSig(buf, [0x50, 0x4B]))) throw okBroken('Excel (' + (xls ? '.xls' : '.xlsx') + ')');
+  const X = await okLib('xlsx');
+  let wb;
+  try { wb = X.read(new Uint8Array(buf), { type: 'array' }); } catch (e) { throw okBroken('Excel'); }
+  return { tables: wb.SheetNames.map(n => X.utils.sheet_to_json(wb.Sheets[n], { header: 1, raw: false, defval: '' }).map(r => r.map(okTidy))), lines: [] };
+}
+async function okPdf(buf) {
+  if (!okSig(buf, [0x25, 0x50, 0x44, 0x46])) throw okBroken('PDF');
+  const P = await okLib('pdf');
+  let pdf;
+  try { pdf = await P.getDocument({ data: new Uint8Array(buf), isEvalSupported: false }).promise; } catch (e) { throw okBroken('PDF'); }
+  const lines = []; // { items: [{ s, x, e, h }], y }
+  for (let p = 1; p <= pdf.numPages; p++) {
+    const tc = await (await pdf.getPage(p)).getTextContent();
+    const its = tc.items.filter(i => i.str && i.str.trim()).map(i => ({ s: i.str, x: i.transform[4], e: i.transform[4] + i.width, y: i.transform[5], h: Math.abs(i.transform[3]) || i.height || 10 }));
+    its.sort((a, b) => b.y - a.y || a.x - b.x);
+    const pl = [];
+    its.forEach(i => { const l = pl.find(L => Math.abs(L.y - i.y) <= Math.max(2, i.h * 0.35)); if (l) l.items.push(i); else pl.push({ y: i.y, items: [i] }); });
+    pl.sort((a, b) => b.y - a.y).forEach(l => { l.items.sort((a, b) => a.x - b.x); lines.push(l); });
+  }
+  // cells = runs of items separated by a wide gap
+  const cellsOf = (l) => { const out = []; l.items.forEach(i => { const c = out[out.length - 1]; if (c && i.x - c.e < i.h * 0.9) { c.t = okJoin(c.t, i, c.e); c.e = Math.max(c.e, i.e); } else out.push({ t: i.s, x: i.x, e: i.e }); }); return out.map(c => Object.assign(c, { t: okTidy(c.t) })); };
+  return { pdfLines: lines.map(l => ({ items: l.items, cells: cellsOf(l) })) };
+}
+// glue two pdf text pieces: a space only for a real gap, never before closing or after opening punctuation
+const okJoin = (t, i, prevEnd) => t + (!/\s$/.test(t) && !/^\s/.test(i.s) && i.x - prevEnd > i.h * 0.15 && !/^[,.;:!?)\]»“%]/.test(i.s) && !/[(\[„«]$/.test(t) ? ' ' : '') + i.s;
+// header row = the row where (almost) every filled cell is a known column of this tab
+function okHeadAt(cells, keys) {
+  const fill = cells.filter(c => c), hit = fill.filter(c => keys.has(okKey(c))).length;
+  return hit > 0 && hit >= Math.min(2, fill.length) && hit >= fill.length - 1;
+}
+function okPdfDoc(d, keys) {
+  const doc = { tables: [], lines: [] };
+  const L = d.pdfLines;
+  const hi = L.findIndex(l => okHeadAt(l.cells.map(c => c.t), keys));
+  const hs = L.flatMap(l => l.items.map(i => i.h)).sort((a, b) => a - b), mid = hs[hs.length >> 1] || 10;
+  const asLine = (l) => { const t = okTidy(l.cells.map(c => c.t).join(' ')); if (t) doc.lines.push({ t, k: Math.max(...l.items.map(i => i.h)) > mid * 1.5 ? 'h' : /^\s*(\d+[.)]|[-•*–])\s+/.test(t) ? 'li' : 'p' }); };
+  if (hi < 0) { L.forEach(asLine); return doc; }
+  L.slice(0, hi).forEach(asLine);
+  const head = L[hi].cells, hx = head.map(c => c.x), sig = head.map(c => c.t).join('|');
+  const rows = [head.map(c => c.t)];
+  L.slice(hi + 1).forEach(l => {
+    if (l.cells.map(c => c.t).join('|') === sig) return; // header repeated on the next page
+    const r = head.map(() => '');
+    const ends = head.map(() => -1e9);
+    l.items.forEach(i => { let k = 0; hx.forEach((x, j) => { if (x <= i.x + 3) k = j; }); r[k] = r[k] ? okJoin(r[k], i, ends[k]) : i.s; ends[k] = i.e; });
+    rows.push(r.map(okTidy));
+  });
+  doc.tables.push(rows);
+  return doc;
+}
+// doc → rows (tables), duties (scoped text) or knowledge text; never invents content
+function okFromDoc(doc, tab, scope) {
+  const keys = new Set(OK_COLS[tab].map(okKey));
+  const rows = []; let seen = 0, miss = 0;
+  const lines = doc.lines.slice();
+  doc.tables.forEach(t => {
+    const nz = t.filter(r => r.some(c => c)); if (!nz.length) return;
+    seen++;
+    const hi = nz.slice(0, 12).findIndex(r => okHeadAt(r, keys));
+    if (hi < 0) { miss++; return; }
+    nz.slice(0, hi).forEach(r => { const s = okTidy(r.join(' ')); if (s) lines.push({ t: s, k: 'h' }); }); // caption above the table
+    const head = nz[hi].map(okKey);
+    nz.slice(hi + 1).forEach(r => { const o = {}; head.forEach((h, i) => { if (h) o[h] = okTidy(r[i]); }); if (Object.values(o).some(Boolean)) rows.push(o); });
+  });
+  const words = (s) => s.split(/\s+/).filter(Boolean).length;
+  const strip = (s) => s.replace(/^\s*(\d+[.)]|[-•*–])\s+/, '').trim();
+  if (!rows.length && scope && (tab === 'units' || tab === 'people')) {
+    const li = lines.filter(l => l.k === 'li'), body = li.length ? li : lines.filter(l => l.k === 'p');
+    const duties = body.map(l => strip(l.t)).filter(s => s.length >= 3);
+    if (duties.length) {
+      const kb = li.length ? lines.filter(l => l.k === 'p' && words(l.t) >= 5).map(l => l.t) : [];
+      return { rows: duties.map(d => ({ duty: d })), kb, warn: [] };
+    }
+  }
+  const kb = [...new Set(lines.filter(l => l.k !== 'h' && words(l.t) >= 5 && l.t.length >= 25).map(l => strip(l.t)))].slice(0, 30);
+  if (!rows.length && !kb.length) {
+    if (seen) throw okErr('ცხრილის სვეტები ვერ ვიცანი — საჭიროა სათაურები: ' + OK_COLS[tab].join(', '), 'The table columns were not recognised — the header row needs: ' + OK_COLS[tab].join(', '));
+    throw okErr('ფაილში ვერც ცხრილი ვიპოვე და ვერც წასაკითხი ტექსტი (სკანირებული PDF?)', 'No table and no readable text found in the file (a scanned PDF?)');
+  }
+  const warn = miss ? [okErr((miss > 1 ? miss + ' ცხრილი' : 'ცხრილი') + ' ამ ჩანართის სვეტებს არ ემთხვევა და გამოტოვებულია — საჭიროა: ' + OK_COLS[tab].join(', '), (miss > 1 ? miss + ' tables do' : 'A table does') + ' not match this tab and was skipped — needed columns: ' + OK_COLS[tab].join(', ')).message] : [];
+  return { rows, kb, warn };
+}
+async function okReadDoc(file, tab, scope) {
+  const buf = await okBuf(file);
+  const nm = file.name;
+  if (/\.doc$/i.test(nm)) throw okErr('ძველი .doc ფორმატი არ იკითხება — შეინახე .docx-ად', 'Old .doc files are not supported — save it as .docx');
+  let doc;
+  if (/\.docx$/i.test(nm)) doc = await okDocx(buf);
+  else if (/\.xlsx?$/i.test(nm)) doc = await okXlsx(buf, nm);
+  else doc = okPdfDoc(await okPdf(buf), new Set(OK_COLS[tab].map(okKey)));
+  const { rows, kb, warn } = okFromDoc(doc, tab, scope);
+  if (!rows.length) return { data: okSnap(tab), add: [], chg: [], del: [], warn, n: kb.length, kb, kbOnly: true };
+  const r = okBuild(tab, rows, scope);
+  if (!r.n && !kb.length) throw okErr('ფაილის ცხრილი ამ ჩანართს ვერ დავუკავშირე — ' + (r.warn[0] || 'საჭიროა სვეტები: ' + OK_COLS[tab].join(', ')), 'The table in the file does not fit this tab — needed columns: ' + OK_COLS[tab].join(', '));
+  if (!r.n) return { data: okSnap(tab), add: [], chg: [], del: [], warn: warn.concat(r.warn), n: kb.length, kb, kbOnly: true };
+  return Object.assign(r, { kb, warn: warn.concat(r.warn) });
+}
+const OK_DOC = /\.(xlsx|xls|docx|doc|pdf)$/i;
 function okReadFile(file, tab, scope) {
   return new Promise((resolve) => {
     const meta = { file: file.name, by: okPName(vcPersona()), at: msToday(), time: new Date().toTimeString().slice(0, 5), tab, scope };
-    if (OK_SIM.test(file.name)) {
-      let rows = okTemplateRows(tab);
-      if (scope && tab === 'units') rows = rows.filter(r => r.unit === scope).concat([{ unit: scope, duty: '„' + file.name.replace(/\.[^.]+$/, '') + '“-დან ამოღებული ფუნქცია (სიმულაცია)' }]);
-      if (scope && tab === 'people') rows = okPerson(scope).duties.map(d => ({ duty: d })).concat([{ duty: 'სამუშაო აღწერილობიდან ამოღებული მოვალეობა (სიმულაცია)' }]);
-      resolve(Object.assign(meta, { sim: true }, okBuild(tab, rows, scope)));
+    if (OK_DOC.test(file.name)) {
+      okReadDoc(file, tab, scope).then(r => resolve(Object.assign(meta, r)), e => resolve(Object.assign(meta, { error: (e && e.message) || String(e) })));
       return;
     }
     const fr = new FileReader();
@@ -467,6 +606,8 @@ function okReadFile(file, tab, scope) {
   });
 }
 function okApply(pv) {
+  (pv.kb || []).forEach(text => kbAdd({ text, src: 'doc', file: pv.file }));
+  if (pv.kbOnly) return;
   const v = { id: 'v' + Date.now(), file: pv.file, by: pv.by, at: pv.at, time: pv.time, n: pv.n, sim: !!pv.sim, scope: pv.scope || null, data: okClone(pv.data) };
   okn.ver[pv.tab] = [v, ...(okn.ver[pv.tab] || [])];
   okn.cur[pv.tab] = v.id;
@@ -499,7 +640,8 @@ function OkActionSelect({ value, onChange, id }) {
 
 // ---------------------------------------------------------------- upload bar (per tab): upload, template, versions, preview
 function OknPreview({ pv, onApply, onCancel }) {
-  const total = pv.add.length + pv.chg.length + pv.del.length;
+  const kb = pv.kb || [];
+  const total = pv.error ? 0 : pv.add.length + pv.chg.length + pv.del.length + kb.length;
   const List = ({ k, items, cls, label }) => items.length ? (
     <div className={'okp-grp ' + cls}><div className="okp-gh">{label} <b>{items.length}</b></div>
       <ul>{items.slice(0, 8).map((x, i) => <li key={k + i}>{x}</li>)}{items.length > 8 ? <li className="okp-more">და კიდევ {items.length - 8}</li> : null}</ul></div>
@@ -518,6 +660,7 @@ function OknPreview({ pv, onApply, onCancel }) {
           <List k="a" items={pv.add} cls="add" label="დაემატება"/>
           <List k="c" items={pv.chg} cls="chg" label="შეიცვლება"/>
           <List k="d" items={pv.del} cls="del" label="წაიშლება"/>
+          <List k="k" items={kb.map(t => '„' + (t.length > 110 ? t.slice(0, 108) + '…' : t) + '“')} cls="kb" label="AI ცოდნაში დაემატება (ტექსტი)"/>
           {pv.warn.length ? <div className="okp-grp warn"><div className="okp-gh">გაფრთხილება <b>{pv.warn.length}</b></div><ul>{pv.warn.slice(0, 6).map((x, i) => <li key={'w' + i}>{x}</li>)}</ul></div> : null}
         </div>
       </>)}
@@ -539,7 +682,7 @@ function OknBar({ tab, admin, toast }) {
   const last = vers[0];
   const edited = cur && JSON.stringify(okSnap(tab)) !== JSON.stringify(cur.data);
   const pick = (e) => { const f = e.target.files && e.target.files[0]; e.target.value = ''; if (!f) return; okReadFile(f, tab).then(setPv); };
-  const apply = () => { okApply(pv); toast(pv.file + ' — გამოყენებულია · ' + pv.n + ' ჩანაწერი · ახალი ვერსია'); setPv(null); };
+  const apply = () => { okApply(pv); toast(pv.kbOnly ? pv.file + ' — ' + pv.n + ' ტექსტი დაემატა AI ცოდნაში' : pv.file + ' — გამოყენებულია · ' + pv.n + ' ჩანაწერი · ახალი ვერსია'); setPv(null); };
   const restore = (v) => { const snap = { data: okSnap(tab), cur: okn.cur[tab] }; okRestore(tab, v.id); toast('აღდგა ვერსია: ' + v.file, { undo: () => { okn.cur[tab] = snap.cur; okPut(tab, snap.data); okCommit(); } }); };
   const remove = (v) => {
     const snap = { ver: okn.ver[tab].slice(), cur: okn.cur[tab], data: okSnap(tab) };
@@ -564,7 +707,7 @@ function OknBar({ tab, admin, toast }) {
           <button className="tb-btn outline" aria-expanded={showVer} onClick={() => setShowVer(!showVer)}><Icon n="history" size={13}/> ვერსიები <b className="okn-n">{vers.length}</b></button>
         </div>
       </div>
-      <p className="okn-hint">CSV და JSON იკითხება რეალურად; XLSX, DOCX და PDF მიიღება სიმულირებული ამოღებით. გამოყენებამდე ნახავ, რა დაემატება, შეიცვლება ან წაიშლება.</p>
+      <p className="okn-hint">CSV, JSON, XLSX, DOCX და PDF იკითხება ბრაუზერში: ცხრილი ხდება ჩანაწერები, ჩვეულებრივი ტექსტი — AI ცოდნა. გამოყენებამდე ნახავ, რა დაემატება, შეიცვლება ან წაიშლება.</p>
       {pv ? <OknPreview pv={pv} onApply={apply} onCancel={() => setPv(null)}/> : null}
       {showVer ? (
         <div className="okv" role="list" aria-label="ვერსიების ისტორია">
@@ -599,7 +742,7 @@ function OkDocUpload({ tab, scope, admin, toast, label }) {
   const inp = useRfOk(null);
   const pick = (e) => { const f = e.target.files && e.target.files[0]; e.target.value = ''; if (!f) return; okReadFile(f, tab, scope).then(setPv); };
   return (<>
-    <input ref={inp} type="file" accept=".txt,.csv,.json,.docx,.pdf" className="sr-only" tabIndex={-1} aria-hidden="true" onChange={pick}/>
+    <input ref={inp} type="file" accept=".txt,.csv,.json,.docx,.xlsx,.xls,.pdf" className="sr-only" tabIndex={-1} aria-hidden="true" onChange={pick}/>
     <button className="tb-btn icon" disabled={!admin} onClick={() => inp.current && inp.current.click()} aria-label={label} data-tip={label}><Icon n="upload" size={14}/></button>
     {pv ? <div className="ok-docpv"><OknPreview pv={pv} onCancel={() => setPv(null)} onApply={() => { okApply(pv); toast(pv.file + ' — გამოყენებულია'); setPv(null); }}/></div> : null}
   </>);

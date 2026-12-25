@@ -484,7 +484,7 @@ function VcModesCard({ role }) {
 }
 
 // ---------------------------------------------------------------- Settings › AI knowledge
-const KB_SRC = { conv: { label: 'საუბრიდან', icon: 'waves' }, ticket: { label: 'თიქეთიდან', icon: 'list' }, manual: { label: 'ხელით', icon: 'pencil' } };
+const KB_SRC = { conv: { label: 'საუბრიდან', icon: 'waves' }, ticket: { label: 'თიქეთიდან', icon: 'list' }, manual: { label: 'ხელით', icon: 'pencil' }, doc: { label: 'ფაილიდან', icon: 'upload' } };
 function KnowledgePanel({ role, onToast }) {
   useVC();
   const admin = !role || role === 'Administrator';

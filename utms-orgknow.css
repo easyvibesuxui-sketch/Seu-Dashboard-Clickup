@@ -41,6 +41,7 @@
 .okp-grp.chg .okp-gh b{background:var(--sky-soft);color:var(--sky-ink);}
 .okp-grp.del .okp-gh b{background:var(--rose-soft);color:var(--rose-ink);}
 .okp-grp.warn .okp-gh b{background:var(--amber-soft);color:var(--amber-ink);}
+.okp-grp.kb .okp-gh b{background:var(--accent-soft);color:var(--accent-deep);}
 .okp-grp ul{margin:0;padding-left:16px;display:flex;flex-direction:column;gap:4px;font-size:12.5px;line-height:1.45;color:var(--ink-2);}
 .okp-more{list-style:none;margin-left:-16px;color:var(--muted);}
 .okp-err{display:flex;gap:8px;align-items:center;color:var(--rose-ink);font-size:13px;}

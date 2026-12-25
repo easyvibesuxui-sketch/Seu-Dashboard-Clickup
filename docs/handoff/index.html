@@ -4838,7 +4838,7 @@ td:first-child code{white-space:nowrap} img{max-width:100%} td img{width:24px;he
 <p><strong>Layout and components</strong></p>
 <ul>
 <li>Head card "ორგანიზაციის ცოდნა" (Organisation knowledge) "სტრუქტურა · ფუნქციები · მოვალეობები · სტრატეგია"; flow "ორგანიზაციის ცოდნა → თიქეთის AI" (Org knowledge → ticket AI); non-admin lock "მხოლოდ ნახვა. ცოდნას ტვირთავს და არედაქტირებს ადმინისტრატორი. …"; tabs with counts.</li>
-<li><code>OknBar</code> (<code>utms-orgknow.jsx:531-594</code>): last upload info, "ატვირთვა" (Upload; admin), "CSV შაბლონი" (CSV template), "ვერსიები &lt;n&gt;" (Versions) list with "აღდგენა" (Restore) and delete; hint "CSV და JSON იკითხება რეალურად; XLSX, DOCX და PDF მიიღება სიმულირებული ამოღებით. …" (CSV/JSON parsed for real; XLSX/DOCX/PDF simulated); upload preview <code>OknPreview</code> with "დაემატება / შეიცვლება / წაიშლება / გაფრთხილება" (Will be added / changed / deleted / Warnings), "გაუქმება" / "გამოყენება" (Apply).</li>
+<li><code>OknBar</code> (<code>utms-orgknow.jsx:531-594</code>): last upload info, "ატვირთვა" (Upload; admin), "CSV შაბლონი" (CSV template), "ვერსიები &lt;n&gt;" (Versions) list with "აღდგენა" (Restore) and delete; hint "CSV, JSON, XLSX, DOCX და PDF იკითხება ბრაუზერში: ცხრილი ხდება ჩანაწერები, ჩვეულებრივი ტექსტი — AI ცოდნა. …" (all five formats parsed in the browser; tables become rows, plain text becomes AI knowledge); upload preview <code>OknPreview</code> with "დაემატება / შეიცვლება / წაიშლება / გაფრთხილება" (Will be added / changed / deleted / Warnings), "გაუქმება" / "გამოყენება" (Apply).</li>
 <li>Card "ორგანიზაციული სტრუქტურა" (Organisational structure), sub "&lt;n&gt; ერთეული · საწყისი მონაცემები SSO-დან"; info; tools: search "ძებნა ერთეულით ან ხელმძღვანელით…", "ყველას ჩაშლა / ყველას ჩაკეცვა" (Expand / collapse all), "ფაკულტეტი / სამსახური" (Add faculty / service). Tree header "ერთეული / ხელმძღვანელი / თანამშრომლები (SSO)" (Unit / Head / Staff); rows with kind badge, source "SSO" / "ხელით დამატებული" (added manually), head or "ხელმძღვანელი არ არის" (No head), member avatars; actions add child ("დეპარტამენტის დამატება" / "ერთეულის დამატება"), edit ("სახელი, ხელმძღვანელი, გადატანა" (Name, head, move)), delete (warning that children move up one level).</li>
 <li>Inline form: "დასახელება" (Name), "ხელმძღვანელი" (Head), "ზედა ერთეული" / "მდებარეობა (გადატანა)" (Parent / Location (move)), "ტიპი" (Type: ფაკულტეტი / სამსახური) for roots; hint "იქნება დეპარტამენტი / ერთეული / ძირეული დონე" (Will be a department / unit / root level).</li>
 <li>Footer "ცვლილებები ინახება ამ ბრაუზერში (პროტოტიპი). …" + "SSO-დან თავიდან" (Rebuild from SSO).</li>
@@ -18721,7 +18721,7 @@ td:first-child code{white-space:nowrap} img{max-width:100%} td img{width:24px;he
 </ul>
 <h3 id="ch11-orgknowledgeversion">OrgKnowledgeVersion</h3>
 <p>Source: <code>utms-orgknow.jsx:104-121 (store, seed versions)</code>; <code>utms-orgknow.jsx:444-474 (okReadFile, okApply, okRestore)</code>; <code>utms-orgknow.jsx:304-309 (OK_COLS)</code></p>
-<p>Each import of a tab (structure · units · people · strategy) becomes a version; one is current per tab and older ones can be restored. Upload accepts CSV/JSON (parsed) and XLSX/XLS/DOCX/DOC/PDF (extraction SIMULATED from a template, <code>sim: true</code>). The preview (add/chg/del/warn lists) is shown before apply.</p>
+<p>Each import of a tab (structure · units · people · strategy) becomes a version; one is current per tab and older ones can be restored. Upload accepts CSV/JSON and XLSX/XLS/DOCX/PDF, all parsed in the browser (SheetJS, mammoth, pdf.js); tables map to rows like CSV, plain paragraphs become AI-knowledge entries (<code>kb</code>, applied with <code>src: 'doc'</code>). <code>.doc</code> is refused with an error. Older versions may still carry <code>sim: true</code> from the earlier simulated import. The preview (add/chg/del/warn lists) is shown before apply.</p>
 <table>
 <thead>
 <tr class="header">
@@ -20026,7 +20026,7 @@ td:first-child code{white-space:nowrap} img{max-width:100%} td img{width:24px;he
 <h2 id="ch12-files-and-extraction">Files and extraction</h2>
 <ul>
 <li>Task attachments: <code>multipart/form-data</code>, stored in object storage, downloaded through short-lived signed URLs. Keep version history (<code>ver</code>, <code>history[]</code>).</li>
-<li>Org knowledge imports accept CSV and JSON (parsed synchronously) and XLSX / XLS / DOCX / DOC / PDF (the prototype only <em>simulates</em> extraction, <code>OK_SIM</code> utms-orgknow.jsx:443; the server runs a real extraction job). Imports always produce a preview (<code>add</code>, <code>chg</code>, <code>del</code>, <code>warn</code>) that an Administrator applies; applying creates a version that can be restored.</li>
+<li>Org knowledge imports accept CSV and JSON (parsed synchronously) and XLSX / XLS / DOCX / PDF (the prototype parses them in the browser, <code>okReadDoc</code> in utms-orgknow.jsx; production should run the same extraction on the server, plus OCR for scanned PDFs). Imports always produce a preview (<code>add</code>, <code>chg</code>, <code>del</code>, <code>warn</code>) that an Administrator applies; applying creates a version that can be restored.</li>
 <li>Backups: JSON file <code>{format:'utms-backup', version:1, user, kind, createdAt, counts, items}</code>; uploads are validated for format, item shape and owner (utms-share.jsx:451-473).</li>
 </ul>
 <h2 id="ch12-endpoints">Endpoints</h2>
@@ -22097,7 +22097,7 @@ td:first-child code{white-space:nowrap} img{max-width:100%} td img{width:24px;he
 </tr>
 <tr class="even">
 <td>Org knowledge file extraction</td>
-<td>CSV, JSON and TXT are really read with <code>FileReader</code>. XLSX, XLS, DOCX, DOC and PDF are <strong>not read</strong>: the code returns template rows plus a row marked „(სიმულაცია)“ (simulation). The preview still says „AI-მ იპოვა N ჩანაწერი“ (AI found N records) and shows the notice „პროტოტიპი: XLSX / DOCX / PDF ფაილის შინაარსს რეალურად არ კითხულობს …“ (prototype: does not actually read XLSX/DOCX/PDF content). Versions are stored in <code>localStorage['utms.okn.v1']</code></td>
+<td>CSV, JSON and TXT are read with <code>FileReader</code>. XLSX/XLS (SheetJS), DOCX (mammoth) and PDF (pdf.js text layer) are parsed in the browser; the libraries load from a CDN on first use. Tables map to rows like CSV; plain paragraphs become AI-knowledge entries; damaged files, old <code>.doc</code>, unrecognised columns and scanned PDFs without text show an error. Versions are stored in <code>localStorage['utms.okn.v1']</code>. Sample files: <code>docs/samples/</code></td>
 <td><code>utms-orgknow.jsx:443-468</code> (<code>OK_SIM</code>, <code>okReadFile</code>), <code>utms-orgknow.jsx:469-475</code> (apply / restore), <code>utms-orgknow.jsx:514</code> (notice), <code>utms-orgknow.jsx:567</code> (hint), <code>utms-orgknow.jsx:17</code> (key)</td>
 <td>Server-side parsing (spreadsheet, Word, PDF with OCR), model-based extraction into units, duties and strategy rows, validation and the same diff preview, versioned storage with audit, upload permissions</td>
 </tr>

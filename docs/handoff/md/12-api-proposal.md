@@ -125,7 +125,7 @@ The prototype synchronises views with window events (`utms:nread`, `utms:share`,
 ## Files and extraction
 
 - Task attachments: `multipart/form-data`, stored in object storage, downloaded through short-lived signed URLs. Keep version history (`ver`, `history[]`).
-- Org knowledge imports accept CSV and JSON (parsed synchronously) and XLSX / XLS / DOCX / DOC / PDF (the prototype only *simulates* extraction, `OK_SIM` utms-orgknow.jsx:443; the server runs a real extraction job). Imports always produce a preview (`add`, `chg`, `del`, `warn`) that an Administrator applies; applying creates a version that can be restored.
+- Org knowledge imports accept CSV and JSON (parsed synchronously) and XLSX / XLS / DOCX / PDF (the prototype parses them in the browser, `okReadDoc` in utms-orgknow.jsx; production should run the same extraction on the server, plus OCR for scanned PDFs). Imports always produce a preview (`add`, `chg`, `del`, `warn`) that an Administrator applies; applying creates a version that can be restored.
 - Backups: JSON file `{format:'utms-backup', version:1, user, kind, createdAt, counts, items}`; uploads are validated for format, item shape and owner (utms-share.jsx:451-473).
 
 ## Endpoints

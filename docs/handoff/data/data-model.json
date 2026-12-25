@@ -2630,7 +2630,7 @@
     "OrgKnowledgeVersion": {
       "group": "Org knowledge",
       "proposed": false,
-      "description": "Each import of a tab (structure · units · people · strategy) becomes a version; one is current per tab and older ones can be restored. Upload accepts CSV/JSON (parsed) and XLSX/XLS/DOCX/DOC/PDF (extraction SIMULATED from a template, `sim: true`). The preview (add/chg/del/warn lists) is shown before apply.",
+      "description": "Each import of a tab (structure · units · people · strategy) becomes a version; one is current per tab and older ones can be restored. Upload accepts CSV/JSON and XLSX/XLS/DOCX/PDF, all parsed in the browser (SheetJS, mammoth, pdf.js); tables map to rows like CSV, plain paragraphs become AI-knowledge entries (`kb`, applied with `src: 'doc'`). `.doc` is refused with an error. Older versions may still carry `sim: true` from the earlier simulated import. The preview (add/chg/del/warn lists) is shown before apply.",
       "sources": [
         "utms-orgknow.jsx:104-121 (store, seed versions)",
         "utms-orgknow.jsx:444-474 (okReadFile, okApply, okRestore)",
