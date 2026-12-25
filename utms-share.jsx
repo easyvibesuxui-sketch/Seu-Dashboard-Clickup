@@ -1128,7 +1128,7 @@ function ShCtlCard({ onToast, onBackup }) {
   const send = () => { if (!sel) return; if (shCtlReq(sel)) { toast('მოთხოვნა გაეგზავნა — ' + shName(sel) + '. მართვა ჩაირთვება, როცა დაეთანხმება.'); setAdding(false); } };
   return (
     <div className="card sh-card">
-      <SecHead title="ანგარიშები, რომლებსაც ვმართავ" sub="მართვა = ბექაფი, აღდგენა და ჟურნალი. ჩაირთვება ანგარიშის მფლობელის დასტურით — ნებისმიერ მხარეს შეუძლია ნებისმიერ დროს შეწყვიტოს"/>
+      <SecHead title="ანგარიშები, რომლებსაც ვმართავ" sub="ბექაფი, აღდგენა, ჟურნალი — მფლობელის დასტურით; ორივე მხარეს შეუძლია შეწყვეტა"/>
       <div className="card-b sh-list">
         {mine.length === 0 && over.length === 0 && !adding && <p className="sh-hint">ჯერ სხვა ანგარიშს არ მართავ. დაამატე ანგარიში — მისი ბექაფი და აღდგენა გამოჩნდება „ბექაფის“ ჩანართში.</p>}
         {mine.map(k => { const pend = k.status === 'pending'; return (

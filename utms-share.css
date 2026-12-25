@@ -189,6 +189,10 @@
 .sh-bk-acc .sh-hint{flex:1 1 220px;}
 .sh-ctl .tx b{font-size:13.5px;}
 .sh-ctl.pend{border-style:dashed;}
+/* section heads: a long note wraps under/next to the title instead of squeezing the title onto three lines */
+.sh-card > .card-h h3{flex:none;max-width:100%;}
+.sh-card > .card-h .sub{white-space:normal;text-align:right;min-width:0;}
+@media (max-width:720px){ .sh-card > .card-h{flex-wrap:wrap;} .sh-card > .card-h .sub{text-align:left;} }
 
 @media (max-width:720px){
   .sh-whose{width:100%;}
