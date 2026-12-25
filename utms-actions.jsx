@@ -207,7 +207,7 @@ const TaskActionDialog = ({ kind, t, rights, onClose, onDone, onToast }) => {
               <div className="ta-warn sh-warn">
                 <span className="ic"><Icon n="users" size={15}/></span>
                 <div><b>ეს ჩანაწერი სხვის ანგარიშშია — {accName}</b>
-                  <span>ჩანაწერი არ წაიშლება: გამოჩნდება „წაშლის მოლოდინში“ და {accName} მიიღებს შეტყობინებას. დადასტურების შემდეგ გადავა ნაგავში, უარყოფის შემდეგ დაბრუნდება.</span></div>
+                  <span>ჩანაწერი არ წაიშლება: გამოჩნდება „წაშლის მოლოდინში“ და {accName} მიიღებს შეტყობინებას. დადასტურების შემდეგ გადავა წაშლილებში, უარყოფის შემდეგ დაბრუნდება.</span></div>
               </div>
             ) : (
             <div className="ta-warn">

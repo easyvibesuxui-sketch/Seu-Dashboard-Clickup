@@ -859,7 +859,7 @@ Sharing journal ('ჟურნალი' tab), capped at 300 entries.
 | `id` | string | yes | `g<seq>` | g5 |
 | `at` | string (display) | yes |  | 14.01.2026 · 10:40 |
 | `who` | string → User.id | yes |  | u2 |
-| `act` | enum | yes | create 'შექმნა' · edit 'შეცვალა' · delreq 'ითხოვს წაშლას' · approve 'დაადასტურა წაშლა' · reject 'უარყო წაშლა' · cancel 'გააუქმა წაშლის მოთხოვნა' · delete 'წაშალა (ნაგავში)' · restore 'აღადგინა ნაგვიდან' · invite 'გაგზავნა მოწვევა' · accept 'მიიღო მოწვევა' · decline 'უარყო მოწვევა' · stop 'შეწყვიტა გაზიარება' · grant 'შეცვალა წვდომა' · ask 'ითხოვს სამუშაოს ნახვას' · backup 'შექმნა ბექაფი' · download 'ჩამოტვირთა ბექაფი (JSON)' · restorebk 'აღადგინა ბექაფიდან' | delreq |
+| `act` | enum | yes | create 'შექმნა' · edit 'შეცვალა' · delreq 'ითხოვს წაშლას' · approve 'დაადასტურა წაშლა' · reject 'უარყო წაშლა' · cancel 'გააუქმა წაშლის მოთხოვნა' · delete 'გადაიტანა წაშლილებში' · restore 'აღადგინა წაშლილებიდან' · invite 'გაგზავნა მოწვევა' · accept 'მიიღო მოწვევა' · decline 'უარყო მოწვევა' · stop 'შეწყვიტა გაზიარება' · grant 'შეცვალა წვდომა' · ask 'ითხოვს სამუშაოს ნახვას' · backup 'შექმნა ბექაფი' · download 'ჩამოტვირთა ბექაფი (JSON)' · restorebk 'აღადგინა ბექაფიდან' | delreq |
 | `acc` | string → User.id | no | account affected | u1 |
 | `uid` | string → Task.uid | no |  | ADM-2026-0073 |
 | `title` | string | no | task title copy | ახალი თანამშრომლების ონბორდინგის გეგმა |

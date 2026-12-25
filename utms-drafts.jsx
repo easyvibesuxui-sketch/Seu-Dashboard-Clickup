@@ -263,7 +263,7 @@ const DraftsView = ({ onNav, onToast }) => {
       const res = shDelete(t, 'პროექტი წაიშალა');
       setBump(b => b + 1);
       if (res.pending) { onToast(`${t.uid} — წაშლის მოთხოვნა გაიგზავნა · დასტური: ${userById(res.to).name}. ჩანაწერი რჩება, სანამ არ დაადასტურებს`, { undo: () => { shCancelReq(t.uid); setBump(b => b + 1); } }); return; }
-      onToast(`${t.uid} წაიშალა პროექტებიდან — ნაგავშია`, { undo: () => { shRestore(t.uid); setBump(b => b + 1); } });
+      onToast(`${t.uid} წაიშალა პროექტებიდან — წაშლილებშია`, { undo: () => { shRestore(t.uid); setBump(b => b + 1); } });
       return;
     }
     setRemoved(r => [...r, t.uid]); onToast(`${t.uid} წაიშალა პროექტებიდან`);

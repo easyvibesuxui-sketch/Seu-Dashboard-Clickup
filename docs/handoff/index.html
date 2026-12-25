@@ -1119,7 +1119,7 @@ td:first-child code{white-space:nowrap} img{max-width:100%} td img{width:24px;he
 <li>Changes mutate the in-memory <code>AI_POLICY</code> object; nothing is persisted. The footer says changes are written to the audit log (line 544). Only actions that raise a toast reach the system log (see 04-business-rules.md, audit section), so source and target edits are not logged.</li>
 </ul>
 <h2 id="ch02-shared-access-and-the-assistant">Shared access and the assistant</h2>
-<p>Settings › „წვდომა და ასისტენტი“ (access and assistant) is a personal setting for every user regardless of role (utms-share.jsx:4, utms-settings.jsx:163, panel utms-share.jsx:1016-1057). Tabs: „ხალხი და წვდომა“ (people and access), „წაშლის დასტური და ნაგავი“ (delete approval and trash), „ჟურნალი“ (log), „ბექაფი“ (backup) (utms-share.jsx:626-631).</p>
+<p>Settings › „წვდომა და ასისტენტი“ (access and assistant) is a personal setting for every user regardless of role (utms-share.jsx:4, utms-settings.jsx:163, panel utms-share.jsx:1016-1057). Tabs: „ხალხი და წვდომა“ (people and access), „წაშლის დასტური და წაშლილები“ (delete approval and trash), „ჟურნალი“ (log), „ბექაფი“ (backup) (utms-share.jsx:626-631).</p>
 <p>A share link between two people has a kind (<code>assistant</code> or <code>custom</code>), a status (<code>pending</code>, <code>active</code>, <code>ended</code>), a per-person visibility flag <code>see[uid]</code> and a per-person edit flag <code>edit[uid]</code> (utms-share.jsx:241-242). Per person the user sets three switches (utms-share.jsx:675-677, :768-773):</p>
 <table>
 <thead>
@@ -1172,12 +1172,12 @@ td:first-child code{white-space:nowrap} img{max-width:100%} td img{width:24px;he
 <p>Flow (utms-share.jsx:355-405):</p>
 <ol type="1">
 <li>Request: sets <code>pendingDel = {by, at, reason}</code>, the record stays in all views with the mark „წაშლის მოლოდინში“ (awaiting deletion), the owner gets a notification with approve/reject buttons (lines 355-365, 521-522, 586-596).</li>
-<li>Owner approves („დადასტურება“): the record is soft-deleted with reason „დადასტურებული წაშლა — &lt;reason&gt;“ (confirmed deletion), <code>deleted.approvedBy</code> is set, toast „&lt;uid&gt; — წაშლა დადასტურდა, ნაგავშია 30 დღე“ (deletion confirmed, in trash for 30 days) (lines 371-381, 577).</li>
+<li>Owner approves („დადასტურება“): the record is soft-deleted with reason „დადასტურებული წაშლა — &lt;reason&gt;“ (confirmed deletion), <code>deleted.approvedBy</code> is set, toast „&lt;uid&gt; — წაშლა დადასტურდა, 30 დღე აღდგენადია“ (deletion confirmed, restorable for 30 days) (lines 371-381, 577).</li>
 <li>Owner rejects („უარყოფა“): request cleared, toast „&lt;uid&gt; — წაშლა უარყოფილია, ჩანაწერი რჩება“ (deletion rejected, record stays) (lines 382-390, 576).</li>
 <li>Requester cancels („მოთხოვნის გაუქმება“): request cleared (lines 391-398, 579).</li>
 <li>Without approval needed, the delete is an immediate soft delete (lines 366-369).</li>
 </ol>
-<p>Delete dialog copy for another person's account (utms-actions.jsx:207-211): „ეს ჩანაწერი სხვის ანგარიშშია — &lt;name&gt;“ (this record is in someone else's account) and „ჩანაწერი არ წაიშლება: გამოჩნდება „წაშლის მოლოდინში“ და &lt;name&gt; მიიღებს შეტყობინებას. დადასტურების შემდეგ გადავა ნაგავში, უარყოფის შემდეგ დაბრუნდება.“ (the record is not deleted: it shows as awaiting deletion and the owner is notified; after approval it moves to trash, after rejection it returns). The confirm button becomes „წაშლის მოთხოვნის გაგზავნა“ (send delete request) (utms-actions.jsx:236).</p>
+<p>Delete dialog copy for another person's account (utms-actions.jsx:207-211): „ეს ჩანაწერი სხვის ანგარიშშია — &lt;name&gt;“ (this record is in someone else's account) and „ჩანაწერი არ წაიშლება: გამოჩნდება „წაშლის მოლოდინში“ და &lt;name&gt; მიიღებს შეტყობინებას. დადასტურების შემდეგ გადავა წაშლილებში, უარყოფის შემდეგ დაბრუნდება.“ (the record is not deleted: it shows as awaiting deletion and the owner is notified; after approval it moves to trash, after rejection it returns). The confirm button becomes „წაშლის მოთხოვნის გაგზავნა“ (send delete request) (utms-actions.jsx:236).</p>
 <p>Trash: the approvals tab lists deleted root records of the user's account with „დარჩა N დღე“ (N days left) and a restore button (utms-share.jsx:838-848). <code>SH_TRASH_DAYS = 30</code> (line 9); days left are computed from the fixed prototype date <code>GANTT_TODAY</code> (lines 406-410). No code purges records after 30 days. Restoring calls <code>undeleteTask</code>, which also restores direct children (utms-actions.jsx:62-66).</p>
 <h2 id="ch02-backup">Backup</h2>
 <p>Backup is per user and covers only that user's account items: root records whose account is the user, plus their children (<code>shAccountItems</code>, utms-share.jsx:413-417). Access settings are not part of a backup (the snapshot holds only items, lines 428-431).</p>
@@ -1233,7 +1233,7 @@ td:first-child code{white-space:nowrap} img{max-width:100%} td img{width:24px;he
 </tbody>
 </table>
 <p>File validation messages (utms-share.jsx:466-473): „ფაილი ვერ წაიკითხა — ეს არ არის JSON.“ (file unreadable, not JSON); „ეს არ არის UTMS-ის ბექაფის ფაილი (format: utms-backup).“ (not a UTMS backup file); „ფაილში ჩანაწერები დაზიანებულია — აღდგენა შეუძლებელია.“ (records damaged, restore impossible); „ეს ბექაფი სხვა მომხმარებლისაა (&lt;name&gt;). აღადგენ მხოლოდ საკუთარ ბექაფს.“ (this backup belongs to another user; you may restore only your own).</p>
-<p>The preview lists what will return („დაბრუნდება“), change („შეიცვლება ბექაფის ვერსიით“) and go to trash („გადავა ნაგავში (30 დღე აღდგენადია)“) and states „აღდგენა ეხება მხოლოდ შენს ანგარიშს.“ (restore affects only your account) (utms-share.jsx:941-945). Restore is disabled when nothing differs (line 949).</p>
+<p>The preview lists what will return („დაბრუნდება“), change („შეიცვლება ბექაფის ვერსიით“) and go to trash („გადავა წაშლილებში (30 დღე აღდგენადია)“) and states „აღდგენა ეხება მხოლოდ შენს ანგარიშს.“ (restore affects only your account) (utms-share.jsx:941-945). Restore is disabled when nothing differs (line 949).</p>
 <h2 id="ch02-role-switcher-in-the-prototype">Role switcher in the prototype</h2>
 <ul>
 <li>The current role is React state in <code>App</code>, default <code>'Administrator'</code>, not persisted (utms-app.jsx:42). It is also exposed as <code>window.UTMS_ROLE</code> for the voice assistant (line 43).</li>
@@ -2106,7 +2106,7 @@ td:first-child code{white-space:nowrap} img{max-width:100%} td img{width:24px;he
 <p>Not written to the task log: editing or deleting a comment (utms-task-panels.jsx:470-477), Bond's description append (utms-messenger-core.jsx:254-257).</p>
 <ol start="2" type="1">
 <li><p>System audit log (Settings › „სისტემური ჟურნალი“, utms-audit.jsx). It is seeded with 64 generated sample events (utms-audit.jsx:45-58). Real entries come from one hook: every toast is also an audit event, categorised by keyword (space, role, user, auth, task, settings, otherwise "UI action") with the actor fixed to u1 (utms-audit.jsx:62, :69-74; called from utms-app.jsx:131). Event fields: <code>id</code> (<code>EV-&lt;n&gt;</code>), <code>ts</code>, <code>cat</code>, <code>sev</code> (<code>info</code>, <code>warn</code>, <code>crit</code>), <code>action</code>, <code>obj</code>, <code>before</code>, <code>after</code>, <code>rev</code> (revertible), <code>actor</code>, <code>ip</code>, <code>dev</code>, <code>pinned</code>, <code>deleted</code>, and <code>hash</code>, an FNV-1a hash of the event id plus the previous event id (utms-audit.jsx:43, :53-54, :58, :62-63). Export columns: id, timestamp, severity, category, actor, action, object, ip, before, after, hash, as CSV or JSON (utms-audit.jsx:82-89). The panel offers pin („legal hold“), delete to a trash, restore, purge and "revert change" (utms-audit.jsx:197-213); retention and trash-purge settings (5/7/10 years or unlimited, 7/30/90 days) are component state only, nothing expires entries (utms-audit.jsx:165, :241-248). The panel has no role check. Because only toasts are logged, actions that change state without a toast (AI rights source and target edits, RBAC table edits, many card field edits) never reach this log.</p></li>
-<li><p>Shared-access log (Settings › „წვდომა და ასისტენტი“ › „ჟურნალი“). Entries <code>{id, at, who, act, acc, uid, title, to, note}</code>, capped at 300 (utms-share.jsx:210-214). Action labels (utms-share.jsx:191-209): „შექმნა“ (created), „შეცვალა“ (edited), „ითხოვს წაშლას“ (requests deletion), „დაადასტურა წაშლა“ (approved deletion), „უარყო წაშლა — ჩანაწერი დაბრუნდა“ (rejected deletion), „გააუქმა წაშლის მოთხოვნა“ (cancelled request), „წაშალა (ნაგავში)“ (deleted to trash), „აღადგინა ნაგვიდან“ (restored from trash), „გაგზავნა მოწვევა“ (sent invitation), „მიიღო მოწვევა“ (accepted), „უარყო მოწვევა“ (declined), „შეწყვიტა გაზიარება“ (stopped sharing), „შეცვალა წვდომა“ (changed access), „ითხოვს სამუშაოს ნახვას“ (asks to see work), „შექმნა ბექაფი“ (created backup), „ჩამოტვირთა ბექაფი (JSON)“ (downloaded backup), „აღადგინა ბექაფიდან“ (restored from backup). Filters: all, others in my account, my actions, access and backup (utms-share.jsx:856-867).</p></li>
+<li><p>Shared-access log (Settings › „წვდომა და ასისტენტი“ › „ჟურნალი“). Entries <code>{id, at, who, act, acc, uid, title, to, note}</code>, capped at 300 (utms-share.jsx:210-214). Action labels (utms-share.jsx:191-209): „შექმნა“ (created), „შეცვალა“ (edited), „ითხოვს წაშლას“ (requests deletion), „დაადასტურა წაშლა“ (approved deletion), „უარყო წაშლა — ჩანაწერი დაბრუნდა“ (rejected deletion), „გააუქმა წაშლის მოთხოვნა“ (cancelled request), „გადაიტანა წაშლილებში“ (deleted to trash), „აღადგინა წაშლილებიდან“ (restored from trash), „გაგზავნა მოწვევა“ (sent invitation), „მიიღო მოწვევა“ (accepted), „უარყო მოწვევა“ (declined), „შეწყვიტა გაზიარება“ (stopped sharing), „შეცვალა წვდომა“ (changed access), „ითხოვს სამუშაოს ნახვას“ (asks to see work), „შექმნა ბექაფი“ (created backup), „ჩამოტვირთა ბექაფი (JSON)“ (downloaded backup), „აღადგინა ბექაფიდან“ (restored from backup). Filters: all, others in my account, my actions, access and backup (utms-share.jsx:856-867).</p></li>
 </ol>
 <p><code>utms.md</code> says every action is written to the audit log. In the code the task log covers most task mutations, the system log covers toasts, and the share log covers sharing; the gaps are listed above.</p>
 <h2 id="ch04-notifications">Notifications</h2>
@@ -2347,7 +2347,7 @@ td:first-child code{white-space:nowrap} img{max-width:100%} td img{width:24px;he
 <td>utms-drafts.jsx:149</td>
 </tr>
 <tr class="odd">
-<td>„&lt;uid&gt; წაიშალა პროექტებიდან — ნაგავშია“ (with undo)</td>
+<td>„&lt;uid&gt; წაიშალა პროექტებიდან — წაშლილებშია“ (with undo)</td>
 <td>Deleted from projects, in trash.</td>
 <td>projects page</td>
 <td>utms-drafts.jsx:266</td>
@@ -3179,7 +3179,7 @@ td:first-child code{white-space:nowrap} img{max-width:100%} td img{width:24px;he
 <tr class="even">
 <td>access</td>
 <td><code>approvals</code></td>
-<td>წაშლის დასტური და ნაგავი</td>
+<td>წაშლის დასტური და წაშლილები</td>
 <td>Delete approvals and trash</td>
 <td><code>#/settings/access/approvals</code></td>
 <td><code>utms-share.jsx:628, 796-851</code></td>
@@ -3881,7 +3881,7 @@ td:first-child code{white-space:nowrap} img{max-width:100%} td img{width:24px;he
 <ul>
 <li>"&lt;uid&gt; გაიგზავნა დამტკიცებაზე" (sent for approval) (<code>utms-drafts.jsx:260</code>); "&lt;n&gt; დრაფტი გაიგზავნა დამტკიცებაზე" (n drafts sent for approval) (<code>:315</code>).</li>
 <li>"დაუსრულებელია — შეავსე &lt;n&gt; სავალდებულო ველი: &lt;fields&gt;" (Incomplete — fill n required fields: …) (<code>:365</code>).</li>
-<li>Delete: "&lt;uid&gt; — წაშლის მოთხოვნა გაიგზავნა · დასტური: &lt;name&gt;. ჩანაწერი რჩება, სანამ არ დაადასტურებს" (delete request sent · approver: name. The record stays until approved) with undo (<code>:265</code>); "&lt;uid&gt; წაიშალა პროექტებიდან — ნაგავშია" (deleted from projects — in trash) with undo (<code>:266</code>); fallback "&lt;uid&gt; წაიშალა პროექტებიდან" (<code>:269</code>).</li>
+<li>Delete: "&lt;uid&gt; — წაშლის მოთხოვნა გაიგზავნა · დასტური: &lt;name&gt;. ჩანაწერი რჩება, სანამ არ დაადასტურებს" (delete request sent · approver: name. The record stays until approved) with undo (<code>:265</code>); "&lt;uid&gt; წაიშალა პროექტებიდან — წაშლილებშია" (deleted from projects — in trash) with undo (<code>:266</code>); fallback "&lt;uid&gt; წაიშალა პროექტებიდან" (<code>:269</code>).</li>
 <li>"&lt;newUid&gt; შეიქმნა &lt;uid&gt;-ის ასლად" (created as a copy of uid) (<code>:277</code>).</li>
 </ul>
 <p><strong>Notes for developers</strong></p>
@@ -3993,7 +3993,7 @@ td:first-child code{white-space:nowrap} img{max-width:100%} td img{width:24px;he
 <li>Strategy: "სტრატეგიული კავშირი — &lt;code&gt;" / "სტრატეგიული კავშირი მოიხსნა" (Strategy link set / removed) (<code>utms-orgknow.jsx:1025</code>).</li>
 <li>Comments: "კომენტარი დამატებულია" (Comment added) (<code>utms-task-panels.jsx:449</code>), "კომენტარი წაშლილია" (Comment deleted) (<code>:475</code>), "კომენტარი განახლდა" (Comment updated) (<code>:488</code>). Download: "დემო ფაილი — ჩამოტვირთვა მიუწვდომელია" (Demo file — download unavailable) (<code>:333</code>).</li>
 <li>Actions: "&lt;uid&gt; შეიქმნა ასლად — სტატუსი „პროექტი“" (created as a copy — status "Draft") (<code>utms-actions.jsx:128</code>); "&lt;root&gt; გადავიდა არქივში — &lt;n&gt; ჩანაწერი" (moved to archive — n records) (<code>:132</code>); "&lt;root&gt; დაბრუნდა არქივიდან — &lt;n&gt; ჩანაწერი აქტიურია" (restored — n records active) (<code>:136</code>); "&lt;uid&gt; წაშლილია — &lt;n&gt; ჩანაწერი · აღდგენა არქივის „წაშლილი“ ჩანართიდან" (deleted — n records · restore from Archive › Deleted) (<code>:141, :144</code>); "&lt;uid&gt; — წაშლის მოთხოვნა გაიგზავნა · დასტური: &lt;name&gt;. ჩანაწერი რჩება, სანამ არ დაადასტურებს" (<code>:140</code>).</li>
-<li>Pending delete: "&lt;uid&gt; — წაშლა უარყოფილია, ჩანაწერი რჩება" (Delete rejected, record stays); "&lt;uid&gt; — წაშლა დადასტურდა, ნაგავშია 30 დღე" (Delete approved, in trash 30 days); "&lt;uid&gt; — წაშლის მოთხოვნა გაუქმდა" (Delete request cancelled) (<code>utms-share.jsx:576-579</code>). Deleted banner restore: "&lt;uid&gt; — ჩანაწერი აღდგა" (Record restored) (<code>utms-views.jsx:993</code>).</li>
+<li>Pending delete: "&lt;uid&gt; — წაშლა უარყოფილია, ჩანაწერი რჩება" (Delete rejected, record stays); "&lt;uid&gt; — წაშლა დადასტურდა, 30 დღე აღდგენადია" (Delete approved, restorable for 30 days); "&lt;uid&gt; — წაშლის მოთხოვნა გაუქმდა" (Delete request cancelled) (<code>utms-share.jsx:576-579</code>). Deleted banner restore: "&lt;uid&gt; — ჩანაწერი აღდგა" (Record restored) (<code>utms-views.jsx:993</code>).</li>
 <li>AI suggestion block: e.g. "&lt;uid&gt; — შემსრულებელი: &lt;name&gt;" (owner set), "ფორმულირება მიღებულია" (Wording accepted), "ვადა მიღებულია — &lt;date&gt;" (Due date accepted), "სტრატეგიული კავშირი შენახულია თიქეთზე" (Strategy link saved) (<code>utms-orgknow.jsx:885-893</code>).</li>
 </ul>
 <p><strong>Notes for developers</strong></p>
@@ -4196,7 +4196,7 @@ td:first-child code{white-space:nowrap} img{max-width:100%} td img{width:24px;he
 <p><strong>Toasts and messages</strong></p>
 <ul>
 <li>"ყველა შეტყობინება წაკითხულად მოინიშნა" (All notifications marked as read) (<code>utms-notifications.jsx:17</code>).</li>
-<li>Decisions: "&lt;uid&gt; — წაშლა უარყოფილია, ჩანაწერი რჩება"; "&lt;uid&gt; — წაშლა დადასტურდა, ნაგავშია 30 დღე"; "მოწვევა უარყოფილია" (Invitation declined); "მოწვევა მიღებულია — გაზიარება აქტიურია" (Invitation accepted — sharing active); "მოთხოვნა უარყოფილია" (Request declined); "დაეთანხმე — შენი სამუშაო ჩანს" (Agreed — your work is visible) (<code>utms-share.jsx:593-606</code>).</li>
+<li>Decisions: "&lt;uid&gt; — წაშლა უარყოფილია, ჩანაწერი რჩება"; "&lt;uid&gt; — წაშლა დადასტურდა, 30 დღე აღდგენადია"; "მოწვევა უარყოფილია" (Invitation declined); "მოწვევა მიღებულია — გაზიარება აქტიურია" (Invitation accepted — sharing active); "მოთხოვნა უარყოფილია" (Request declined); "დაეთანხმე — შენი სამუშაო ჩანს" (Agreed — your work is visible) (<code>utms-share.jsx:593-606</code>).</li>
 </ul>
 <p><strong>Notes for developers</strong></p>
 <ul>
@@ -4540,7 +4540,7 @@ td:first-child code{white-space:nowrap} img{max-width:100%} td img{width:24px;he
 </ul>
 <p><strong>Toasts and messages</strong></p>
 <ul>
-<li>"მოწვევა გაეგზავნა — &lt;name&gt;. წვდომა ჩაირთვება, როცა მიიღებს." (Invitation sent — access starts when accepted) (<code>:655</code>); "მოწვევა უარყოფილია — &lt;name&gt;" (<code>:717</code>); "მოწვევა მიღებულია — გაზიარება აქტიურია: &lt;name&gt;" (<code>:718</code>); "მოთხოვნა უარყოფილია" (<code>:726</code>); "დაეთანხმე — &lt;name&gt; ხედავს შენს სამუშაოს" (<code>:727</code>); "მოწვევა გაუქმდა — &lt;name&gt;" (<code>:759</code>); "გაზიარება შეწყდა — &lt;name&gt;" (<code>:763</code>); "&lt;name&gt; ხედავს შენს სამუშაოს" / "&lt;name&gt; ვეღარ ხედავს შენს სამუშაოს" (<code>:769</code>); "მოთხოვნა გაეგზავნა — &lt;name&gt;" / "მისი სამუშაო დაიმალა" (<code>:771</code>); "&lt;name&gt; შეძლებს შენს ანგარიშში შექმნას და რედაქტირებას" / "უფლება მოიხსნა — &lt;name&gt;" (<code>:773</code>); "დაცვა ჩართულია" / "დაცვა გამორთულია — სხვისი წაშლა პირდაპირ ნაგავში წავა" (<code>:788</code>); "პროტოტიპი: ახლა შესული ხარ როგორც &lt;name&gt;" (<code>:1037</code>).</li>
+<li>"მოწვევა გაეგზავნა — &lt;name&gt;. წვდომა ჩაირთვება, როცა მიიღებს." (Invitation sent — access starts when accepted) (<code>:655</code>); "მოწვევა უარყოფილია — &lt;name&gt;" (<code>:717</code>); "მოწვევა მიღებულია — გაზიარება აქტიურია: &lt;name&gt;" (<code>:718</code>); "მოთხოვნა უარყოფილია" (<code>:726</code>); "დაეთანხმე — &lt;name&gt; ხედავს შენს სამუშაოს" (<code>:727</code>); "მოწვევა გაუქმდა — &lt;name&gt;" (<code>:759</code>); "გაზიარება შეწყდა — &lt;name&gt;" (<code>:763</code>); "&lt;name&gt; ხედავს შენს სამუშაოს" / "&lt;name&gt; ვეღარ ხედავს შენს სამუშაოს" (<code>:769</code>); "მოთხოვნა გაეგზავნა — &lt;name&gt;" / "მისი სამუშაო დაიმალა" (<code>:771</code>); "&lt;name&gt; შეძლებს შენს ანგარიშში შექმნას და რედაქტირებას" / "უფლება მოიხსნა — &lt;name&gt;" (<code>:773</code>); "დაცვა ჩართულია" / "დაცვა გამორთულია — სხვისი წაშლა პირდაპირ წაშლილებში წავა" (<code>:788</code>); "პროტოტიპი: ახლა შესული ხარ როგორც &lt;name&gt;" (<code>:1037</code>).</li>
 </ul>
 <p><strong>Notes for developers</strong></p>
 <ul>
@@ -4565,7 +4565,7 @@ td:first-child code{white-space:nowrap} img{max-width:100%} td img{width:24px;he
 <ul>
 <li>Card "წაშლის მოთხოვნები ჩემს ანგარიშში" (Delete requests in my account), sub "&lt;n&gt; ელოდება შენს გადაწყვეტილებას" (n await your decision) / "ახალი მოთხოვნა არ არის" (No new requests); items: UID + title link, "ითხოვს &lt;name&gt; · &lt;time&gt; — &lt;reason&gt;" (requested by …), "უარყოფა" (Reject) / "დადასტურება" (Approve).</li>
 <li>Card "ჩემი გაგზავნილი მოთხოვნები" (My sent requests, if any): "დასტური: &lt;owner&gt; · &lt;time&gt;", "მოთხოვნის გაუქმება" (Cancel request).</li>
-<li>Card "ნაგავი" (Trash) "ჩემი ანგარიშის წაშლილი ჩანაწერები — აღდგენადია 30 დღე" (Deleted records of my account — restorable 30 days): "წაშალა &lt;name&gt; · დაადასტურა &lt;name&gt; · &lt;date&gt; · დარჩა &lt;n&gt; დღე" (deleted by · approved by · date · n days left), "აღდგენა" (Restore).</li>
+<li>Card "წაშლილები" (Deleted) "ჩემი ანგარიშის წაშლილი ჩანაწერები — აღდგენადია 30 დღე" (Deleted records of my account — restorable 30 days): "წაშალა &lt;name&gt; · დაადასტურა &lt;name&gt; · &lt;date&gt; · დარჩა &lt;n&gt; დღე" (deleted by · approved by · date · n days left), "აღდგენა" (Restore).</li>
 </ul>
 <p><strong>Data shown</strong></p>
 <ul>
@@ -4581,11 +4581,11 @@ td:first-child code{white-space:nowrap} img{max-width:100%} td img{width:24px;he
 </ul>
 <p><strong>Empty / error / loading</strong></p>
 <ul>
-<li>"როცა ვინმე შენს ანგარიშში ჩანაწერს წაშლის, ის აქ გამოჩნდება — ჩანაწერი მანამდე რჩება ადგილზე." (When someone deletes a record in your account it appears here; the record stays until then) (<code>:817</code>); "ნაგავი ცარიელია." (Trash is empty) (<code>:841</code>).</li>
+<li>"როცა ვინმე შენს ანგარიშში ჩანაწერს წაშლის, ის აქ გამოჩნდება — ჩანაწერი მანამდე რჩება ადგილზე." (When someone deletes a record in your account it appears here; the record stays until then) (<code>:817</code>); "წაშლილი ჩანაწერი არ არის." (No deleted records) (<code>:841</code>).</li>
 </ul>
 <p><strong>Toasts and messages</strong></p>
 <ul>
-<li>"&lt;uid&gt; — წაშლა უარყოფილია, ჩანაწერი რჩება" (<code>:820</code>); "&lt;uid&gt; — წაშლა დადასტურდა, ნაგავშია 30 დღე" (<code>:821</code>); "&lt;uid&gt; — წაშლის მოთხოვნა გაუქმდა" (<code>:832</code>); "&lt;uid&gt; — აღდგა ნაგვიდან" (Restored from trash) (<code>:844</code>).</li>
+<li>"&lt;uid&gt; — წაშლა უარყოფილია, ჩანაწერი რჩება" (<code>:820</code>); "&lt;uid&gt; — წაშლა დადასტურდა, 30 დღე აღდგენადია" (<code>:821</code>); "&lt;uid&gt; — წაშლის მოთხოვნა გაუქმდა" (<code>:832</code>); "&lt;uid&gt; — აღდგა წაშლილებიდან" (Restored from trash) (<code>:844</code>).</li>
 </ul>
 <p><strong>Notes for developers</strong></p>
 <ul>
@@ -4614,7 +4614,7 @@ td:first-child code{white-space:nowrap} img{max-width:100%} td img{width:24px;he
 </ul>
 <p><strong>Data shown</strong></p>
 <ul>
-<li><code>SH.log</code> entries involving me; actions <code>SH_ACTS</code> (<code>utms-share.jsx:191-…</code>), e.g. "შექმნა" (created), "შეცვალა" (edited), "ითხოვს წაშლას" (requests deletion), "დაადასტურა წაშლა" (approved deletion), "უარყო წაშლა — ჩანაწერი დაბრუნდა" (rejected deletion), "გააუქმა წაშლის მოთხოვნა" (cancelled request), "წაშალა (ნაგავში)" (deleted to trash), "აღადგინა ნაგვიდან" (restored), "გაგზავნა მოწვევა" (sent invitation).</li>
+<li><code>SH.log</code> entries involving me; actions <code>SH_ACTS</code> (<code>utms-share.jsx:191-…</code>), e.g. "შექმნა" (created), "შეცვალა" (edited), "ითხოვს წაშლას" (requests deletion), "დაადასტურა წაშლა" (approved deletion), "უარყო წაშლა — ჩანაწერი დაბრუნდა" (rejected deletion), "გააუქმა წაშლის მოთხოვნა" (cancelled request), "გადაიტანა წაშლილებში" (deleted to trash), "აღადგინა წაშლილებიდან" (restored), "გაგზავნა მოწვევა" (sent invitation).</li>
 </ul>
 <p><strong>Actions</strong></p>
 <ul>
@@ -4655,7 +4655,7 @@ td:first-child code{white-space:nowrap} img{max-width:100%} td img{width:24px;he
 <ul>
 <li>Card "ბექაფი" (Backup) "ჩემი ანგარიშის ჩანაწერები — ამოცანები, პროექტები, დრაფტები, AI თიქეთები" (My account's records — tasks, projects, drafts, AI tickets): switch "ავტომატური ყოველდღიური ბექაფი" (Automatic daily backup, "ყოველ ღამე 03:00-ზე; ინახება ბოლო 14 ასლი." (every night at 03:00; last 14 kept)); "ახლა ანგარიშში" (In the account now) counts; "JSON ფაილიდან აღდგენა" (Restore from JSON file), "ბექაფის შექმნა ახლა" (Back up now).</li>
 <li>Card "ბექაფების სია" (Backups) "&lt;n&gt; ასლი · აღდგენა ყოველთვის წინასწარი ნახვით და დასტურით" (n copies · restore always with preview and confirmation): kind badge ("ავტომატური" (Automatic), "ხელით" (Manual), "აღდგენამდე" (Pre-restore), "ფაილიდან" (From file)), timestamp, counts, "JSON" download, "აღდგენა" (Restore).</li>
-<li>Restore dialog "აღდგენა ბექაფიდან" (Restore from backup): "რა შეიცვლება" (What will change) before → after counts for "ამოცანები" (Tasks), "პროექტები / დრაფტები" (Projects / drafts), "AI თიქეთები"; lists "დაბრუნდება" (Will return), "შეიცვლება ბექაფის ვერსიით" (Will be replaced), "გადავა ნაგავში (30 დღე აღდგენადია)" (Moves to trash); note that the current state is saved as "აღდგენამდე" first; "გაუქმება" / "აღდგენის დადასტურება" (Confirm restore). Focus-trapped; Esc closes.</li>
+<li>Restore dialog "აღდგენა ბექაფიდან" (Restore from backup): "რა შეიცვლება" (What will change) before → after counts for "ამოცანები" (Tasks), "პროექტები / დრაფტები" (Projects / drafts), "AI თიქეთები"; lists "დაბრუნდება" (Will return), "შეიცვლება ბექაფის ვერსიით" (Will be replaced), "გადავა წაშლილებში (30 დღე აღდგენადია)" (Moves to trash); note that the current state is saved as "აღდგენამდე" first; "გაუქმება" / "აღდგენის დადასტურება" (Confirm restore). Focus-trapped; Esc closes.</li>
 </ul>
 <p><strong>Data shown</strong></p>
 <ul>
@@ -5277,7 +5277,7 @@ td:first-child code{white-space:nowrap} img{max-width:100%} td img{width:24px;he
 </ul>
 <p><strong>Empty / error / loading</strong></p>
 <ul>
-<li>"სანაგვე ცარიელია" (Trash empty), "შენახული ჩანაწერი არ არის — გახსენი მოვლენა და დააჭირე „შენახვა“" (No saved entries — open an event and press "Save"), "ფილტრს შესაბამისი ჩანაწერი არ მოიძებნა" (No entries match the filter) (<code>:402</code>).</li>
+<li>"წაშლილი ჩანაწერი არ არის" (No deleted records), "შენახული ჩანაწერი არ არის — გახსენი მოვლენა და დააჭირე „შენახვა“" (No saved entries — open an event and press "Save"), "ფილტრს შესაბამისი ჩანაწერი არ მოიძებნა" (No entries match the filter) (<code>:402</code>).</li>
 </ul>
 <p><strong>Toasts and messages</strong> (logged silently, not re-audited)</p>
 <ul>
@@ -14259,7 +14259,7 @@ td:first-child code{white-space:nowrap} img{max-width:100%} td img{width:24px;he
 <td><code>ShAccessPanel</code></td>
 <td>1016</td>
 <td><code>.okn.sh</code>, <code>.okn-head</code>, <code>.sh-intro</code>, <code>.okn-tabs[role=tablist]</code></td>
-<td>Settings › „წვდომა და ასისტენტი“ (access and assistant). Tabs <code>SH_TABS</code> (<code>utms-share.jsx:626-631</code>): „ხალხი და წვდომა“ (people and access), „წაშლის დასტური და ნაგავი“ (delete approval and trash), „ჟურნალი“ (log), „ბექაფი“ (backup). Also holds the prototype act-as <code>USelect</code> (<code>utms-share.jsx:1037</code>)</td>
+<td>Settings › „წვდომა და ასისტენტი“ (access and assistant). Tabs <code>SH_TABS</code> (<code>utms-share.jsx:626-631</code>): „ხალხი და წვდომა“ (people and access), „წაშლის დასტური და წაშლილები“ (delete approval and trash), „ჟურნალი“ (log), „ბექაფი“ (backup). Also holds the prototype act-as <code>USelect</code> (<code>utms-share.jsx:1037</code>)</td>
 </tr>
 <tr class="even">
 <td><code>ShPeopleTab</code></td>
@@ -18014,7 +18014,7 @@ td:first-child code{white-space:nowrap} img{max-width:100%} td img{width:24px;he
 <td><code>act</code></td>
 <td>enum</td>
 <td>yes</td>
-<td>create 'შექმნა' · edit 'შეცვალა' · delreq 'ითხოვს წაშლას' · approve 'დაადასტურა წაშლა' · reject 'უარყო წაშლა' · cancel 'გააუქმა წაშლის მოთხოვნა' · delete 'წაშალა (ნაგავში)' · restore 'აღადგინა ნაგვიდან' · invite 'გაგზავნა მოწვევა' · accept 'მიიღო მოწვევა' · decline 'უარყო მოწვევა' · stop 'შეწყვიტა გაზიარება' · grant 'შეცვალა წვდომა' · ask 'ითხოვს სამუშაოს ნახვას' · backup 'შექმნა ბექაფი' · download 'ჩამოტვირთა ბექაფი (JSON)' · restorebk 'აღადგინა ბექაფიდან'</td>
+<td>create 'შექმნა' · edit 'შეცვალა' · delreq 'ითხოვს წაშლას' · approve 'დაადასტურა წაშლა' · reject 'უარყო წაშლა' · cancel 'გააუქმა წაშლის მოთხოვნა' · delete 'გადაიტანა წაშლილებში' · restore 'აღადგინა წაშლილებიდან' · invite 'გაგზავნა მოწვევა' · accept 'მიიღო მოწვევა' · decline 'უარყო მოწვევა' · stop 'შეწყვიტა გაზიარება' · grant 'შეცვალა წვდომა' · ask 'ითხოვს სამუშაოს ნახვას' · backup 'შექმნა ბექაფი' · download 'ჩამოტვირთა ბექაფი (JSON)' · restorebk 'აღადგინა ბექაფიდან'</td>
 <td>delreq</td>
 </tr>
 <tr class="odd">

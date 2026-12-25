@@ -242,7 +242,7 @@ Administrator management screen behaviour (utms-groups.jsx:430-548):
 
 ## Shared access and the assistant
 
-Settings › „წვდომა და ასისტენტი“ (access and assistant) is a personal setting for every user regardless of role (utms-share.jsx:4, utms-settings.jsx:163, panel utms-share.jsx:1016-1057). Tabs: „ხალხი და წვდომა“ (people and access), „წაშლის დასტური და ნაგავი“ (delete approval and trash), „ჟურნალი“ (log), „ბექაფი“ (backup) (utms-share.jsx:626-631).
+Settings › „წვდომა და ასისტენტი“ (access and assistant) is a personal setting for every user regardless of role (utms-share.jsx:4, utms-settings.jsx:163, panel utms-share.jsx:1016-1057). Tabs: „ხალხი და წვდომა“ (people and access), „წაშლის დასტური და წაშლილები“ (delete approval and trash), „ჟურნალი“ (log), „ბექაფი“ (backup) (utms-share.jsx:626-631).
 
 A share link between two people has a kind (`assistant` or `custom`), a status (`pending`, `active`, `ended`), a per-person visibility flag `see[uid]` and a per-person edit flag `edit[uid]` (utms-share.jsx:241-242). Per person the user sets three switches (utms-share.jsx:675-677, :768-773):
 
@@ -281,12 +281,12 @@ Which delete button is offered (`shDelRight`, utms-share.jsx:345-354, used by ut
 Flow (utms-share.jsx:355-405):
 
 1. Request: sets `pendingDel = {by, at, reason}`, the record stays in all views with the mark „წაშლის მოლოდინში“ (awaiting deletion), the owner gets a notification with approve/reject buttons (lines 355-365, 521-522, 586-596).
-2. Owner approves („დადასტურება“): the record is soft-deleted with reason „დადასტურებული წაშლა — &lt;reason&gt;“ (confirmed deletion), `deleted.approvedBy` is set, toast „&lt;uid&gt; — წაშლა დადასტურდა, ნაგავშია 30 დღე“ (deletion confirmed, in trash for 30 days) (lines 371-381, 577).
+2. Owner approves („დადასტურება“): the record is soft-deleted with reason „დადასტურებული წაშლა — &lt;reason&gt;“ (confirmed deletion), `deleted.approvedBy` is set, toast „&lt;uid&gt; — წაშლა დადასტურდა, 30 დღე აღდგენადია“ (deletion confirmed, restorable for 30 days) (lines 371-381, 577).
 3. Owner rejects („უარყოფა“): request cleared, toast „&lt;uid&gt; — წაშლა უარყოფილია, ჩანაწერი რჩება“ (deletion rejected, record stays) (lines 382-390, 576).
 4. Requester cancels („მოთხოვნის გაუქმება“): request cleared (lines 391-398, 579).
 5. Without approval needed, the delete is an immediate soft delete (lines 366-369).
 
-Delete dialog copy for another person's account (utms-actions.jsx:207-211): „ეს ჩანაწერი სხვის ანგარიშშია — &lt;name&gt;“ (this record is in someone else's account) and „ჩანაწერი არ წაიშლება: გამოჩნდება „წაშლის მოლოდინში“ და &lt;name&gt; მიიღებს შეტყობინებას. დადასტურების შემდეგ გადავა ნაგავში, უარყოფის შემდეგ დაბრუნდება.“ (the record is not deleted: it shows as awaiting deletion and the owner is notified; after approval it moves to trash, after rejection it returns). The confirm button becomes „წაშლის მოთხოვნის გაგზავნა“ (send delete request) (utms-actions.jsx:236).
+Delete dialog copy for another person's account (utms-actions.jsx:207-211): „ეს ჩანაწერი სხვის ანგარიშშია — &lt;name&gt;“ (this record is in someone else's account) and „ჩანაწერი არ წაიშლება: გამოჩნდება „წაშლის მოლოდინში“ და &lt;name&gt; მიიღებს შეტყობინებას. დადასტურების შემდეგ გადავა წაშლილებში, უარყოფის შემდეგ დაბრუნდება.“ (the record is not deleted: it shows as awaiting deletion and the owner is notified; after approval it moves to trash, after rejection it returns). The confirm button becomes „წაშლის მოთხოვნის გაგზავნა“ (send delete request) (utms-actions.jsx:236).
 
 Trash: the approvals tab lists deleted root records of the user's account with „დარჩა N დღე“ (N days left) and a restore button (utms-share.jsx:838-848). `SH_TRASH_DAYS = 30` (line 9); days left are computed from the fixed prototype date `GANTT_TODAY` (lines 406-410). No code purges records after 30 days. Restoring calls `undeleteTask`, which also restores direct children (utms-actions.jsx:62-66).
 
@@ -307,7 +307,7 @@ Backup is per user and covers only that user's account items: root records whose
 
 File validation messages (utms-share.jsx:466-473): „ფაილი ვერ წაიკითხა — ეს არ არის JSON.“ (file unreadable, not JSON); „ეს არ არის UTMS-ის ბექაფის ფაილი (format: utms-backup).“ (not a UTMS backup file); „ფაილში ჩანაწერები დაზიანებულია — აღდგენა შეუძლებელია.“ (records damaged, restore impossible); „ეს ბექაფი სხვა მომხმარებლისაა (&lt;name&gt;). აღადგენ მხოლოდ საკუთარ ბექაფს.“ (this backup belongs to another user; you may restore only your own).
 
-The preview lists what will return („დაბრუნდება“), change („შეიცვლება ბექაფის ვერსიით“) and go to trash („გადავა ნაგავში (30 დღე აღდგენადია)“) and states „აღდგენა ეხება მხოლოდ შენს ანგარიშს.“ (restore affects only your account) (utms-share.jsx:941-945). Restore is disabled when nothing differs (line 949).
+The preview lists what will return („დაბრუნდება“), change („შეიცვლება ბექაფის ვერსიით“) and go to trash („გადავა წაშლილებში (30 დღე აღდგენადია)“) and states „აღდგენა ეხება მხოლოდ შენს ანგარიშს.“ (restore affects only your account) (utms-share.jsx:941-945). Restore is disabled when nothing differs (line 949).
 
 ## Role switcher in the prototype
 

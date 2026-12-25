@@ -10812,8 +10812,8 @@ components:
           - backup
           - download
           - restorebk
-          description: '[enum] create ''შექმნა'' · edit ''შეცვალა'' · delreq ''ითხოვს წაშლას'' · approve ''დაადასტურა წაშლა'' · reject ''უარყო წაშლა'' · cancel ''გააუქმა წაშლის მოთხოვნა'' · delete ''წაშალა
-            (ნაგავში)'' · restore ''აღადგინა ნაგვიდან'' · invite ''გაგზავნა მოწვევა'' · accept ''მიიღო მოწვევა'' · decline ''უარყო მოწვევა'' · stop ''შეწყვიტა გაზიარება'' · grant ''შეცვალა წვდომა'' · ask
+          description: '[enum] create ''შექმნა'' · edit ''შეცვალა'' · delreq ''ითხოვს წაშლას'' · approve ''დაადასტურა წაშლა'' · reject ''უარყო წაშლა'' · cancel ''გააუქმა წაშლის მოთხოვნა'' · delete ''გადაიტანა
+            წაშლილებში'' · restore ''აღადგინა წაშლილებიდან'' · invite ''გაგზავნა მოწვევა'' · accept ''მიიღო მოწვევა'' · decline ''უარყო მოწვევა'' · stop ''შეწყვიტა გაზიარება'' · grant ''შეცვალა წვდომა'' · ask
             ''ითხოვს სამუშაოს ნახვას'' · backup ''შექმნა ბექაფი'' · download ''ჩამოტვირთა ბექაფი (JSON)'' · restorebk ''აღადგინა ბექაფიდან'''
           examples:
           - delreq

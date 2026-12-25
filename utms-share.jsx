@@ -297,8 +297,8 @@ const SH_ACTS = {
   approve:   { l: 'დაადასტურა წაშლა', i: 'check' },
   reject:    { l: 'უარყო წაშლა — ჩანაწერი დაბრუნდა', i: 'ban' },
   cancel:    { l: 'გააუქმა წაშლის მოთხოვნა', i: 'revert' },
-  delete:    { l: 'წაშალა (ნაგავში)', i: 'trash' },
-  restore:   { l: 'აღადგინა ნაგვიდან', i: 'revert' },
+  delete:    { l: 'გადაიტანა წაშლილებში', i: 'trash' },
+  restore:   { l: 'აღადგინა წაშლილებიდან', i: 'revert' },
   invite:    { l: 'გაგზავნა მოწვევა', i: 'users' },
   accept:    { l: 'მიიღო მოწვევა', i: 'check' },
   decline:   { l: 'უარყო მოწვევა', i: 'ban' },
@@ -571,9 +571,9 @@ function shApprove(uid) {
   const p = t.pendingDel; t.pendingDel = null;
   softDeleteTask(t, 'დადასტურებული წაშლა' + (p.reason ? ' — ' + p.reason : ''), p.by);
   if (t.deleted) t.deleted.approvedBy = me;
-  shTaskLog(t, me, 'დაადასტურა წაშლა — ჩანაწერი ნაგავშია, ' + SH_TRASH_DAYS + ' დღე აღდგენადია');
+  shTaskLog(t, me, 'დაადასტურა წაშლა — ჩანაწერი წაშლილებშია, ' + SH_TRASH_DAYS + ' დღე აღდგენადია');
   shLog(me, 'approve', { acc: me, uid, title: t.title, to: p.by });
-  shNotify(p.by, { from: me, tx: 'დაადასტურა წაშლა — ' + uid + ' ' + t.title + ' ნაგავშია.', go: { view: 'task', taskId: uid } });
+  shNotify(p.by, { from: me, tx: 'დაადასტურა წაშლა — ' + uid + ' ' + t.title + ' წაშლილებშია.', go: { view: 'task', taskId: uid } });
   shTouch(t); shEmit();
   return true;
 }
@@ -836,11 +836,11 @@ function ShDelBanner({ t, onChange, onToast }) {
     <div className="ed-banner sh-pend-banner">
       <span className="ic"><Icon n="trash" size={15}/></span>
       <div className="tx"><b>წაშლის მოლოდინში — ჩანაწერი ჯერ არ წაშლილა</b>
-        <span>ითხოვს {shName(p.by)} · {p.at}{p.reason ? ' — ' + p.reason : ''}. {owner ? 'დადასტურების შემდეგ გადავა ნაგავში (' + SH_TRASH_DAYS + ' დღე აღდგენადია).' : 'დასტური: ' + shName(acc) + '.'}</span></div>
+        <span>ითხოვს {shName(p.by)} · {p.at}{p.reason ? ' — ' + p.reason : ''}. {owner ? 'დადასტურების შემდეგ გადავა წაშლილებში (' + SH_TRASH_DAYS + ' დღე აღდგენადია).' : 'დასტური: ' + shName(acc) + '.'}</span></div>
       <span className="sh-pend-acts">
         {owner && <>
           <button className="tb-btn outline sm" onClick={() => { shReject(t.uid); done(t.uid + ' — წაშლა უარყოფილია, ჩანაწერი რჩება'); }}><Icon n="ban" size={13}/> უარყოფა</button>
-          <button className="tb-btn danger sm" onClick={() => { shApprove(t.uid); done(t.uid + ' — წაშლა დადასტურდა, ნაგავშია ' + SH_TRASH_DAYS + ' დღე'); }}><Icon n="check" size={13}/> დადასტურება</button>
+          <button className="tb-btn danger sm" onClick={() => { shApprove(t.uid); done(t.uid + ' — წაშლა დადასტურდა, ' + SH_TRASH_DAYS + ' დღე აღდგენადია'); }}><Icon n="check" size={13}/> დადასტურება</button>
         </>}
         {!owner && mine && <button className="tb-btn outline sm" onClick={() => { shCancelReq(t.uid); done(t.uid + ' — წაშლის მოთხოვნა გაუქმდა'); }}><Icon n="revert" size={13}/> მოთხოვნის გაუქმება</button>}
       </span>
@@ -857,7 +857,7 @@ function ShNotifActs({ n, onToast }) {
   if (n.act === 'del') return (
     <span className="sh-n-acts">
       <button className="tb-btn outline sm" onClick={() => { shReject(n.uid); toast(n.uid + ' — წაშლა უარყოფილია, ჩანაწერი რჩება'); }}>უარყოფა</button>
-      <button className="tb-btn danger sm" onClick={() => { shApprove(n.uid); toast(n.uid + ' — წაშლა დადასტურდა, ნაგავშია ' + SH_TRASH_DAYS + ' დღე'); }}>დადასტურება</button>
+      <button className="tb-btn danger sm" onClick={() => { shApprove(n.uid); toast(n.uid + ' — წაშლა დადასტურდა, ' + SH_TRASH_DAYS + ' დღე აღდგენადია'); }}>დადასტურება</button>
     </span>
   );
   if (n.act === 'edit') return (
@@ -1050,7 +1050,7 @@ const shVerCount = (t) => { const n = SH ? SH.changes.filter(c => c.uid === t.ui
 // ---------------------------------------------------------------- Settings › წვდომა და ასისტენტი
 const SH_TABS = [
   { k: 'people', icon: 'users', label: 'ხალხი და წვდომა' },
-  { k: 'approvals', icon: 'check', label: 'დასტური და ნაგავი' },
+  { k: 'approvals', icon: 'check', label: 'დასტური და წაშლილები' },
   { k: 'log', icon: 'clock', label: 'ჟურნალი' },
   { k: 'backup', icon: 'download', label: 'ბექაფი' },
 ];
@@ -1285,8 +1285,8 @@ function ShPeopleTab({ onToast, onBackup }) {
       <div className="card sh-card">
         <SecHead title="ჩემი ანგარიშის დაცვა"/>
         <div className="card-b">
-          <SetRow title="წაშლა მხოლოდ ჩემი დასტურით" desc="სხვის (მაგ. ასისტენტის) მიერ ჩემს ანგარიშში წაშლილი ჩანაწერი არ ქრება: ჩანს „წაშლის მოლოდინში“ და მე ვწყვეტ — დადასტურება ან უარყოფა. დადასტურებული ჩანაწერი 30 დღე ნაგავშია და აღდგენადია.">
-            <Toggle on={shProtectOn(me)} onChange={(v) => { shSetProtect(v); toast(v ? 'დაცვა ჩართულია' : 'დაცვა გამორთულია — სხვისი წაშლა პირდაპირ ნაგავში წავა'); }} label="წაშლა მხოლოდ ჩემი დასტურით"/>
+          <SetRow title="წაშლა მხოლოდ ჩემი დასტურით" desc="სხვის (მაგ. ასისტენტის) მიერ ჩემს ანგარიშში წაშლილი ჩანაწერი არ ქრება: ჩანს „წაშლის მოლოდინში“ და მე ვწყვეტ — დადასტურება ან უარყოფა. დადასტურებული ჩანაწერი 30 დღე წაშლილებშია და აღდგენადია.">
+            <Toggle on={shProtectOn(me)} onChange={(v) => { shSetProtect(v); toast(v ? 'დაცვა ჩართულია' : 'დაცვა გამორთულია — სხვისი წაშლა პირდაპირ წაშლილებში წავა'); }} label="წაშლა მხოლოდ ჩემი დასტურით"/>
           </SetRow>
         </div>
       </div>
@@ -1336,7 +1336,7 @@ function ShApprovalsTab({ onToast }) {
           {toMe.map(t => (
             <Item key={t.uid} t={t} sub={<>ითხოვს <b>{shName(t.pendingDel.by)}</b> · {t.pendingDel.at}{t.pendingDel.reason ? ' — ' + t.pendingDel.reason : ''}</>}>
               <button className="tb-btn outline sm" onClick={() => { shReject(t.uid); toast(t.uid + ' — წაშლა უარყოფილია, ჩანაწერი რჩება'); }}><Icon n="ban" size={13}/> უარყოფა</button>
-              <button className="tb-btn danger sm" onClick={() => { shApprove(t.uid); toast(t.uid + ' — წაშლა დადასტურდა, ნაგავშია ' + SH_TRASH_DAYS + ' დღე'); }}><Icon n="check" size={13}/> დადასტურება</button>
+              <button className="tb-btn danger sm" onClick={() => { shApprove(t.uid); toast(t.uid + ' — წაშლა დადასტურდა, ' + SH_TRASH_DAYS + ' დღე აღდგენადია'); }}><Icon n="check" size={13}/> დადასტურება</button>
             </Item>
           ))}
         </div>
@@ -1369,12 +1369,12 @@ function ShApprovalsTab({ onToast }) {
         </div>
       )}
       <div className="card sh-card">
-        <SecHead title="ნაგავი" sub={'ჩემი ანგარიშის წაშლილი ჩანაწერები — აღდგენადია ' + SH_TRASH_DAYS + ' დღე'}/>
+        <SecHead title="წაშლილები" sub={'ჩემი ანგარიშის წაშლილი ჩანაწერები — აღდგენადია ' + SH_TRASH_DAYS + ' დღე'}/>
         <div className="card-b sh-list">
-          {trash.length === 0 && <p className="sh-hint">ნაგავი ცარიელია.</p>}
+          {trash.length === 0 && <p className="sh-hint">წაშლილი ჩანაწერი არ არის.</p>}
           {trash.map(t => (
             <Item key={t.uid} t={t} sub={<>წაშალა {shName(t.deleted.by)}{t.deleted.approvedBy ? ' · დაადასტურა ' + shName(t.deleted.approvedBy) : ''} · {arFmt(t.deleted.at)} · დარჩა {shDaysLeft(t)} დღე</>}>
-              <button className="tb-btn outline sm" onClick={() => { shRestore(t.uid); toast(t.uid + ' — აღდგა ნაგვიდან'); }}><Icon n="revert" size={13}/> აღდგენა</button>
+              <button className="tb-btn outline sm" onClick={() => { shRestore(t.uid); toast(t.uid + ' — აღდგა წაშლილებიდან'); }}><Icon n="revert" size={13}/> აღდგენა</button>
             </Item>
           ))}
         </div>
@@ -1500,7 +1500,7 @@ function ShRestoreDialog({ src, onClose, onToast }) {
             {d.none && <div className="note-box"><Icon n="check" size={14}/><span>ბექაფი ემთხვევა მიმდინარე მდგომარეობას — აღსადგენი არაფერია.</span></div>}
             <L title="დაბრუნდება" list={d.back} tone="up"/>
             <L title="შეიცვლება ბექაფის ვერსიით" list={d.changed} tone="ch"/>
-            <L title="გადავა ნაგავში (30 დღე აღდგენადია)" list={d.gone} tone="dn"/>
+            <L title="გადავა წაშლილებში (30 დღე აღდგენადია)" list={d.gone} tone="dn"/>
           </DSec>
           <div className="note-box"><Icon n="info" size={14}/><span>{me === shMe() ? 'აღდგენა ეხება მხოლოდ შენს ანგარიშს.' : 'აღდგენა ეხება მხოლოდ ' + shName(me) + '-ის ანგარიშს; ის მიიღებს შეტყობინებას.'} მანამდე მიმდინარე მდგომარეობა ავტომატურად შეინახება ბექაფად „აღდგენამდე“, ასე რომ ნაბიჯი შექცევადია.</span></div>
         </div>
@@ -1555,7 +1555,7 @@ function ShBackupTab({ onToast, acc: acc0, setAcc }) {
             <Toggle on={auto} onChange={(v) => { SH.auto[me] = v; shLog(me, 'grant', { note: 'ავტომატური ბექაფი — ' + (v ? 'ჩართო' : 'გამორთო') }); shEmit(); toast(v ? 'ავტომატური ბექაფი ჩართულია' : 'ავტომატური ბექაფი გამორთულია'); }} label="ავტომატური ბექაფი"/>
           </SetRow>
           <div className="sh-bk-now">
-            <div className="tx"><b>ახლა ანგარიშში{me !== me0 ? ' — ' + shName(me) : ''}</b><span>{shCountText(cur)}{cur.trash ? ' · ნაგავში ' + cur.trash : ''}</span></div>
+            <div className="tx"><b>ახლა ანგარიშში{me !== me0 ? ' — ' + shName(me) : ''}</b><span>{shCountText(cur)}{cur.trash ? ' · წაშლილი ' + cur.trash : ''}</span></div>
             <span className="sh-row-a">
               <button className="tb-btn outline" onClick={() => file.current && file.current.click()}><Icon n="revert" size={13}/> JSON ფაილიდან აღდგენა</button>
               <button className="tb-btn primary" onClick={() => { const b = shBackupNow(me); toast('ბექაფი შეიქმნა — ' + (me !== me0 ? shName(me) + ' · ' : '') + b.at); }}><Icon n="plus" size={13}/> ბექაფის შექმნა ახლა</button>

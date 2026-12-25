@@ -9,7 +9,7 @@
    "x": 0,
    "y": 0,
    "w": 104,
-   "h": 1085
+   "h": 1388
   },
   {
    "n": 2,
@@ -46,10 +46,10 @@
    "name": "Filter bar",
    "sel": ".filter-bar",
    "cls": "filter-bar sh-log-f",
-   "x": 385,
-   "y": 560,
-   "w": 1020,
-   "h": 48
+   "x": 405,
+   "y": 572,
+   "w": 701,
+   "h": 36
   },
   {
    "n": 6,
@@ -79,10 +79,20 @@
    "x": 384,
    "y": 502,
    "w": 1022,
-   "h": 476
+   "h": 780
   },
   {
    "n": 9,
+   "name": "Status / priority pill",
+   "sel": ".pill",
+   "cls": "pill amber",
+   "x": 449,
+   "y": 690,
+   "w": 183,
+   "h": 24
+  },
+  {
+   "n": 10,
    "name": "Primary button",
    "sel": ".tb-btn.primary",
    "cls": "tb-btn icon primary",
@@ -92,7 +102,17 @@
    "h": 38
   },
   {
-   "n": 10,
+   "n": 11,
+   "name": "Outline button",
+   "sel": ".tb-btn.outline",
+   "cls": "tb-btn outline sm",
+   "x": 640,
+   "y": 686,
+   "w": 195,
+   "h": 32
+  },
+  {
+   "n": 12,
    "name": "USelect dropdown",
    "sel": ".u-sel",
    "cls": "u-sel sel",
@@ -102,12 +122,12 @@
    "h": 36
   },
   {
-   "n": 11,
+   "n": 13,
    "name": "Messenger trigger (FAB)",
    "sel": ".ms-trigger",
    "cls": "ai-trigger ms-trigger",
    "x": 1360,
-   "y": 1005,
+   "y": 1309,
    "w": 54,
    "h": 54
   }

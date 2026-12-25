@@ -198,9 +198,9 @@ const AuditLogPanel = ({ onToast }) => {
   const trash = (list) => {
     const ok = list.filter(e => !e.pinned), skip = list.length - ok.length;
     if (!ok.length) { toast('დაცული (შენახული) ჩანაწერის წაშლა შეუძლებელია — ჯერ მოხსენი დაცვა'); return; }
-    setCfm({ title: `${ok.length} ჩანაწერის წაშლა`, sub: 'გადავა „წაშლილებში“ — ' + pol.trash + ' დღე აღდგენადია', icon: 'trash', danger: true, okLabel: 'სანაგვეში გადატანა',
+    setCfm({ title: `${ok.length} ჩანაწერის წაშლა`, sub: 'გადავა „წაშლილებში“ — ' + pol.trash + ' დღე აღდგენადია', icon: 'trash', danger: true, okLabel: 'წაშლილებში გადატანა',
       body: `ჩანაწერები დაიმალება მთავარი ჟურნალიდან, მაგრამ ${pol.trash} დღის განმავლობაში შეგიძლია აღადგინო.${skip ? ` ${skip} დაცული ჩანაწერი გამოტოვებულია.` : ''} თავად წაშლის ფაქტი ფიქსირდება ჟურნალში.`,
-      onOk: () => { const now = Date.now(); ok.forEach(e => { e.deleted = true; e.deletedAt = now; }); meta(`${ok.length} ჩანაწერი გადავიდა სანაგვეში`, 'warn', { after: { ids: ok.slice(0, 4).map(e => e.id).join(', ') + (ok.length > 4 ? '…' : '') } }); setSel(new Set()); setOpen(null); toast(`${ok.length} ჩანაწერი გადავიდა „წაშლილებში“`); } });
+      onOk: () => { const now = Date.now(); ok.forEach(e => { e.deleted = true; e.deletedAt = now; }); meta(`${ok.length} ჩანაწერი გადავიდა წაშლილებში`, 'warn', { after: { ids: ok.slice(0, 4).map(e => e.id).join(', ') + (ok.length > 4 ? '…' : '') } }); setSel(new Set()); setOpen(null); toast(`${ok.length} ჩანაწერი გადავიდა „წაშლილებში“`); } });
   };
   const restore = (list) => { list.forEach(e => { e.deleted = false; delete e.deletedAt; }); meta(`${list.length} ჩანაწერი აღდგა`, 'info'); setSel(new Set()); toast(`აღდგა ${list.length} ჩანაწერი`); };
   const purge = (list) => setCfm({ title: 'სამუდამო წაშლა', sub: `${list.length} ჩანაწერი · შეუქცევადი ოპერაცია`, icon: 'ban', danger: true, okLabel: 'სამუდამოდ წაშლა', needReason: true,
@@ -399,7 +399,7 @@ const AuditLogPanel = ({ onToast }) => {
                     </React.Fragment>
                   );
                 })}
-                {!shown.length && <tr><td colSpan={7} className="al-empty">{tab === 'trash' ? 'სანაგვე ცარიელია' : tab === 'saved' ? 'შენახული ჩანაწერი არ არის — გახსენი მოვლენა და დააჭირე „შენახვა“' : 'ფილტრს შესაბამისი ჩანაწერი არ მოიძებნა'}</td></tr>}
+                {!shown.length && <tr><td colSpan={7} className="al-empty">{tab === 'trash' ? 'წაშლილი ჩანაწერი არ არის' : tab === 'saved' ? 'შენახული ჩანაწერი არ არის — გახსენი მოვლენა და დააჭირე „შენახვა“' : 'ფილტრს შესაბამისი ჩანაწერი არ მოიძებნა'}</td></tr>}
               </tbody>
             </table>
           </div>

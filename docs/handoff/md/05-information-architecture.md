@@ -211,7 +211,7 @@ Page subtitle for system sections: "სისტემის კონფიგ�
 | Section | Tab key | Label | Gloss | Deep link | file:line |
 |---|---|---|---|---|---|
 | access | `people` (default) | ხალხი და წვდომა | People and access | `#/settings/access` or `#/settings/access/people` | `utms-share.jsx:627, 688-794` |
-| access | `approvals` | წაშლის დასტური და ნაგავი | Delete approvals and trash | `#/settings/access/approvals` | `utms-share.jsx:628, 796-851` |
+| access | `approvals` | წაშლის დასტური და წაშლილები | Delete approvals and trash | `#/settings/access/approvals` | `utms-share.jsx:628, 796-851` |
 | access | `log` | ჟურნალი | Log | `#/settings/access/log` | `utms-share.jsx:629, 853-889` |
 | access | `backup` | ბექაფი | Backup | `#/settings/access/backup` | `utms-share.jsx:630, 956-1014` |
 | org | `structure` (default) | სტრუქტურა | Structure | `#/settings/org` | `utms-orgknow.jsx:96`; `utms-voice.jsx:590-740` |

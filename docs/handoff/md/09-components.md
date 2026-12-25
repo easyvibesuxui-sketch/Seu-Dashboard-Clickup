@@ -727,7 +727,7 @@ The prototype is a design reference, not a codebase to port. Treat the component
 
 | Component | Line | Classes | Notes |
 |---|---|---|---|
-| `ShAccessPanel` | 1016 | `.okn.sh`, `.okn-head`, `.sh-intro`, `.okn-tabs[role=tablist]` | Settings › „წვდომა და ასისტენტი“ (access and assistant). Tabs `SH_TABS` (`utms-share.jsx:626-631`): „ხალხი და წვდომა“ (people and access), „წაშლის დასტური და ნაგავი“ (delete approval and trash), „ჟურნალი“ (log), „ბექაფი“ (backup). Also holds the prototype act-as `USelect` (`utms-share.jsx:1037`) |
+| `ShAccessPanel` | 1016 | `.okn.sh`, `.okn-head`, `.sh-intro`, `.okn-tabs[role=tablist]` | Settings › „წვდომა და ასისტენტი“ (access and assistant). Tabs `SH_TABS` (`utms-share.jsx:626-631`): „ხალხი და წვდომა“ (people and access), „წაშლის დასტური და წაშლილები“ (delete approval and trash), „ჟურნალი“ (log), „ბექაფი“ (backup). Also holds the prototype act-as `USelect` (`utms-share.jsx:1037`) |
 | `ShPeopleTab` | 688 | `.sh-card`, `.sh-list` | Links with three switches each; invite / accept / decline / stop; inline confirm `.sh-confirm[role=alert]` |
 | `ShAddForm` | 642 | `.sh-add`, `.sh-add-row`, `.sh-kind[role=radiogroup]` | Invite someone, choosing the relationship type |
 | `ShApprovalsTab` | 796 | `.sh-item` | Pending delete requests (approve / reject) and trash (restore, days left) |
